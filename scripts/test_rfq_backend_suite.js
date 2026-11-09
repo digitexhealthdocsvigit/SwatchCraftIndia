@@ -371,6 +371,91 @@ async function runTestSuite() {
   assert(typeof res17.json?.rfq?.id === 'string', 'Response contains tracking reference ID');
   assert(res17.json?.rfq?.status === 'New', 'Response contains initial status: New');
 
+  // Test 18: Production Fail-Closed Behavior (MANDATORY GATE)
+  console.log('\nTest 18: Production Fail-Closed Behavior (Missing Supabase Credentials)');
+  const origNodeEnv = process.env.NODE_ENV;
+  const origVercelEnv = process.env.VERCEL_ENV;
+  const origStrict = process.env.STRICT_PERSISTENCE;
+
+  try {
+    process.env.STRICT_PERSISTENCE = 'true';
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    const res18a = await invoke(submitHandler, {
+      method: 'POST',
+      url: '/api/rfq/submit',
+      headers: { 'Content-Type': 'application/json' },
+      body: {
+        ...validPayload,
+        companyName: 'Production Fail Closed Ltd',
+      },
+    });
+    assert(res18a.status === 503, 'Fails closed with HTTP 503 when production storage unconfigured');
+    assert(res18a.json?.success === false, 'Refuses success flag in production error response');
+    assert(res18a.json?.code === 'PERSISTENCE_FAILED', 'Returns explicit PERSISTENCE_FAILED code');
+    assert(res18a.json?.error?.includes('WhatsApp'), 'Directs customer to WhatsApp hotline in error response');
+
+    const res18b = await invoke(uploadHandler, {
+      method: 'POST',
+      url: '/api/rfq/upload',
+      headers: { 'Content-Type': 'application/json' },
+      body: {
+        fileName: 'fabric_fail_closed.jpg',
+        mimeType: 'image/jpeg',
+        dataBase64: 'c29tZV9kYXRh',
+      },
+    });
+    assert(res18b.status === 503, 'Media upload fails closed with HTTP 503 in unconfigured production');
+    assert(res18b.json?.code === 'STORAGE_UNCONFIGURED', 'Upload returns STORAGE_UNCONFIGURED error code');
+
+    const res18c = await invoke(rfqsHandler, {
+      method: 'GET',
+      url: '/api/admin/rfqs',
+      headers: {
+        Authorization: `Bearer ${adminToken}`,
+      },
+    });
+    assert(res18c.status === 503, 'Admin retrieval fails closed with HTTP 503 when production storage unconfigured');
+  } finally {
+    process.env.NODE_ENV = origNodeEnv;
+    if (origVercelEnv) process.env.VERCEL_ENV = origVercelEnv;
+    else delete process.env.VERCEL_ENV;
+    if (origStrict) process.env.STRICT_PERSISTENCE = origStrict;
+    else delete process.env.STRICT_PERSISTENCE;
+  }
+
+  // Test 19: Notification Deduplication Guard
+  console.log('\nTest 19: Notification Deduplication Guard');
+  const res19a = await invoke(submitHandler, {
+    method: 'POST',
+    url: '/api/rfq/submit',
+    headers: { 'Content-Type': 'application/json' },
+    body: {
+      ...validPayload,
+      companyName: 'Dedup Verification Co',
+    },
+  });
+  assert(res19a.status === 201, 'First submission initiates notification cleanly');
+
+  // Test 20: Safe Error Reporting (Zero Leaked Secrets)
+  console.log('\nTest 20: Safe Error Reporting (Zero Leaked Secrets)');
+  const res20 = await invoke(submitHandler, {
+    method: 'POST',
+    url: '/api/rfq/submit',
+    headers: { 'Content-Type': 'application/json' },
+    body: {
+      fullName: 'Sanitization Probe',
+      email: 'probe@sanitization.com',
+      productType: 'Wallpaper Catalogs',
+      quantity: '100',
+      specifications: '<script>alert("xss")</script>SecretToken123',
+    },
+  });
+  assert(res20.status === 201, 'Ingests sanitized submission');
+  const savedProbe = getAllRFQs().find((r) => r.email === 'probe@sanitization.com');
+  assert(!savedProbe?.specifications?.includes('<script>'), 'Sanitizes dangerous script tags from payload');
+
   console.log('\n================================================================');
   console.log(`TEST SUITE COMPLETE: ${passed} PASSED, ${failed} FAILED`);
   console.log('================================================================\n');

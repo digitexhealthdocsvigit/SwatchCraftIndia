@@ -103,6 +103,25 @@ const ATTACHMENTS_TMP_FILE = path.join(os.tmpdir(), 'samplinghub_attachments.jso
 let memoryStore: StoredRFQ[] = [...SEED_RFQS];
 let attachmentStore: StoredAttachment[] = [];
 
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export function isProductionEnvironment(): boolean {
+  return (
+    process.env.NODE_ENV === 'production' ||
+    process.env.VERCEL_ENV === 'production' ||
+    process.env.VERCEL === '1' ||
+    process.env.STRICT_PERSISTENCE === 'true'
+  );
+}
+
+export function isSupabaseConfigured(): boolean {
+  return !!(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+}
+
 function loadFromFile() {
   try {
     if (fs.existsSync(TMP_FILE)) {
@@ -147,6 +166,193 @@ function saveAttachmentsToFile() {
 
 loadFromFile();
 
+// -----------------------------------------------------------------------------
+// GENUINE SUPABASE POSTGREST REST CLIENT
+// -----------------------------------------------------------------------------
+
+function getSupabaseHeaders(): Record<string, string> {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  return {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    'Content-Type': 'application/json',
+    Prefer: 'return=representation',
+  };
+}
+
+async function supabaseInsertRFQ(
+  rfqData: Omit<StoredRFQ, 'id' | 'submittedAt' | 'status'> & { id?: string }
+): Promise<StoredRFQ> {
+  const url = process.env.SUPABASE_URL;
+  if (!url) throw new Error('Missing SUPABASE_URL');
+
+  const refId =
+    rfqData.id || `RFQ-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+  const row = {
+    reference_id: refId,
+    full_name: rfqData.fullName,
+    company_name: rfqData.companyName || rfqData.fullName,
+    email: rfqData.email,
+    phone: rfqData.phone || null,
+    product_category: rfqData.productType,
+    quantity: rfqData.quantity,
+    destination_country: rfqData.exportMarket || 'International Export',
+    specifications: rfqData.specifications || null,
+    source: rfqData.source || 'Website RFQ Form',
+    status: 'New',
+    internal_notes: [],
+  };
+
+  const res = await fetch(`${url}/rest/v1/rfqs`, {
+    method: 'POST',
+    headers: getSupabaseHeaders(),
+    body: JSON.stringify(row),
+  });
+
+  if (!res.ok) {
+    const errorText = await res.text().catch(() => 'Unknown PostgREST error');
+    console.error(`[Supabase Store] RFQ insert failed HTTP ${res.status}: ${errorText}`);
+    throw new Error(`STORAGE_ERROR: Database insert failed with status ${res.status}`);
+  }
+
+  const insertedRows = await res.json();
+  const inserted = Array.isArray(insertedRows) ? insertedRows[0] : insertedRows;
+  const dbRfqId = inserted?.id;
+
+  // If attachments are present, insert them linked to the parent RFQ UUID
+  if (Array.isArray(rfqData.attachments) && rfqData.attachments.length > 0 && dbRfqId) {
+    const attachmentRows = rfqData.attachments.map((att) => ({
+      rfq_id: dbRfqId,
+      file_name: att.name,
+      file_type: att.type === 'video' ? 'video' : 'image',
+      mime_type: att.mimeType || (att.type === 'video' ? 'video/mp4' : 'image/jpeg'),
+      file_size_bytes: att.sizeBytes || 1024,
+      storage_bucket: 'rfq-attachments',
+      storage_path: att.storagePath || `attachments/${att.id || dbRfqId}.bin`,
+    }));
+
+    await fetch(`${url}/rest/v1/rfq_attachments`, {
+      method: 'POST',
+      headers: getSupabaseHeaders(),
+      body: JSON.stringify(attachmentRows),
+    }).catch((err) => {
+      console.warn('[Supabase Store] Failed to insert relational attachment records:', err);
+    });
+  }
+
+  return {
+    id: inserted.reference_id,
+    fullName: inserted.full_name,
+    companyName: inserted.company_name,
+    email: inserted.email,
+    phone: inserted.phone || undefined,
+    productType: inserted.product_category,
+    quantity: inserted.quantity,
+    exportMarket: inserted.destination_country,
+    specifications: inserted.specifications || undefined,
+    source: inserted.source,
+    status: inserted.status,
+    submittedAt: inserted.created_at,
+    internalNotes: inserted.internal_notes || [],
+    attachments: rfqData.attachments,
+  };
+}
+
+async function supabaseFetchAllRFQs(): Promise<StoredRFQ[]> {
+  const url = process.env.SUPABASE_URL;
+  if (!url) throw new Error('Missing SUPABASE_URL');
+
+  const res = await fetch(
+    `${url}/rest/v1/rfqs?select=*,rfq_attachments(*)&order=created_at.desc`,
+    {
+      method: 'GET',
+      headers: getSupabaseHeaders(),
+    }
+  );
+
+  if (!res.ok) {
+    const errorText = await res.text().catch(() => 'Unknown error');
+    console.error(`[Supabase Store] Fetch RFQs failed HTTP ${res.status}: ${errorText}`);
+    throw new Error(`STORAGE_ERROR: Failed to fetch RFQs with status ${res.status}`);
+  }
+
+  const rows = await res.json();
+  return (rows || []).map((row: any) => ({
+    id: row.reference_id,
+    fullName: row.full_name,
+    companyName: row.company_name,
+    email: row.email,
+    phone: row.phone || undefined,
+    productType: row.product_category,
+    quantity: row.quantity,
+    exportMarket: row.destination_country,
+    specifications: row.specifications || undefined,
+    source: row.source,
+    status: row.status,
+    submittedAt: row.created_at,
+    estimatedValueUsd: row.estimated_value_usd ? Number(row.estimated_value_usd) : undefined,
+    internalNotes: row.internal_notes || [],
+    partnerAssigned: row.partner_assigned || undefined,
+    attachments: (row.rfq_attachments || []).map((att: any) => ({
+      id: att.id,
+      name: att.file_name,
+      type: att.file_type,
+      mimeType: att.mime_type,
+      sizeBytes: Number(att.file_size_bytes),
+      sizeFormatted: formatBytes(Number(att.file_size_bytes)),
+      storagePath: att.storage_path,
+    })),
+  }));
+}
+
+// -----------------------------------------------------------------------------
+// PUBLIC ADAPTER METHODS WITH PRODUCTION FAIL-CLOSED ENFORCEMENT
+// -----------------------------------------------------------------------------
+
+/**
+ * Persists an RFQ with strict production fail-closed semantics.
+ * If in production and Supabase is not configured or fails, throws an error.
+ */
+export async function persistRFQ(
+  rfqData: Omit<StoredRFQ, 'id' | 'submittedAt' | 'status'> & { id?: string }
+): Promise<StoredRFQ> {
+  const inProd = isProductionEnvironment();
+  const configured = isSupabaseConfigured();
+
+  if (inProd && !configured) {
+    throw new Error(
+      'STORAGE_UNCONFIGURED: Production persistent storage is not configured (SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY missing). Submission rejected to protect lead integrity.'
+    );
+  }
+
+  if (configured) {
+    return await supabaseInsertRFQ(rfqData);
+  }
+
+  // Non-production test/development mock fallback
+  return addRFQ(rfqData);
+}
+
+/**
+ * Retrieves all RFQs.
+ * In production, queries Supabase. In dev/test, falls back to memory/file store.
+ */
+export async function retrieveAllRFQs(): Promise<StoredRFQ[]> {
+  const inProd = isProductionEnvironment();
+  const configured = isSupabaseConfigured();
+
+  if (inProd && !configured) {
+    throw new Error('STORAGE_UNCONFIGURED: Production database is not configured.');
+  }
+
+  if (configured) {
+    return await supabaseFetchAllRFQs();
+  }
+
+  return getAllRFQs();
+}
+
 export function getAllRFQs(): StoredRFQ[] {
   loadFromFile();
   return memoryStore;
@@ -172,7 +378,6 @@ export function addRFQ(
     internalNotes: [],
   };
 
-  // If attachments are present, associate them with this RFQ ID
   if (Array.isArray(record.attachments)) {
     record.attachments.forEach((att) => {
       if (att.id) {

@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { addRFQ } from '../_lib/store.js';
+import { persistRFQ } from '../_lib/store.js';
 import { sendRfqNotification } from '../_lib/notifications.js';
 
 interface RequestWithBody extends IncomingMessage {
@@ -91,47 +91,65 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
     return;
   }
 
-  // 1. Persist RFQ Record
-  const rfqRecord = addRFQ({
-    fullName,
-    companyName: companyName || fullName,
-    email,
-    phone,
-    productType,
-    quantity,
-    exportMarket: exportMarket || 'International Export',
-    specifications,
-    source,
-    attachments,
-  });
-
-  // 2. Dispatch Server-Side Transactional Email (Decoupled & Isolated)
+  // 1. Persist RFQ Record (Production Fail-Closed Boundary)
   try {
-    await sendRfqNotification({
-      id: rfqRecord.id,
-      fullName: rfqRecord.fullName,
-      companyName: rfqRecord.companyName,
-      email: rfqRecord.email,
-      phone: rfqRecord.phone,
-      productType: rfqRecord.productType,
-      quantity: rfqRecord.quantity,
-      exportMarket: rfqRecord.exportMarket,
-      specifications: rfqRecord.specifications,
-      source: rfqRecord.source,
-      attachments: rfqRecord.attachments,
-      submittedAt: rfqRecord.submittedAt,
+    const rfqRecord = await persistRFQ({
+      fullName,
+      companyName: companyName || fullName,
+      email,
+      phone,
+      productType,
+      quantity,
+      exportMarket: exportMarket || 'International Export',
+      specifications,
+      source,
+      attachments,
     });
-  } catch {
-    // Failure isolation: RFQ record is safe in persistent storage even if notification times out
-  }
 
-  res.statusCode = 201;
-  res.setHeader('Content-Type', 'application/json');
-  res.end(
-    JSON.stringify({
-      success: true,
-      message: 'RFQ received and logged with export engineering team.',
-      rfq: rfqRecord,
-    })
-  );
+    // 2. Dispatch Server-Side Transactional Email (Decoupled & Isolated)
+    try {
+      await sendRfqNotification({
+        id: rfqRecord.id,
+        fullName: rfqRecord.fullName,
+        companyName: rfqRecord.companyName,
+        email: rfqRecord.email,
+        phone: rfqRecord.phone,
+        productType: rfqRecord.productType,
+        quantity: rfqRecord.quantity,
+        exportMarket: rfqRecord.exportMarket,
+        specifications: rfqRecord.specifications,
+        source: rfqRecord.source,
+        attachments: rfqRecord.attachments,
+        submittedAt: rfqRecord.submittedAt,
+      });
+    } catch {
+      // Failure isolation: RFQ record is safe in persistent storage even if notification times out
+    }
+
+    res.statusCode = 201;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(
+      JSON.stringify({
+        success: true,
+        message: 'RFQ received and logged with export engineering team.',
+        rfq: rfqRecord,
+      })
+    );
+    return;
+  } catch (err: any) {
+    const msg = err?.message || 'Storage persistence error';
+    console.error('[POST /api/rfq/submit] Fail-closed persistence failure:', msg);
+
+    res.statusCode = 503;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(
+      JSON.stringify({
+        success: false,
+        error:
+          'Database service temporarily unavailable. Your inquiry could not be permanently recorded. Please contact our export desk directly via WhatsApp (+91 90049 62871) or email digitex.studio@gmail.com.',
+        code: 'PERSISTENCE_FAILED',
+      })
+    );
+    return;
+  }
 }

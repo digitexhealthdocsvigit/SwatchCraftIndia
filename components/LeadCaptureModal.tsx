@@ -71,7 +71,8 @@ const triggerSpecSheetDownload = (
 };
 
 const LeadCaptureModal: React.FC<Props> = ({ isOpen, onClose, assetName }) => {
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [errorMessage, setErrorMessage] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
   const [generatedRefId, setGeneratedRefId] = useState('');
@@ -81,10 +82,9 @@ const LeadCaptureModal: React.FC<Props> = ({ isOpen, onClose, assetName }) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus('submitting');
+    setErrorMessage('');
 
-    let refId = `RFQ-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-
-    // 1. Submit to serverless persistent backend
+    // 1. Submit to serverless persistent backend with fail-closed enforcement
     try {
       const res = await fetch('/api/rfq/submit', {
         method: 'POST',
@@ -101,40 +101,62 @@ const LeadCaptureModal: React.FC<Props> = ({ isOpen, onClose, assetName }) => {
         }),
       });
 
-      if (res.ok) {
-        const json = await res.json();
-        if (json?.rfq?.id) {
-          refId = json.rfq.id;
-        }
+      if (!res.ok) {
+        const errorJson = await res.json().catch(() => ({}));
+        setErrorMessage(
+          errorJson.error ||
+            'Persistent lead storage is temporarily unconfigured. Please request specs on WhatsApp.'
+        );
+        setStatus('error');
+        return; // Fail-closed
       }
-    } catch (err) {
-      console.warn('[LeadCaptureModal] Server submission fallback:', err);
+
+      const json = await res.json();
+      if (!json?.rfq?.id) {
+        setErrorMessage('Verification failed. Please message our export desk directly.');
+        setStatus('error');
+        return; // Fail-closed
+      }
+
+      const refId = json.rfq.id;
+      setGeneratedRefId(refId);
+
+      // 2. Save locally only after genuine server persistence confirmation
+      saveRFQLocally({
+        id: refId,
+        fullName: company,
+        companyName: company,
+        email,
+        productType: `Catalog Download: ${assetName}`,
+        quantity: 'Custom Export Volume',
+        exportMarket: 'International Export',
+        specifications: `Requested technical asset download: ${assetName}`,
+        source: 'Catalog Download',
+      });
+
+      triggerSpecSheetDownload(assetName, company, email, refId);
+      setStatus('success');
+
+      setTimeout(() => {
+        onClose();
+        setStatus('idle');
+        setEmail('');
+        setCompany('');
+        setGeneratedRefId('');
+      }, 2500);
+    } catch {
+      setErrorMessage(
+        'Network error reaching persistence backend. Please contact our export desk on WhatsApp: +91 90049 62871.'
+      );
+      setStatus('error');
     }
+  };
 
-    // 2. Save locally for client offline audit
-    saveRFQLocally({
-      id: refId,
-      fullName: company,
-      companyName: company,
-      email,
-      productType: `Catalog Download: ${assetName}`,
-      quantity: 'Custom Export Volume',
-      exportMarket: 'International Export',
-      specifications: `Requested technical asset download: ${assetName}`,
-      source: 'Catalog Download',
-    });
-
-    setGeneratedRefId(refId);
-    triggerSpecSheetDownload(assetName, company, email, refId);
-    setStatus('success');
-
-    setTimeout(() => {
-      onClose();
-      setStatus('idle');
-      setEmail('');
-      setCompany('');
-      setGeneratedRefId('');
-    }, 2500);
+  const handleWhatsAppDirect = () => {
+    const text = encodeURIComponent(
+      `Hello SamplingHub, I would like to receive the technical specification brief for ${assetName} for ${company || 'our company'} (${email || 'email not provided'}).`
+    );
+    window.open(`https://wa.me/919004962871?text=${text}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -168,14 +190,14 @@ const LeadCaptureModal: React.FC<Props> = ({ isOpen, onClose, assetName }) => {
             <span className="font-bold text-navy">{assetName}</span>.
           </p>
 
-          {status === 'success' ? (
+          {status === 'success' && (
             <div className="bg-green-50 border border-green-200 rounded-2xl p-6 text-center space-y-2 animate-fadeIn">
               <div className="w-10 h-10 bg-green-500 text-white rounded-full flex items-center justify-center mx-auto mb-2">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <p className="text-green-800 font-bold text-sm">Download Started!</p>
+              <p className="text-green-800 font-bold text-sm">Download Verified!</p>
               <p className="text-green-600 text-xs">
                 Your technical specification file is downloading now.
               </p>
@@ -183,7 +205,25 @@ const LeadCaptureModal: React.FC<Props> = ({ isOpen, onClose, assetName }) => {
                 <p className="text-gray-500 font-mono text-[11px] pt-1">Ref: {generatedRefId}</p>
               )}
             </div>
-          ) : (
+          )}
+
+          {status === 'error' && (
+            <div className="bg-red-50 border border-red-200 rounded-2xl p-6 text-left space-y-3 animate-fadeIn mb-4">
+              <p className="text-red-800 font-bold text-xs uppercase tracking-wider">
+                Registration Unavailable
+              </p>
+              <p className="text-red-700 text-xs leading-relaxed">{errorMessage}</p>
+              <button
+                type="button"
+                onClick={handleWhatsAppDirect}
+                className="w-full bg-[#25D366] hover:bg-[#20ba59] text-white font-bold py-3 px-4 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md"
+              >
+                <span>Request Specs via WhatsApp (+91 90049 62871)</span>
+              </button>
+            </div>
+          )}
+
+          {status !== 'success' && (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-black text-navy uppercase tracking-wider mb-2">
@@ -221,7 +261,7 @@ const LeadCaptureModal: React.FC<Props> = ({ isOpen, onClose, assetName }) => {
                 {status === 'submitting' ? (
                   <span className="inline-block animate-spin mr-2">⟳</span>
                 ) : null}
-                {status === 'submitting' ? 'Preparing Download...' : 'Download Brief & Specs'}
+                {status === 'submitting' ? 'Verifying & Preparing...' : 'Download Brief & Specs'}
               </button>
 
               <p className="text-gray-600 text-[11px] text-center">

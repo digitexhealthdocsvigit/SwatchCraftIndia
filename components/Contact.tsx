@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { useRFQ } from '../hooks/useRFQ.ts';
 import VideoPhotoRFQ, { RFQAttachment } from './VideoPhotoRFQ.tsx';
-import { MessageCircle, Send, CheckCircle2, ShieldCheck, Clock, Globe2 } from 'lucide-react';
+import { MessageCircle, Send, CheckCircle2, ShieldCheck, Clock, Globe2, AlertCircle } from 'lucide-react';
 
 const Contact: React.FC = () => {
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
-  const { submitRFQ, loading, success, submittedRfqId, resetStatus } = useRFQ();
+  const { submitRFQ, loading, success, error, submittedRfqId, resetStatus } = useRFQ();
 
   // Form State for dynamic WhatsApp prefill & Video RFQ attachments
   const [fullName, setFullName] = useState('');
@@ -334,6 +334,22 @@ const Contact: React.FC = () => {
                   maxFiles={5}
                 />
               </div>
+
+              {/* Fail-Closed Diagnostic Error Banner */}
+              {error && (
+                <div className="p-5 bg-red-50 border border-red-200 rounded-2xl text-left space-y-3 animate-fadeIn">
+                  <div className="flex items-center gap-2 text-red-800 font-bold text-sm">
+                    <AlertCircle className="w-5 h-5 flex-shrink-0 text-red-600" />
+                    <span>Inquiry Transmission Unsuccessful</span>
+                  </div>
+                  <p className="text-red-700 text-xs leading-relaxed font-medium">
+                    {error}
+                  </p>
+                  <p className="text-gray-600 text-[11px]">
+                    To ensure your custom specifications and dimensions are immediately received, please dispatch them directly to our technical export desk below.
+                  </p>
+                </div>
+              )}
 
               {/* Action Buttons: Submit RFQ + Share Quote to WhatsApp */}
               <div className="space-y-4 pt-4 border-t border-gray-100">

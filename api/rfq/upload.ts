@@ -1,5 +1,10 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { addAttachment } from '../_lib/store.js';
+import {
+  addAttachment,
+  formatBytes,
+  isProductionEnvironment,
+  isSupabaseConfigured,
+} from '../_lib/store.js';
 
 interface RequestWithBody extends IncomingMessage {
   body?: any;
@@ -45,12 +50,6 @@ function parseJsonBody(req: IncomingMessage): Promise<any> {
       }
     });
   });
-}
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 export default async function handler(req: RequestWithBody, res: ServerResponse) {
@@ -115,9 +114,8 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
   }
 
   // Calculate binary size from base64 string
-  // Remove possible data URI prefix (e.g. data:image/jpeg;base64,...)
-  const base64Data = dataBase64.replace(/^data:[^;]+;base64,/, '');
-  const bufferLength = Math.ceil((base64Data.length * 3) / 4);
+  const rawBase64 = dataBase64.replace(/^data:[^;]+;base64,/, '');
+  const bufferLength = Math.ceil((rawBase64.length * 3) / 4);
 
   if (bufferLength > MAX_FILE_SIZE_BYTES) {
     res.statusCode = 400;
@@ -130,12 +128,84 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
     return;
   }
 
+  const inProd = isProductionEnvironment();
+  const configured = isSupabaseConfigured();
+
+  // Fail-closed in production if storage credentials missing
+  if (inProd && !configured) {
+    res.statusCode = 503;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(
+      JSON.stringify({
+        success: false,
+        error:
+          'Media storage backend is unconfigured. Upload rejected to prevent unpersisted file loss.',
+        code: 'STORAGE_UNCONFIGURED',
+      })
+    );
+    return;
+  }
+
   const type: 'image' | 'video' = normalizedMime.startsWith('video/') ? 'video' : 'image';
   const id = `att-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const extMatch = cleanFileName.match(/\.[a-zA-Z0-9]+$/);
   const ext = extMatch ? extMatch[0] : type === 'video' ? '.mp4' : '.jpg';
   const storagePath = `attachments/${id}${ext}`;
 
+  // If Supabase is configured, upload genuine binary payload to Supabase Storage
+  if (configured) {
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const fileBuffer = Buffer.from(rawBase64, 'base64');
+
+    try {
+      const uploadRes = await fetch(
+        `${supabaseUrl}/storage/v1/object/rfq-attachments/${storagePath}`,
+        {
+          method: 'POST',
+          headers: {
+            apikey: serviceKey!,
+            Authorization: `Bearer ${serviceKey}`,
+            'Content-Type': normalizedMime,
+          },
+          body: fileBuffer,
+        }
+      );
+
+      if (!uploadRes.ok) {
+        const errText = await uploadRes.text().catch(() => 'Storage upload error');
+        console.error(`[Supabase Storage] Upload failed HTTP ${uploadRes.status}: ${errText}`);
+        if (inProd) {
+          res.statusCode = 503;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(
+            JSON.stringify({
+              success: false,
+              error: 'Failed to upload attachment to object storage.',
+              code: 'STORAGE_UPLOAD_ERROR',
+            })
+          );
+          return;
+        }
+      }
+    } catch (err: any) {
+      console.error('[Supabase Storage] Network upload error:', err?.message || err);
+      if (inProd) {
+        res.statusCode = 503;
+        res.setHeader('Content-Type', 'application/json');
+        res.end(
+          JSON.stringify({
+            success: false,
+            error: 'Storage network unreachable.',
+            code: 'STORAGE_NETWORK_ERROR',
+          })
+        );
+        return;
+      }
+    }
+  }
+
+  // Register attachment in store
   const attachment = addAttachment({
     id,
     name: cleanFileName,
@@ -144,7 +214,7 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
     sizeBytes: bufferLength,
     sizeFormatted: formatBytes(bufferLength),
     storagePath,
-    dataBase64: base64Data,
+    dataBase64: rawBase64,
   });
 
   res.statusCode = 200;

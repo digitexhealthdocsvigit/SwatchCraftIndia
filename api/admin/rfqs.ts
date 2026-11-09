@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { parseCookies, verifySessionToken } from '../_lib/auth.js';
-import { getAllRFQs, updateRFQStatus, deleteRFQ } from '../_lib/store.js';
+import { retrieveAllRFQs, updateRFQStatus, deleteRFQ } from '../_lib/store.js';
 
 interface RequestWithBody extends IncomingMessage {
   body?: any;
@@ -50,26 +50,40 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
   res.setHeader('Content-Type', 'application/json');
 
   if (req.method === 'GET') {
-    const rawRfqs = getAllRFQs();
-    const rfqs = rawRfqs.map((rfq) => ({
-      ...rfq,
-      attachments: Array.isArray(rfq.attachments)
-        ? rfq.attachments.map((att) => ({
-            ...att,
-            downloadUrl: att.id ? `/api/admin/attachments?id=${encodeURIComponent(att.id)}` : undefined,
-          }))
-        : [],
-    }));
+    try {
+      const rawRfqs = await retrieveAllRFQs();
+      const rfqs = rawRfqs.map((rfq) => ({
+        ...rfq,
+        attachments: Array.isArray(rfq.attachments)
+          ? rfq.attachments.map((att) => ({
+              ...att,
+              downloadUrl: att.id
+                ? `/api/admin/attachments?id=${encodeURIComponent(att.id)}`
+                : undefined,
+            }))
+          : [],
+      }));
 
-    res.statusCode = 200;
-    res.end(
-      JSON.stringify({
-        success: true,
-        count: rfqs.length,
-        rfqs,
-      })
-    );
-    return;
+      res.statusCode = 200;
+      res.end(
+        JSON.stringify({
+          success: true,
+          count: rfqs.length,
+          rfqs,
+        })
+      );
+      return;
+    } catch (err: any) {
+      console.error('[GET /api/admin/rfqs] Error retrieving RFQs:', err?.message || err);
+      res.statusCode = 503;
+      res.end(
+        JSON.stringify({
+          error: 'Storage unavailable or unconfigured',
+          code: 'STORAGE_UNAVAILABLE',
+        })
+      );
+      return;
+    }
   }
 
   if (req.method === 'PATCH') {
@@ -82,7 +96,7 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
       return;
     }
 
-    const rfqs = getAllRFQs();
+    const rfqs = await retrieveAllRFQs().catch(() => []);
     const existing = rfqs.find((r) => r.id === id);
     if (!existing) {
       res.statusCode = 404;

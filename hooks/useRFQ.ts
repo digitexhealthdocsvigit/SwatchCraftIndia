@@ -123,13 +123,16 @@ export const useRFQ = () => {
                   processedAttachments.push(uploadJson.attachment);
                   continue;
                 }
+              } else {
+                const errJson = await uploadRes.json().catch(() => ({}));
+                console.warn('[useRFQ] Media upload rejected by server:', errJson);
               }
             } catch (err) {
-              console.warn('[useRFQ] Attachment upload failed, retaining metadata:', err);
+              console.warn('[useRFQ] Attachment upload network failure:', err);
             }
           }
 
-          // Fallback: retain attachment metadata even if binary upload fails
+          // Retain attachment metadata
           processedAttachments.push({
             id: att.id || `att-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
             name: att.name,
@@ -142,43 +145,47 @@ export const useRFQ = () => {
         }
       }
 
-      // 3. Persist to serverless backend endpoint
-      let serverRecord: any = null;
-      try {
-        const payload = {
-          fullName: data.fullName,
-          companyName: data.companyName,
-          email: data.email,
-          phone: data.phone,
-          productType: data.productType,
-          quantity: data.quantity,
-          exportMarket: data.exportMarket,
-          specifications: data.specifications,
-          source: data.source || 'Website RFQ Form',
-          attachments: processedAttachments,
-        };
+      // 3. Persist to serverless backend endpoint with strict fail-closed enforcement
+      const payload = {
+        fullName: data.fullName,
+        companyName: data.companyName,
+        email: data.email,
+        phone: data.phone,
+        productType: data.productType,
+        quantity: data.quantity,
+        exportMarket: data.exportMarket,
+        specifications: data.specifications,
+        source: data.source || 'Website RFQ Form',
+        attachments: processedAttachments,
+      };
 
-        const apiRes = await fetch('/api/rfq/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
+      const apiRes = await fetch('/api/rfq/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
 
-        if (apiRes.ok) {
-          const apiJson = await apiRes.json();
-          if (apiJson?.rfq) {
-            serverRecord = apiJson.rfq;
-          }
-        } else {
-          const errorJson = await apiRes.json().catch(() => ({}));
-          console.warn('[useRFQ] Server submission non-200:', errorJson);
-        }
-      } catch (err) {
-        console.warn('[useRFQ] Serverless API unreachable, utilizing client safeguard:', err);
+      if (!apiRes.ok) {
+        const errorJson = await apiRes.json().catch(() => ({}));
+        const failureMsg =
+          errorJson.error ||
+          'Submission service temporarily unavailable. Your inquiry could not be permanently recorded. Please contact our export desk via WhatsApp: +91 90049 62871';
+        setError(failureMsg);
+        return null; // FAIL-CLOSED: Refuse false success
       }
 
-      // 4. Save local copy so user can immediately view submission even if offline
-      const finalId = serverRecord?.id || `RFQ-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const apiJson = await apiRes.json();
+      if (!apiJson?.rfq?.id) {
+        setError(
+          'Inquiry confirmation failed. Please contact our export engineering desk directly via WhatsApp at +91 90049 62871.'
+        );
+        return null; // FAIL-CLOSED
+      }
+
+      const serverRecord = apiJson.rfq;
+
+      // 4. Save local copy for offline cache only after genuine server confirmation
+      const finalId = serverRecord.id;
       const localRecord = saveRFQLocally({
         ...data,
         id: finalId,
@@ -188,8 +195,10 @@ export const useRFQ = () => {
       setSubmittedRfqId(finalId);
       setSuccess(true);
       return localRecord;
-    } catch {
-      setError('Connection timeout. Please contact us via WhatsApp: +91 90049 62871');
+    } catch (err: any) {
+      setError(
+        'Network error: Unable to reach the export submission service. Please contact our export desk directly on WhatsApp at +91 90049 62871 or email digitex.studio@gmail.com.'
+      );
       return null;
     } finally {
       setLoading(false);

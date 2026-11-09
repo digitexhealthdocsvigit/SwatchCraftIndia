@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { parseCookies, verifySessionToken } from '../_lib/auth.js';
-import { getAttachmentById } from '../_lib/store.js';
+import { getAttachmentById, isSupabaseConfigured } from '../_lib/store.js';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -54,23 +54,54 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     return;
   }
 
-  // 4. Return binary stream or file metadata
+  const download = parsedUrl.searchParams.get('download') === 'true';
+  const disposition = download ? 'attachment' : 'inline';
+
+  // 4. If Supabase is configured and file is in Supabase Storage, fetch authenticated stream
+  if (isSupabaseConfigured() && attachment.storagePath) {
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    try {
+      const storageRes = await fetch(
+        `${supabaseUrl}/storage/v1/object/authenticated/rfq-attachments/${attachment.storagePath}`,
+        {
+          headers: {
+            apikey: serviceKey!,
+            Authorization: `Bearer ${serviceKey}`,
+          },
+        }
+      );
+
+      if (storageRes.ok) {
+        const arrayBuf = await storageRes.arrayBuffer();
+        const buffer = Buffer.from(arrayBuf);
+        res.statusCode = 200;
+        res.setHeader('Content-Type', attachment.mimeType);
+        res.setHeader('Content-Length', buffer.length);
+        res.setHeader('Cache-Control', 'private, max-age=3600');
+        res.setHeader('Content-Disposition', `${disposition}; filename="${attachment.name}"`);
+        res.end(buffer);
+        return;
+      }
+    } catch (err: any) {
+      console.warn('[Supabase Storage] Stream fetch error, falling back to local store:', err?.message || err);
+    }
+  }
+
+  // 5. Fallback to local memory buffer if available
   if (attachment.dataBase64) {
     const fileBuffer = Buffer.from(attachment.dataBase64, 'base64');
     res.statusCode = 200;
     res.setHeader('Content-Type', attachment.mimeType);
     res.setHeader('Content-Length', fileBuffer.length);
     res.setHeader('Cache-Control', 'private, max-age=3600');
-
-    const download = parsedUrl.searchParams.get('download') === 'true';
-    const disposition = download ? 'attachment' : 'inline';
     res.setHeader('Content-Disposition', `${disposition}; filename="${attachment.name}"`);
-
     res.end(fileBuffer);
     return;
   }
 
-  // If no base64 buffer (e.g. Supabase storage path), return JSON metadata with path
+  // If no buffer found, return metadata
   res.statusCode = 200;
   res.setHeader('Content-Type', 'application/json');
   res.end(
