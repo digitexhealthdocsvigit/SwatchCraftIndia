@@ -50,7 +50,17 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
   res.setHeader('Content-Type', 'application/json');
 
   if (req.method === 'GET') {
-    const rfqs = getAllRFQs();
+    const rawRfqs = getAllRFQs();
+    const rfqs = rawRfqs.map((rfq) => ({
+      ...rfq,
+      attachments: Array.isArray(rfq.attachments)
+        ? rfq.attachments.map((att) => ({
+            ...att,
+            downloadUrl: att.id ? `/api/admin/attachments?id=${encodeURIComponent(att.id)}` : undefined,
+          }))
+        : [],
+    }));
+
     res.statusCode = 200;
     res.end(
       JSON.stringify({
@@ -99,16 +109,23 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
 
   if (req.method === 'DELETE') {
     const payload = req.body || (await parseJsonBody(req));
-    const { id } = payload;
+    const id = payload.id;
+
     if (!id) {
       res.statusCode = 400;
       res.end(JSON.stringify({ error: 'Missing rfq ID' }));
       return;
     }
 
-    const removed = deleteRFQ(id);
-    res.statusCode = removed ? 200 : 404;
-    res.end(JSON.stringify({ success: removed }));
+    const deleted = deleteRFQ(id);
+    if (!deleted) {
+      res.statusCode = 404;
+      res.end(JSON.stringify({ error: 'RFQ not found or already deleted' }));
+      return;
+    }
+
+    res.statusCode = 200;
+    res.end(JSON.stringify({ success: true, message: `RFQ ${id} deleted successfully.` }));
     return;
   }
 

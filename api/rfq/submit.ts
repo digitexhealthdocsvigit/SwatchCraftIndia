@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { addRFQ } from '../_lib/store.js';
+import { sendRfqNotification } from '../_lib/notifications.js';
 
 interface RequestWithBody extends IncomingMessage {
   body?: any;
@@ -26,7 +27,7 @@ function sanitize(input: any): string {
   return input
     .trim()
     .replace(/[<>]/g, '')
-    .slice(0, 1000);
+    .slice(0, 4000);
 }
 
 export default async function handler(req: RequestWithBody, res: ServerResponse) {
@@ -57,9 +58,20 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
   const quantity = sanitize(payload.quantity);
   const exportMarket = sanitize(payload.exportMarket);
   const specifications = sanitize(payload.specifications);
-  const attachments = Array.isArray(payload.attachments) ? payload.attachments.slice(0, 5) : [];
+  const source = sanitize(payload.source) || 'Website RFQ Form';
+  const rawAttachments = Array.isArray(payload.attachments) ? payload.attachments.slice(0, 5) : [];
 
-  // Validation
+  const attachments = rawAttachments.map((att: any) => ({
+    id: att.id ? String(att.id) : undefined,
+    name: sanitize(att.name || 'attachment'),
+    type: att.type === 'video' ? 'video' : 'image',
+    mimeType: att.mimeType ? sanitize(att.mimeType) : undefined,
+    sizeBytes: typeof att.sizeBytes === 'number' ? att.sizeBytes : undefined,
+    sizeFormatted: sanitize(att.sizeFormatted || 'Unknown size'),
+    storagePath: att.storagePath ? sanitize(att.storagePath) : undefined,
+  }));
+
+  // Mandatory Validation
   if (!fullName || !email || !productType || !quantity) {
     res.statusCode = 400;
     res.setHeader('Content-Type', 'application/json');
@@ -79,6 +91,7 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
     return;
   }
 
+  // 1. Persist RFQ Record
   const rfqRecord = addRFQ({
     fullName,
     companyName: companyName || fullName,
@@ -88,8 +101,29 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
     quantity,
     exportMarket: exportMarket || 'International Export',
     specifications,
+    source,
     attachments,
   });
+
+  // 2. Dispatch Server-Side Transactional Email (Decoupled & Isolated)
+  try {
+    await sendRfqNotification({
+      id: rfqRecord.id,
+      fullName: rfqRecord.fullName,
+      companyName: rfqRecord.companyName,
+      email: rfqRecord.email,
+      phone: rfqRecord.phone,
+      productType: rfqRecord.productType,
+      quantity: rfqRecord.quantity,
+      exportMarket: rfqRecord.exportMarket,
+      specifications: rfqRecord.specifications,
+      source: rfqRecord.source,
+      attachments: rfqRecord.attachments,
+      submittedAt: rfqRecord.submittedAt,
+    });
+  } catch {
+    // Failure isolation: RFQ record is safe in persistent storage even if notification times out
+  }
 
   res.statusCode = 201;
   res.setHeader('Content-Type', 'application/json');

@@ -2,6 +2,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 
+export interface StoredAttachment {
+  id: string;
+  rfqId?: string;
+  name: string;
+  type: 'image' | 'video';
+  mimeType: string;
+  sizeBytes: number;
+  sizeFormatted: string;
+  storagePath: string;
+  dataBase64?: string; // Stored in dev/fallback mode
+  createdAt: string;
+}
+
 export interface StoredRFQ {
   id: string;
   fullName: string;
@@ -12,7 +25,17 @@ export interface StoredRFQ {
   quantity: string;
   exportMarket?: string;
   specifications?: string;
-  attachments?: Array<{ name: string; type: string; sizeFormatted: string }>;
+  source?: string;
+  attachments?: Array<{
+    id?: string;
+    name: string;
+    type: string;
+    mimeType?: string;
+    sizeBytes?: number;
+    sizeFormatted: string;
+    storagePath?: string;
+    downloadUrl?: string;
+  }>;
   submittedAt: string;
   status: 'New' | 'Under Review' | 'Qualified' | 'Quotation Sent' | 'Won' | 'Lost';
   estimatedValueUsd?: number;
@@ -30,7 +53,8 @@ const SEED_RFQS: StoredRFQ[] = [
     productType: 'Hardbound Wallpaper Catalogs',
     quantity: '120 Units (45x45 cm)',
     exportMarket: 'European Union (Italy)',
-    specifications: 'Heavy 420 GSM embossed vinyl sheets with room-scene visualizer separator sheets, gold debossed linen covers.',
+    specifications:
+      'Heavy 420 GSM embossed vinyl sheets with room-scene visualizer separator sheets, gold debossed linen covers.',
     submittedAt: new Date(Date.now() - 1000 * 60 * 85).toISOString(),
     status: 'Under Review',
     estimatedValueUsd: 14500,
@@ -46,7 +70,8 @@ const SEED_RFQS: StoredRFQ[] = [
     productType: 'Upholstery Swatch Books',
     quantity: '250 Units',
     exportMarket: 'United States',
-    specifications: '3mm Kappa board, navy buckram with matte silver foil, 4-tier waterfall layout inside.',
+    specifications:
+      '3mm Kappa board, navy buckram with matte silver foil, 4-tier waterfall layout inside.',
     submittedAt: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString(),
     status: 'Quotation Sent',
     estimatedValueUsd: 19800,
@@ -62,7 +87,8 @@ const SEED_RFQS: StoredRFQ[] = [
     productType: 'Cascading Waterfall Hangers',
     quantity: '800 Units',
     exportMarket: 'United Arab Emirates',
-    specifications: 'Custom curved plastic hooks with brushed brass finish and full-color 400 GSM header cards.',
+    specifications:
+      'Custom curved plastic hooks with brushed brass finish and full-color 400 GSM header cards.',
     submittedAt: new Date(Date.now() - 1000 * 60 * 60 * 22).toISOString(),
     status: 'New',
     estimatedValueUsd: 11200,
@@ -71,9 +97,11 @@ const SEED_RFQS: StoredRFQ[] = [
 ];
 
 const TMP_FILE = path.join(os.tmpdir(), 'samplinghub_rfqs.json');
+const ATTACHMENTS_TMP_FILE = path.join(os.tmpdir(), 'samplinghub_attachments.json');
 
 // In-memory cache across serverless warm starts
 let memoryStore: StoredRFQ[] = [...SEED_RFQS];
+let attachmentStore: StoredAttachment[] = [];
 
 function loadFromFile() {
   try {
@@ -87,6 +115,18 @@ function loadFromFile() {
   } catch {
     // Fall back to memoryStore
   }
+
+  try {
+    if (fs.existsSync(ATTACHMENTS_TMP_FILE)) {
+      const data = fs.readFileSync(ATTACHMENTS_TMP_FILE, 'utf8');
+      const parsed = JSON.parse(data);
+      if (Array.isArray(parsed)) {
+        attachmentStore = parsed;
+      }
+    }
+  } catch {
+    // Fall back to attachmentStore
+  }
 }
 
 function saveToFile() {
@@ -97,7 +137,14 @@ function saveToFile() {
   }
 }
 
-// Initial attempt to load from disk
+function saveAttachmentsToFile() {
+  try {
+    fs.writeFileSync(ATTACHMENTS_TMP_FILE, JSON.stringify(attachmentStore, null, 2), 'utf8');
+  } catch {
+    // Non-fatal
+  }
+}
+
 loadFromFile();
 
 export function getAllRFQs(): StoredRFQ[] {
@@ -105,9 +152,18 @@ export function getAllRFQs(): StoredRFQ[] {
   return memoryStore;
 }
 
-export function addRFQ(rfqData: Omit<StoredRFQ, 'id' | 'submittedAt' | 'status'>): StoredRFQ {
+export function getRFQById(id: string): StoredRFQ | undefined {
   loadFromFile();
-  const id = `RFQ-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+  return memoryStore.find((r) => r.id === id);
+}
+
+export function addRFQ(
+  rfqData: Omit<StoredRFQ, 'id' | 'submittedAt' | 'status'> & { id?: string }
+): StoredRFQ {
+  loadFromFile();
+  const id =
+    rfqData.id || `RFQ-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+
   const record: StoredRFQ = {
     ...rfqData,
     id,
@@ -115,6 +171,20 @@ export function addRFQ(rfqData: Omit<StoredRFQ, 'id' | 'submittedAt' | 'status'>
     status: 'New',
     internalNotes: [],
   };
+
+  // If attachments are present, associate them with this RFQ ID
+  if (Array.isArray(record.attachments)) {
+    record.attachments.forEach((att) => {
+      if (att.id) {
+        const found = attachmentStore.find((a) => a.id === att.id);
+        if (found) {
+          found.rfqId = id;
+        }
+      }
+    });
+    saveAttachmentsToFile();
+  }
+
   memoryStore = [record, ...memoryStore];
   saveToFile();
   return record;
@@ -122,7 +192,9 @@ export function addRFQ(rfqData: Omit<StoredRFQ, 'id' | 'submittedAt' | 'status'>
 
 export function updateRFQStatus(
   id: string,
-  updates: Partial<Pick<StoredRFQ, 'status' | 'internalNotes' | 'estimatedValueUsd' | 'partnerAssigned'>>
+  updates: Partial<
+    Pick<StoredRFQ, 'status' | 'internalNotes' | 'estimatedValueUsd' | 'partnerAssigned'>
+  >
 ): StoredRFQ | null {
   loadFromFile();
   const index = memoryStore.findIndex((r) => r.id === id);
@@ -145,4 +217,40 @@ export function deleteRFQ(id: string): boolean {
     return true;
   }
   return false;
+}
+
+export function addAttachment(
+  data: Omit<StoredAttachment, 'id' | 'createdAt'> & { id?: string }
+): StoredAttachment {
+  loadFromFile();
+  const id = data.id || `att-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const record: StoredAttachment = {
+    ...data,
+    id,
+    createdAt: new Date().toISOString(),
+  };
+
+  attachmentStore.push(record);
+  saveAttachmentsToFile();
+  return record;
+}
+
+export function getAttachmentById(id: string): StoredAttachment | undefined {
+  loadFromFile();
+  return attachmentStore.find((a) => a.id === id);
+}
+
+export function getAttachmentsByRfq(rfqId: string): StoredAttachment[] {
+  loadFromFile();
+  return attachmentStore.filter((a) => a.rfqId === rfqId);
+}
+
+/**
+ * Resets stores to seed baseline (useful for testing)
+ */
+export function resetStore(): void {
+  memoryStore = [...SEED_RFQS];
+  attachmentStore = [];
+  saveToFile();
+  saveAttachmentsToFile();
 }

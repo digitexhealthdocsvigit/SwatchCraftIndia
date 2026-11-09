@@ -5,7 +5,7 @@ import { MessageCircle, Send, CheckCircle2, ShieldCheck, Clock, Globe2 } from 'l
 
 const Contact: React.FC = () => {
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
-  const { submitRFQ, loading, success, resetStatus } = useRFQ();
+  const { submitRFQ, loading, success, submittedRfqId, resetStatus } = useRFQ();
 
   // Form State for dynamic WhatsApp prefill & Video RFQ attachments
   const [fullName, setFullName] = useState('');
@@ -67,10 +67,13 @@ const Contact: React.FC = () => {
       quantity,
       exportMarket,
       specifications,
+      source: 'Website RFQ Form',
       attachments: attachments.map(a => ({
+        id: a.id,
         name: a.name,
         type: a.type,
-        sizeFormatted: a.sizeFormatted
+        sizeFormatted: a.sizeFormatted,
+        file: a.file,
       }))
     });
   };
@@ -93,6 +96,12 @@ const Contact: React.FC = () => {
             <div className="flex items-center gap-2 text-[#0d7377] font-bold">
               <Clock className="w-4 h-4" /> Guaranteed B2B turnaround within 24 hours
             </div>
+            {submittedRfqId && (
+              <div className="flex items-center gap-2 text-[#1e3a5f] font-mono font-bold bg-blue-50 py-1.5 px-3 rounded-lg border border-blue-100">
+                <span>Tracking Ref:</span>
+                <span className="text-[#0d7377] select-all">{submittedRfqId}</span>
+              </div>
+            )}
             <div className="flex items-center gap-2 text-[#1e3a5f] font-bold">
               <Globe2 className="w-4 h-4" /> Export destination: {exportMarket}
             </div>

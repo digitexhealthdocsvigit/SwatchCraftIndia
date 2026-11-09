@@ -7,45 +7,51 @@ interface Props {
   assetName: string;
 }
 
-const triggerSpecSheetDownload = (assetName: string, company: string, email: string) => {
+const triggerSpecSheetDownload = (
+  assetName: string,
+  company: string,
+  email: string,
+  referenceId: string
+) => {
   const content = [
     '====================================================================',
     'SAMPLINGHUB (DIGITEX STUDIO) — B2B TECHNICAL SPECIFICATION BRIEF',
     '====================================================================',
+    `Reference ID    : ${referenceId}`,
     `Requested Asset : ${assetName}`,
     `Prepared For    : ${company} (${email})`,
     `Date Issued     : ${new Date().toISOString().slice(0, 10)}`,
-    'Factory Address : Thane Bhiwandi, PIN: 421302, Maharashtra, India',
-    'Direct WhatsApp : +91 90049 62871',
-    'Factory Email   : digitex.studio@gmail.com',
-    'Website         : https://www.samplinghub.world/',
+    `Factory Address : Thane Bhiwandi, PIN: 421302, Maharashtra, India`,
+    `Direct WhatsApp : +91 90049 62871`,
+    `Factory Email   : digitex.studio@gmail.com`,
+    `Website         : https://www.samplinghub.world/`,
     '--------------------------------------------------------------------',
     'CORE PRODUCT LINES & EXPORT SPECIFICATIONS:',
     '1. Custom Upholstery Swatch Books',
-    '   - Base Price : From INR 70 / unit (MOQ: 50 Books)',
+    '   - Target MOQ : 50 Books (custom pilot runs available)',
     '   - Board      : 2.5mm - 3.0mm high-density imported kappa board',
     '   - Finishes   : Gold/Silver foil stamping, blind debossing, spot UV',
-    '   - Lead Time  : 21-28 days export dispatch',
+    '   - Lead Time  : 21-28 days export dispatch after swatch receipt',
     '',
     '2. Curtain & Drapery Fabric Albums',
-    '   - Base Price : From INR 100 / unit (MOQ: 40 Albums)',
+    '   - Target MOQ : 40 Albums',
     '   - Formats    : A3+ oversized portrait/landscape, concealed screw post',
-    '   - Lead Time  : 21-28 days export dispatch',
+    '   - Lead Time  : 21-28 days export dispatch after swatch receipt',
     '',
     '3. Waterfall Swatch Hangers & Showroom Hangers',
-    '   - Base Price : From INR 18 / unit (MOQ: 100 Hangers)',
+    '   - Target MOQ : 100 Hangers',
     '   - Hardware   : Chrome/Matte Black swivel hook or solid wood bar',
-    '   - Lead Time  : 14-21 days export dispatch',
+    '   - Lead Time  : 14-21 days export dispatch after swatch receipt',
     '',
     '4. Portable Ring Swatch Sets',
-    '   - Base Price : From INR 20 / set (MOQ: 75-100 Sets)',
+    '   - Target MOQ : 75-100 Sets',
     '   - Mechanism  : Heavy-duty 2-ring, 3-ring, or snap split-ring',
-    '   - Lead Time  : 14-21 days export dispatch',
+    '   - Lead Time  : 14-21 days export dispatch after swatch receipt',
     '',
     '5. Rigid Sample Cards & Memo Storyboards',
-    '   - Base Price : From INR 12-15 / card (MOQ: 200 Cards)',
+    '   - Target MOQ : 200 Cards',
     '   - Stock      : 350-400 GSM art card or 1.5mm rigid board',
-    '   - Lead Time  : 14-21 days export dispatch',
+    '   - Lead Time  : 14-21 days export dispatch after swatch receipt',
     '--------------------------------------------------------------------',
     'For custom dielines (PDF/AI) and physical sample kits, message our',
     'export desk on WhatsApp: https://wa.me/919004962871',
@@ -68,6 +74,7 @@ const LeadCaptureModal: React.FC<Props> = ({ isOpen, onClose, assetName }) => {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
+  const [generatedRefId, setGeneratedRefId] = useState('');
 
   if (!isOpen) return null;
 
@@ -75,36 +82,50 @@ const LeadCaptureModal: React.FC<Props> = ({ isOpen, onClose, assetName }) => {
     e.preventDefault();
     setStatus('submitting');
 
-    const record = saveRFQLocally({
+    let refId = `RFQ-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+    // 1. Submit to serverless persistent backend
+    try {
+      const res = await fetch('/api/rfq/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: company,
+          companyName: company,
+          email,
+          productType: `Catalog Download: ${assetName}`,
+          quantity: 'Custom Export Volume',
+          exportMarket: 'International Export',
+          specifications: `Requested technical asset download: ${assetName}`,
+          source: 'Catalog Download',
+        }),
+      });
+
+      if (res.ok) {
+        const json = await res.json();
+        if (json?.rfq?.id) {
+          refId = json.rfq.id;
+        }
+      }
+    } catch (err) {
+      console.warn('[LeadCaptureModal] Server submission fallback:', err);
+    }
+
+    // 2. Save locally for client offline audit
+    saveRFQLocally({
+      id: refId,
       fullName: company,
       companyName: company,
       email,
       productType: `Catalog Download: ${assetName}`,
-      quantity: '100',
-      exportMarket: 'International',
+      quantity: 'Custom Export Volume',
+      exportMarket: 'International Export',
       specifications: `Requested technical asset download: ${assetName}`,
+      source: 'Catalog Download',
     });
 
-    try {
-      await fetch('https://formsubmit.co/ajax/digitex.studio@gmail.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          _subject: `[SamplingHub Asset Download ${record.id}] ${company} requested ${assetName}`,
-          reference_id: record.id,
-          company_name: company,
-          work_email: email,
-          requested_asset: assetName,
-        }),
-      });
-    } catch {
-      // Offline or unactivated endpoint fallback
-    }
-
-    triggerSpecSheetDownload(assetName, company, email);
+    setGeneratedRefId(refId);
+    triggerSpecSheetDownload(assetName, company, email, refId);
     setStatus('success');
 
     setTimeout(() => {
@@ -112,7 +133,8 @@ const LeadCaptureModal: React.FC<Props> = ({ isOpen, onClose, assetName }) => {
       setStatus('idle');
       setEmail('');
       setCompany('');
-    }, 2200);
+      setGeneratedRefId('');
+    }, 2500);
   };
 
   return (
@@ -128,68 +150,82 @@ const LeadCaptureModal: React.FC<Props> = ({ isOpen, onClose, assetName }) => {
           </svg>
         </button>
 
-        <div className="bg-gray-50 p-10 border-b border-gray-100">
-          <div className="w-12 h-12 bg-gold/10 rounded-xl flex items-center justify-center mb-6">
-            <span className="text-2xl">📥</span>
+        <div className="p-8 md:p-10">
+          <div className="w-12 h-12 bg-gold/10 text-gold rounded-2xl flex items-center justify-center mb-6">
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              />
+            </svg>
           </div>
-          <h3 className="text-2xl font-black text-navy uppercase tracking-tighter leading-tight">
-            {status === 'success' ? 'Download Started!' : `Access Technical ${assetName}`}
-          </h3>
-          <p className="text-gray-600 text-xs font-bold uppercase tracking-widest mt-2">
-            Instant B2B Spec Sheet & Dieline Access
-          </p>
-        </div>
 
-        <div className="p-10">
+          <h3 className="text-2xl font-black text-navy mb-2 tracking-tight">Download Technical Specs</h3>
+          <p className="text-gray-600 text-sm mb-6 leading-relaxed">
+            Instant export specifications, material breakdowns, and engineering guidelines for{' '}
+            <span className="font-bold text-navy">{assetName}</span>.
+          </p>
+
           {status === 'success' ? (
-            <div className="text-center py-4">
-              <div className="w-16 h-16 bg-teal text-white rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce">
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="bg-green-50 border border-green-200 rounded-2xl p-6 text-center space-y-2 animate-fadeIn">
+              <div className="w-10 h-10 bg-green-500 text-white rounded-full flex items-center justify-center mx-auto mb-2">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <p className="text-navy font-bold">Your Technical Spec Sheet has been downloaded.</p>
-              <p className="text-gray-600 text-sm mt-2">
-                Our export team has also logged your request for <strong>{assetName}</strong>.
+              <p className="text-green-800 font-bold text-sm">Download Started!</p>
+              <p className="text-green-600 text-xs">
+                Your technical specification file is downloading now.
               </p>
+              {generatedRefId && (
+                <p className="text-gray-500 font-mono text-[11px] pt-1">Ref: {generatedRefId}</p>
+              )}
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="text-[10px] font-black text-gray-600 uppercase tracking-widest block mb-2">
-                  Work Email
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@company.com"
-                  className="w-full bg-gray-50 border-2 border-gray-100 rounded-xl px-4 py-3 focus:border-gold outline-none font-bold text-navy transition-all"
-                />
-              </div>
-              <div>
-                <label className="text-[10px] font-black text-gray-600 uppercase tracking-widest block mb-2">
-                  Company Name
+                <label className="block text-xs font-black text-navy uppercase tracking-wider mb-2">
+                  Company / Mill Name
                 </label>
                 <input
                   type="text"
                   required
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
-                  placeholder="Your Brand Name"
-                  className="w-full bg-gray-50 border-2 border-gray-100 rounded-xl px-4 py-3 focus:border-gold outline-none font-bold text-navy transition-all"
+                  placeholder="e.g. Acme Textile Studio Ltd"
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-gold text-navy text-sm font-medium transition-colors"
                 />
               </div>
+
+              <div>
+                <label className="block text-xs font-black text-navy uppercase tracking-wider mb-2">
+                  Official Work Email
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="procurement@acmetextile.com"
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-gold text-navy text-sm font-medium transition-colors"
+                />
+              </div>
+
               <button
                 type="submit"
                 disabled={status === 'submitting'}
-                className="w-full bg-navy text-white font-black py-4 rounded-xl shadow-xl hover:bg-gold transition-all uppercase tracking-widest text-[10px] disabled:opacity-50"
+                className="w-full bg-[#1e3a5f] hover:bg-[#0d7377] text-white font-black py-4 rounded-xl text-xs uppercase tracking-widest transition-all shadow-lg hover:shadow-xl disabled:opacity-50 flex items-center justify-center gap-2"
               >
-                {status === 'submitting' ? 'Preparing Spec Sheet...' : 'Download Technical Spec Sheet'}
+                {status === 'submitting' ? (
+                  <span className="inline-block animate-spin mr-2">⟳</span>
+                ) : null}
+                {status === 'submitting' ? 'Preparing Download...' : 'Download Brief & Specs'}
               </button>
-              <p className="text-center text-[9px] text-gray-600 font-medium uppercase">
-                Privacy Policy: No spam. B2B technical updates only.
+
+              <p className="text-gray-600 text-[11px] text-center">
+                Strict B2B Privacy • Direct WhatsApp Support: +91 90049 62871
               </p>
             </form>
           )}

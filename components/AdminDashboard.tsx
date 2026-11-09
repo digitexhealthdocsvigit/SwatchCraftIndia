@@ -224,6 +224,26 @@ const AdminDashboard: React.FC<Props> = ({ onLogout, onNavigate }) => {
   const [calcCoverFinish, setCalcCoverFinish] = useState('Buckram + Hot Foil');
   const [calcFreightMethod, setCalcFreightMethod] = useState<'air' | 'sea'>('air');
 
+  const handleViewAttachment = async (file: { id?: string; name: string; type: string; downloadUrl?: string }) => {
+    if (!file.id && !file.downloadUrl) return;
+    const url = file.downloadUrl || `/api/admin/attachments?id=${encodeURIComponent(file.id || '')}`;
+    const token = localStorage.getItem('samplinghub_admin_token');
+    try {
+      const res = await fetch(url, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (res.ok) {
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        window.open(blobUrl, '_blank');
+      } else {
+        alert('Failed to load attachment. Please verify admin session.');
+      }
+    } catch {
+      alert('Error fetching attachment media.');
+    }
+  };
+
   // Load RFQs from API and localStorage
   const loadData = async () => {
     setIsRefreshing(true);
@@ -1259,12 +1279,25 @@ const AdminDashboard: React.FC<Props> = ({ onLogout, onNavigate }) => {
                     {selectedRfq.attachments.map((file, idx) => (
                       <div
                         key={idx}
-                        className="p-3 bg-white border border-gray-200 rounded-xl flex items-center justify-between"
+                        className="p-3 bg-white border border-gray-200 rounded-xl flex items-center justify-between gap-3"
                       >
-                        <span className="font-medium text-gray-700">📎 {file.name}</span>
-                        <span className="text-gray-400 font-mono text-[10px]">
-                          {file.sizeFormatted}
-                        </span>
+                        <div className="flex items-center gap-2 overflow-hidden">
+                          <span className="text-sm">📎</span>
+                          <span className="font-medium text-gray-700 text-xs truncate">{file.name}</span>
+                        </div>
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                          <span className="text-gray-400 font-mono text-[10px]">
+                            {file.sizeFormatted}
+                          </span>
+                          {(file.id || file.downloadUrl) && (
+                            <button
+                              onClick={() => handleViewAttachment(file)}
+                              className="px-2.5 py-1 bg-[#1e3a5f]/10 hover:bg-[#1e3a5f] text-[#1e3a5f] hover:text-white rounded-lg text-[10px] font-bold transition-all"
+                            >
+                              {file.type === 'video' ? 'Stream Video' : 'View Photo'}
+                            </button>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>

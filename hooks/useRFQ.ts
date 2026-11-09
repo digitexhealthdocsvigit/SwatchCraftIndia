@@ -1,5 +1,16 @@
 import { useState } from 'react';
 
+export interface RFQAttachmentData {
+  id?: string;
+  name: string;
+  type: string;
+  mimeType?: string;
+  sizeBytes?: number;
+  sizeFormatted: string;
+  storagePath?: string;
+  file?: File | Blob;
+}
+
 export interface RFQData {
   fullName: string;
   companyName: string;
@@ -9,7 +20,8 @@ export interface RFQData {
   quantity: string;
   exportMarket?: string;
   specifications?: string;
-  attachments?: Array<{ name: string; type: string; sizeFormatted: string }>;
+  source?: string;
+  attachments?: RFQAttachmentData[];
 }
 
 export interface StoredRFQRecord extends RFQData {
@@ -29,10 +41,10 @@ export const getStoredRFQs = (): StoredRFQRecord[] => {
   }
 };
 
-export const saveRFQLocally = (data: RFQData): StoredRFQRecord => {
+export const saveRFQLocally = (data: RFQData & { id?: string }): StoredRFQRecord => {
   const record: StoredRFQRecord = {
     ...data,
-    id: `RFQ-${Math.floor(1000 + Math.random() * 9000)}`,
+    id: data.id || `RFQ-${Math.floor(1000 + Math.random() * 9000)}`,
     submittedAt: new Date().toISOString(),
     status: 'New',
   };
@@ -45,12 +57,26 @@ export const saveRFQLocally = (data: RFQData): StoredRFQRecord => {
   return record;
 };
 
+// Helper to convert File / Blob to Base64 for API upload
+const fileToBase64 = (blob: Blob | File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      resolve(result);
+    };
+    reader.onerror = (err) => reject(err);
+    reader.readAsDataURL(blob);
+  });
+};
+
 export const useRFQ = () => {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [submittedRfqId, setSubmittedRfqId] = useState<string | null>(null);
 
-  const submitRFQ = async (data: RFQData) => {
+  const submitRFQ = async (data: RFQData): Promise<StoredRFQRecord | null> => {
     setLoading(true);
     setError(null);
 
@@ -65,65 +91,106 @@ export const useRFQ = () => {
         });
       }
 
-      // 2. Persist to serverless API endpoint
-      let serverId = '';
+      // 2. Upload binary attachments to /api/rfq/upload if files are present
+      const processedAttachments: Array<{
+        id: string;
+        name: string;
+        type: string;
+        mimeType: string;
+        sizeFormatted: string;
+        sizeBytes?: number;
+        storagePath?: string;
+      }> = [];
+
+      if (Array.isArray(data.attachments) && data.attachments.length > 0) {
+        for (const att of data.attachments) {
+          if (att.file) {
+            try {
+              const base64Data = await fileToBase64(att.file);
+              const uploadRes = await fetch('/api/rfq/upload', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  fileName: att.name,
+                  mimeType: att.file.type || (att.type === 'video' ? 'video/mp4' : 'image/jpeg'),
+                  dataBase64: base64Data,
+                }),
+              });
+
+              if (uploadRes.ok) {
+                const uploadJson = await uploadRes.json();
+                if (uploadJson.attachment) {
+                  processedAttachments.push(uploadJson.attachment);
+                  continue;
+                }
+              }
+            } catch (err) {
+              console.warn('[useRFQ] Attachment upload failed, retaining metadata:', err);
+            }
+          }
+
+          // Fallback: retain attachment metadata even if binary upload fails
+          processedAttachments.push({
+            id: att.id || `att-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            name: att.name,
+            type: att.type,
+            mimeType: att.mimeType || (att.type === 'video' ? 'video/mp4' : 'image/jpeg'),
+            sizeFormatted: att.sizeFormatted,
+            sizeBytes: att.sizeBytes,
+            storagePath: att.storagePath,
+          });
+        }
+      }
+
+      // 3. Persist to serverless backend endpoint
+      let serverRecord: any = null;
       try {
+        const payload = {
+          fullName: data.fullName,
+          companyName: data.companyName,
+          email: data.email,
+          phone: data.phone,
+          productType: data.productType,
+          quantity: data.quantity,
+          exportMarket: data.exportMarket,
+          specifications: data.specifications,
+          source: data.source || 'Website RFQ Form',
+          attachments: processedAttachments,
+        };
+
         const apiRes = await fetch('/api/rfq/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
+          body: JSON.stringify(payload),
         });
+
         if (apiRes.ok) {
           const apiJson = await apiRes.json();
-          if (apiJson?.rfq?.id) {
-            serverId = apiJson.rfq.id;
+          if (apiJson?.rfq) {
+            serverRecord = apiJson.rfq;
           }
+        } else {
+          const errorJson = await apiRes.json().catch(() => ({}));
+          console.warn('[useRFQ] Server submission non-200:', errorJson);
         }
-      } catch {
-        // Non-blocking: continue to local storage and email notification
+      } catch (err) {
+        console.warn('[useRFQ] Serverless API unreachable, utilizing client safeguard:', err);
       }
 
-      // 3. Persist locally so no inquiry is ever lost
-      const record = saveRFQLocally({
+      // 4. Save local copy so user can immediately view submission even if offline
+      const finalId = serverRecord?.id || `RFQ-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const localRecord = saveRFQLocally({
         ...data,
-        ...(serverId ? { id: serverId } : {}),
-      } as any);
+        id: finalId,
+        attachments: processedAttachments,
+      });
 
-      // 4. Dispatch email notification via FormSubmit AJAX endpoint
-      const attachmentSummary =
-        data.attachments && data.attachments.length > 0
-          ? data.attachments.map((a) => `${a.name} (${a.type}, ${a.sizeFormatted})`).join(', ')
-          : 'None';
-
-      try {
-        await fetch('https://formsubmit.co/ajax/digitex.studio@gmail.com', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            _subject: `[SamplingHub RFQ ${record.id}] ${data.companyName} — ${data.productType} (${data.quantity})`,
-            reference_id: record.id,
-            full_name: data.fullName,
-            company_name: data.companyName,
-            email: data.email,
-            phone_whatsapp: data.phone || 'Not provided',
-            product_line: data.productType,
-            quantity: data.quantity,
-            destination_market: data.exportMarket || 'Not specified',
-            specifications: data.specifications || 'Standard export specifications',
-            attached_media_files: attachmentSummary,
-            registered_office: 'Thane Bhiwandi, PIN: 421302, Maharashtra, India',
-          }),
-        });
-      } catch {
-        // Network or CORS fallback: local record + WhatsApp handoff remain intact
-      }
-
+      setSubmittedRfqId(finalId);
       setSuccess(true);
+      return localRecord;
     } catch {
       setError('Connection timeout. Please contact us via WhatsApp: +91 90049 62871');
+      return null;
     } finally {
       setLoading(false);
     }
@@ -132,7 +199,8 @@ export const useRFQ = () => {
   const resetStatus = () => {
     setSuccess(false);
     setError(null);
+    setSubmittedRfqId(null);
   };
 
-  return { submitRFQ, loading, success, error, resetStatus };
+  return { submitRFQ, loading, success, error, submittedRfqId, resetStatus };
 };
