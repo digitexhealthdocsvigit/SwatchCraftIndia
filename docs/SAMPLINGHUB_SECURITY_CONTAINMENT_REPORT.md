@@ -80,7 +80,9 @@ Running `npm run build` (`vite build` v6.4.5) on `fix/samplinghub-security-conta
 ### 3.2 Secret Scanning in `dist/` and Source Code
 Comprehensive regex and pattern scans across all files in `dist/` and the source tree yielded:
 - Hardcoded admin password: **0 occurrences** (clean)
-- Legacy admin email: **0 occurrences in client bundle or source** (clean)
+- Legacy admin email (dmin@swatchcraft.com): **0 occurrences in client bundle or source** (clean)
+- Legacy admin password (mumbai2025): **0 occurrences** (clean)
+- Client-side auth bypass flag (samplinghub_admin_session): **0 occurrences** (clean)
 - `localStorage` auth bypass flag (`swatchcraft_admin_session`): **0 occurrences** (clean)
 - Google API key patterns (`AIzaSy...`): **0 occurrences** (clean)
 - Vite `define` secrets (`process.env.API_KEY`, `process.env.GEMINI_API_KEY`): **0 occurrences** (clean)

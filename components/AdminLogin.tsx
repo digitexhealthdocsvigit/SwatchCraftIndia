@@ -29,8 +29,7 @@ const AdminLogin: React.FC<Props> = ({ onLogin, onNavigate }) => {
         const json = await response.json();
         if (json.token) {
           localStorage.setItem('samplinghub_admin_token', json.token);
-          localStorage.setItem('samplinghub_admin_session', 'true');
-        }
+          }
         onLogin();
         return;
       }
