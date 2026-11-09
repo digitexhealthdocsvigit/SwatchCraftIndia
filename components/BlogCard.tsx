@@ -1,46 +1,47 @@
 import React from 'react';
-import { ViewState } from '../App.tsx';
+import { BlogPostData } from './BlogPost.tsx';
 
 interface BlogCardProps {
-  title: string;
-  excerpt: string;
-  tag: string;
-  date: string;
-  author: string;
-  readTime: string;
-  target: ViewState;
-  onNavigate: (view: ViewState) => void;
+  post: BlogPostData;
+  onSelect: (post: BlogPostData) => void;
 }
 
-const BlogCard: React.FC<BlogCardProps> = ({ title, excerpt, tag, date, author, readTime, target, onNavigate }) => {
+const BlogCard: React.FC<BlogCardProps> = ({ post, onSelect }) => {
   return (
-    <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden group hover:shadow-2xl transition-all flex flex-col h-full">
-      <div className="aspect-[16/10] bg-gray-100 flex items-center justify-center text-gray-300 font-black uppercase text-[10px] tracking-[0.2em] relative overflow-hidden">
-        <span className="relative z-10">[ Featured Image: {tag} ]</span>
-        <div className="absolute inset-0 bg-navy opacity-0 group-hover:opacity-10 transition-opacity"></div>
-      </div>
-      <div className="p-8 flex flex-col flex-grow">
-        <div className="flex justify-between items-center mb-5">
-          <span className="bg-teal/10 text-teal text-[9px] font-black px-3 py-1 rounded-full uppercase tracking-widest">{tag}</span>
-          <span className="text-[10px] text-gray-400 font-bold uppercase tracking-tighter">{readTime} Read</span>
+    <div
+      onClick={() => onSelect(post)}
+      className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all border border-gray-200 flex flex-col cursor-pointer group"
+    >
+      <div className="h-44 bg-navy relative overflow-hidden flex flex-col justify-between p-6">
+        <div className="flex justify-between items-center relative z-10">
+          <span className="bg-gold text-navy text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest">
+            {post.tag}
+          </span>
+          <span className="text-[11px] font-semibold text-gray-300">{post.readTime}</span>
         </div>
-        <h3 className="text-xl font-black text-navy mb-4 group-hover:text-gold transition-colors leading-tight">
-          {title}
+        <div className="relative z-10">
+          <p className="text-[11px] font-bold text-gold/90 uppercase tracking-wider mb-1">
+            SamplingHub Technical Guide
+          </p>
+          <p className="text-sm font-bold text-white line-clamp-2 group-hover:text-gold transition-colors">
+            {post.title}
+          </p>
+        </div>
+      </div>
+      <div className="p-7 flex-grow flex flex-col">
+        <div className="flex items-center space-x-3 text-[11px] text-gray-400 font-bold uppercase tracking-widest mb-3">
+          <span>{post.date}</span>
+          <span>•</span>
+          <span>By {post.author}</span>
+        </div>
+        <h3 className="text-lg font-extrabold text-navy mb-3 group-hover:text-gold transition-colors leading-snug">
+          {post.title}
         </h3>
-        <p className="text-gray-500 text-sm mb-8 leading-relaxed font-medium flex-grow">
-          {excerpt}
-        </p>
-        <div className="pt-6 border-t border-gray-50 flex items-center justify-between">
-          <div>
-            <p className="text-[10px] text-navy font-black uppercase mb-1">{author}</p>
-            <p className="text-[9px] text-gray-400 font-bold uppercase">{date}</p>
-          </div>
-          <button 
-            onClick={() => onNavigate(target)}
-            className="text-navy font-black text-xs uppercase tracking-widest flex items-center group/btn"
-          >
-            Read Article <span className="ml-2 group-hover/btn:translate-x-1 transition-transform">→</span>
-          </button>
+        <p className="text-gray-600 text-xs leading-relaxed mb-6 line-clamp-3">{post.excerpt}</p>
+        <div className="mt-auto pt-4 border-t border-gray-100 flex items-center justify-between">
+          <span className="text-xs font-bold text-navy group-hover:translate-x-1 transition-transform inline-flex items-center">
+            Read Technical Guide <span className="ml-2 text-gold">→</span>
+          </span>
         </div>
       </div>
     </div>

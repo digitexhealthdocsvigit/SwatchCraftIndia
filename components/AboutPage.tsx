@@ -1,139 +1,222 @@
 import React from 'react';
-import { ViewState } from '../App.tsx';
+import { STUDIO_MEDIA, createStudioPlaceholderSvg } from '../config/mediaAssets.ts';
+import { APPROVED_BUSINESS_POSITIONING } from '../utils/seoMetadata.ts';
 
 interface Props {
-  onNavigate: (view: ViewState) => void;
+  onQuoteClick: () => void;
 }
 
-const AboutPage: React.FC<Props> = ({ onNavigate }) => {
+const AboutPage: React.FC<Props> = ({ onQuoteClick }) => {
+  const pillars = [
+    {
+      title: 'Centralised Product Development',
+      desc: 'We translate your fabric collection parameters into structural sample book dielines, waterfall cascade layouts, and cover branding specifications before production begins.',
+    },
+    {
+      title: 'Specialised Partner Coordination',
+      desc: 'Orders are executed through specialised manufacturing partners across cover fabrication, precision swatch cutting, foil/UV branding, and binding assembly under single-point oversight.',
+    },
+    {
+      title: 'Centralised Quality Inspection',
+      desc: 'Completed presentation books, waterfall hangers, and swatch cards are inspected for shade sequence accuracy, swatch alignment, adhesive integrity, and cover finish.',
+    },
+    {
+      title: 'Finished-Product Supply & Packing',
+      desc: 'Approved sets are packed in protective corrugated cartons and coordinated for domestic B2B dispatch or international export forwarding.',
+    },
+  ];
+
+  const capabilities = [
+    {
+      title: 'Hardbound & Screw-Post Catalog Books',
+      subtitle: 'Wallpaper, Upholstery & Drapery Formats',
+      media: STUDIO_MEDIA.wallpaperCatalogBook,
+      label: 'Product Photograph',
+    },
+    {
+      title: 'Stepped Waterfall Hangers & Headers',
+      subtitle: 'Showroom Rack & Cascading Swatch Displays',
+      media: STUDIO_MEDIA.waterfallHangerPrimary,
+      label: 'Illustrative Format Mockup',
+    },
+    {
+      title: 'Portable Ring Sets & Storyboard Cards',
+      subtitle: 'Field Sales Feeler Rings & Architectural Cards',
+      media: STUDIO_MEDIA.sampleCardsPrimary,
+      label: 'Illustrative Format Mockup',
+    },
+  ];
+
   return (
-    <div className="pt-20">
+    <div className="pt-24 bg-white">
       {/* Hero Section */}
-      <section className="relative py-20 lg:py-32 bg-[#f9fafb] overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 text-center relative z-10">
-          <span className="text-[#8B6F47] font-black uppercase tracking-[0.3em] text-[11px] mb-4 inline-block bg-white px-4 py-2 rounded-full shadow-sm">Established 2011</span>
-          <h1 className="text-4xl md:text-5xl lg:text-7xl font-black text-[#1e3a5f] mb-6 tracking-tighter leading-none uppercase">
-            Heritage Meets <br/> Fabric Innovation
-          </h1>
-          <p className="text-lg md:text-xl text-gray-700 max-w-3xl mx-auto font-medium">
-            Centralised engineering, specialized OEM manufacturing partner network, and rigorous quality inspection coordinated from Thane Bhiwandi, PIN: 421302, Maharashtra, India.
+      <section className="bg-navy text-white py-24 relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="max-w-3xl">
+            <span className="text-gold font-bold text-xs uppercase tracking-[0.3em] mb-4 block">
+              Established in 2011 • Thane-Bhiwandi, Maharashtra
+            </span>
+            <h1 className="text-4xl md:text-6xl font-extrabold mb-6 leading-tight">
+              OEM Fabric Sampling &amp; <span className="text-gold">Presentation Solutions</span>
+            </h1>
+            <p className="text-lg text-gray-300 mb-8 leading-relaxed font-normal">
+              {APPROVED_BUSINESS_POSITIONING}
+            </p>
+            <div className="flex flex-wrap gap-8 pt-6 border-t border-white/10">
+              <div>
+                <p className="text-2xl font-black text-gold">Est. 2011</p>
+                <p className="text-xs uppercase tracking-widest text-gray-400">Digitex Studio Foundation</p>
+              </div>
+              <div>
+                <p className="text-2xl font-black text-gold">7 Core Formats</p>
+                <p className="text-xs uppercase tracking-widest text-gray-400">Books, Hangers, Rings &amp; Cards</p>
+              </div>
+              <div>
+                <p className="text-2xl font-black text-gold">Thane-Bhiwandi</p>
+                <p className="text-xs uppercase tracking-widest text-gray-400">Coordination &amp; QC Office</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Operating Model & Story */}
+      <section className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid lg:grid-cols-2 gap-16 items-start">
+          <div>
+            <h2 className="text-3xl font-extrabold text-navy mb-6 border-l-4 border-gold pl-6">
+              Our Managed OEM Coordination Model
+            </h2>
+            <div className="space-y-6 text-gray-600 leading-relaxed">
+              <p>
+                Established in 2011 in the Thane-Bhiwandi textile corridor of Maharashtra, <strong className="text-navy">SamplingHub (Digitex Studio)</strong> was founded to help textile mills, furnishing editors, and interior distributors present their collections in structured, commercial-grade sample formats.
+              </p>
+              <p>
+                Rather than offering one-size-fits-all stock binders, we operate as an end-to-end OEM fabric sampling solutions provider. We manage the complete customer order through specialised manufacturing partners—combining centralised product development, production coordination, quality inspection, and finished-product supply.
+              </p>
+              <p>
+                Every project is engineered around the specific requirements of the textile or wallcovering range: fabric GSM, weave stability, swatch count, cover material, foil or UV branding, and showroom display workflow.
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-softgray p-8 sm:p-10 rounded-2xl border border-gray-200 space-y-6">
+            <span className="inline-block bg-navy text-gold text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full">
+              Verified Company Profile
+            </span>
+            <h3 className="text-2xl font-extrabold text-navy">
+              Digitex Studio (SamplingHub)
+            </h3>
+            <dl className="space-y-4 text-sm">
+              <div className="border-b border-gray-200 pb-3">
+                <dt className="font-bold text-navy uppercase text-xs tracking-wider">Business Nature</dt>
+                <dd className="text-charcoal/80 mt-1">
+                  OEM Fabric Sampling Solutions Provider (Product Development, Partner Production Coordination, Centralised Quality Inspection &amp; Finished-Product Supply)
+                </dd>
+              </div>
+              <div className="border-b border-gray-200 pb-3">
+                <dt className="font-bold text-navy uppercase text-xs tracking-wider">Year Established</dt>
+                <dd className="text-charcoal/80 mt-1">2011</dd>
+              </div>
+              <div className="border-b border-gray-200 pb-3">
+                <dt className="font-bold text-navy uppercase text-xs tracking-wider">Registered Coordination Office</dt>
+                <dd className="text-charcoal/80 mt-1">
+                  402, 4th Floor, Swojas House, Near Rambaug Lane No. 4, Kalyan Road, Bhiwandi - 421302, Dist. Thane, Maharashtra, India
+                </dd>
+              </div>
+              <div>
+                <dt className="font-bold text-navy uppercase text-xs tracking-wider">Direct B2B Contact</dt>
+                <dd className="text-charcoal/80 mt-1">
+                  Phone / WhatsApp: +91 9004962871 | Email: digitex.studio@gmail.com
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      {/* Four Operational Pillars */}
+      <section className="py-20 bg-softgray border-y border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-14">
+            <span className="text-gold font-bold text-xs uppercase tracking-widest block mb-2">
+              How We Work
+            </span>
+            <h2 className="text-3xl font-extrabold text-navy">
+              End-to-End Order Management &amp; Quality Control
+            </h2>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {pillars.map((item, idx) => (
+              <div key={idx} className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
+                <div className="w-10 h-10 bg-navy text-gold font-extrabold text-sm rounded-lg flex items-center justify-center mb-5">
+                  0{idx + 1}
+                </div>
+                <h3 className="text-lg font-bold text-navy mb-3">{item.title}</h3>
+                <p className="text-xs text-gray-600 leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Presentation Format Examples */}
+      <section className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-14">
+            <span className="text-gold font-bold text-xs uppercase tracking-widest block mb-2">
+              Presentation Systems
+            </span>
+            <h2 className="text-3xl font-extrabold text-navy">
+              Core Formats We Coordinate
+            </h2>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {capabilities.map((cap, idx) => (
+              <div key={idx} className="rounded-xl overflow-hidden border border-gray-200 bg-softgray flex flex-col">
+                <div className="aspect-[4/3] bg-navy/5 relative overflow-hidden">
+                  <img
+                    src={cap.media.src}
+                    alt={cap.media.alt}
+                    onError={(e) => {
+                      const target = e.currentTarget;
+                      target.onerror = null;
+                      target.src = createStudioPlaceholderSvg(cap.title, cap.label, cap.subtitle);
+                    }}
+                    className="w-full h-full object-cover"
+                    decoding="async"
+                  />
+                  <span className="absolute top-3 left-3 bg-navy/90 text-gold text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+                    {cap.label}
+                  </span>
+                </div>
+                <div className="p-6">
+                  <p className="text-xs font-bold text-teal uppercase tracking-wider mb-1">{cap.subtitle}</p>
+                  <h3 className="text-lg font-bold text-navy">{cap.title}</h3>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-20 bg-navy text-white text-center">
+        <div className="max-w-4xl mx-auto px-4">
+          <h2 className="text-3xl font-extrabold mb-6">
+            Discuss Your Custom Textile Presentation Project
+          </h2>
+          <p className="text-lg text-gray-300 mb-10">
+            Share your fabric count, preferred format, and branding requirements for a tailored B2B quotation.
           </p>
-        </div>
-        <div className="absolute top-0 right-0 w-full h-full opacity-5 pointer-events-none flex items-center justify-center">
-          <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d="M0 0 L100 0 L100 100 L0 100 Z" fill="url(#grid)" />
-            <defs>
-              <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
-                <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#1e3a5f" strokeWidth="0.5"/>
-              </pattern>
-            </defs>
-          </svg>
-        </div>
-      </section>
-
-      {/* Narrative Section */}
-      <section className="py-24 px-4 bg-white">
-        <div className="max-w-4xl mx-auto">
-          <div className="prose prose-lg text-gray-700 leading-relaxed font-medium space-y-10">
-            <p>
-              SamplingHub (Digitex Studio) is an India-based OEM fabric sampling solutions provider specialising in customised fabric sample books, swatch cards, waterfall hangers, sample headers, and wallpaper catalogs. Operating through a dedicated network of specialised manufacturing partners, we provide centralised product development, structural engineering, quality inspection, and international export dispatch from Thane Bhiwandi, PIN: 421302, Maharashtra, India.
-            </p>
-            <p>
-              Established in 2011, SamplingHub was founded to bridge the gap between Indian textile capabilities and international export sampling standards. As an OEM partner, we combine specialized fabrication capacities with strict centralized quality control. We recognize that for a textile exporter, the swatch book is the most vital sales asset—the silent ambassador of their brand on an international buyer's desk in Frankfurt, High Point, or Dubai.
-            </p>
-          </div>
-
-          <div className="mt-20 grid md:grid-cols-3 gap-8">
-            <div className="bg-gray-50 p-10 rounded-3xl border border-gray-200 text-center hover:border-[#8B6F47] transition-colors">
-              <p className="text-4xl font-black text-navy mb-2 leading-none">3,000+</p>
-              <p className="text-[11px] text-gray-600 font-bold uppercase tracking-widest">Units Produced / Month</p>
-            </div>
-            <div className="bg-navy text-white p-10 rounded-3xl text-center shadow-xl hover:bg-[#8B6F47] transition-all duration-500 group">
-              <p className="text-4xl font-black text-[#8B6F47] group-hover:text-white mb-2 leading-none">15-20</p>
-              <p className="text-[11px] text-gray-300 font-bold uppercase tracking-widest">Day Delivery Advantage</p>
-            </div>
-            <div className="bg-gray-50 p-10 rounded-3xl border border-gray-200 text-center hover:border-[#8B6F47] transition-colors">
-              <p className="text-4xl font-black text-navy mb-2 leading-none">15+</p>
-              <p className="text-[11px] text-gray-600 font-bold uppercase tracking-widest">Global Markets Served</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Infrastructure Section */}
-      <section className="py-24 px-4 bg-gray-50 border-y border-gray-100">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl font-black text-navy text-center mb-16 uppercase tracking-tighter">Managed OEM Infrastructure &amp; Quality Control</h2>
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div className="bg-white p-10 rounded-[3rem] shadow-sm border border-gray-100">
-               <h3 className="text-xl font-bold text-navy mb-6 uppercase tracking-widest border-b border-gray-100 pb-4">Centralised Project &amp; Quality Hub</h3>
-               <ul className="space-y-6">
-                 {[
-                   { t: "Precision Cutting Suite", d: "Equipped with high-speed automated fabric cutters for 100% fray-free pinking and straight cuts." },
-                   { t: "Climate-Controlled Storage", d: "Ensures fabric integrity and prevents moisture damage for sensitive European silks and velvets." },
-                   { t: "Precision Branding & Debossing", d: "Custom branding executed under strict quality control for foil registration and logo accuracy." },
-                   { t: "Triple-Layer QC Station", d: "Every book passes through three stages of manual inspection before export packaging." }
-                 ].map((inf, i) => (
-                   <li key={i} className="flex gap-4">
-                      <span className="w-6 h-6 bg-[#8B6F47] text-white rounded-full flex items-center justify-center text-[10px] font-black shrink-0 mt-1">{i+1}</span>
-                      <div>
-                        <h4 className="font-bold text-navy text-sm uppercase tracking-tight mb-1">{inf.t}</h4>
-                        <p className="text-xs text-gray-600 leading-relaxed font-medium">{inf.d}</p>
-                      </div>
-                   </li>
-                 ))}
-               </ul>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-               {[
-                 "Thane-Bhiwandi Registered Hub",
-                 "Automated Cutting Machine",
-                 "Binding Station (Hardbound)",
-                 "Export Packaging Zone"
-               ].map((label, i) => (
-                 <div key={i} className="aspect-square bg-gray-200 rounded-3xl flex items-center justify-center text-center p-6 border border-gray-300 hover:border-[#8B6F47] transition-colors">
-                    <p className="text-[11px] font-black text-gray-600 uppercase tracking-widest">{label}</p>
-                 </div>
-               ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Evolution Section */}
-      <section className="py-24 px-4 bg-white border-b border-gray-100">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-black text-navy uppercase tracking-widest text-sm mb-2">Our Evolution</h2>
-            <div className="w-12 h-1 bg-[#8B6F47] mx-auto"></div>
-          </div>
-          <div className="grid md:grid-cols-3 lg:grid-cols-6 gap-6">
-             {[
-               { year: '2011', event: 'Founded in Thane-Bhiwandi' },
-               { year: '2014', event: 'First EU Export Partnership' },
-               { year: '2017', event: 'OEM Partner Network Formed' },
-               { year: '2020', event: 'Multi-Tier Quality Inspection Protocol' },
-               { year: '2023', event: 'Oversized Wallpaper Line Introduced' },
-               { year: '2025', event: 'Global Hub Strategy Launch' }
-             ].map((m, i) => (
-               <div key={i} className="bg-gray-50 p-6 rounded-3xl border border-gray-100 text-center shadow-sm hover:scale-105 transition-transform group">
-                  <p className="text-[#8B6F47] font-black text-lg mb-1">{m.year}</p>
-                  <p className="text-[11px] text-gray-600 font-bold uppercase leading-tight">{m.event}</p>
-               </div>
-             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Final CTA Section */}
-      <section className="py-32 px-4 bg-gray-50 text-center relative overflow-hidden">
-        <div className="max-w-3xl mx-auto relative z-10">
-          <h2 className="text-4xl md:text-6xl font-black text-[#1e3a5f] mb-8 tracking-tighter uppercase leading-none">Ready to Export <span className="text-[#8B6F47]">Quality?</span></h2>
-          <p className="text-gray-700 text-lg mb-12 font-medium">Join 500+ global brands who trust SamplingHub (Digitex Studio) for their premium sample presentations.</p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button onClick={() => onNavigate('contact-page')} className="bg-[#0d7377] text-white px-12 py-5 rounded-2xl font-black uppercase tracking-widest text-[11px] shadow-2xl hover:scale-105 transition-all">Request Export Quote</button>
-            <button onClick={() => onNavigate('pricing')} className="border-2 border-[#1e3a5f] text-[#1e3a5f] px-12 py-5 rounded-2xl font-black uppercase tracking-widest text-[11px] hover:bg-[#1e3a5f] hover:text-white transition-all">View Volume Pricing</button>
-          </div>
+          <button
+            onClick={onQuoteClick}
+            className="px-10 py-5 bg-gold text-navy font-black rounded-xl text-lg shadow-2xl hover:scale-105 transition-transform uppercase tracking-widest"
+          >
+            Request Custom Quotation
+          </button>
         </div>
       </section>
     </div>

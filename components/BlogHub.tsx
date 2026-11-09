@@ -1,125 +1,220 @@
-import React, { useState, useEffect } from 'react';
-import { ViewState } from '../App.tsx';
-import { GoogleGenAI } from "@google/genai";
+import React, { useState } from 'react';
 import BlogCard from './BlogCard.tsx';
+import { BlogPostData } from './BlogPost.tsx';
 
-interface Props {
-  onNavigate: (view: ViewState) => void;
+interface BlogHubProps {
+  onSelectPost: (post: BlogPostData) => void;
+  onQuoteClick: () => void;
 }
 
-const BlogHub: React.FC<Props> = ({ onNavigate }) => {
-  const [trends, setTrends] = useState<string[]>([]);
-  const [loadingTrends, setLoadingTrends] = useState(true);
+export const BLOG_POSTS: BlogPostData[] = [
+  {
+    id: 'fabric-swatch-book-specification-guide',
+    title: 'How to Specify Custom Fabric Swatch Books for B2B Showrooms',
+    excerpt:
+      'A practical technical guide to choosing board weights, spine architectures, cover materials, and swatch edge finishes for upholstery and drapery collections.',
+    author: 'SamplingHub Technical Desk',
+    date: 'October 2026',
+    readTime: '6 min read',
+    category: 'Specification Guides',
+    tag: 'Book Architecture',
+    metaDescription:
+      'Technical guide to specifying custom B2B fabric swatch books, including spine construction, board thickness, cover materials, and pinked swatch edges.',
+    keywords: ['fabric swatch book specification', 'hardbound sample book', 'upholstery swatch book'],
+    content: (
+      <div className="space-y-6">
+        <p className="text-lg font-semibold text-navy">
+          When textile mills, fabric editors, and furnishing distributors launch a new collection, the physical sample book serves as the primary commercial touchpoint in showrooms and design studios.
+        </p>
+        <p>
+          Selecting the right structural specification ensures that sample books lie flat during client presentations, protect fabric swatches from edge fraying, and maintain their spine integrity across repeated handling.
+        </p>
 
-  useEffect(() => {
-    async function fetchTrends() {
-      try {
-        // Gemini API key is no longer bundled into the public client (security fix).
-        // Live trends require a server-side proxy; until then, the static fallback below is used.
-        const apiKey = '';
-        if (!apiKey) throw new Error('Gemini client calls disabled on public site');
-        const ai = new GoogleGenAI({ apiKey });
-        const response = await ai.models.generateContent({
-          model: 'gemini-3-flash-preview',
-          contents: 'Identify 3 brief, one-sentence latest trends in global textile export and swatch book manufacturing from India for 2025.',
-          config: { tools: [{googleSearch: {}}] }
-        });
-        const text = response.text || "";
-        const lines = text.split('\n').filter(l => l.trim().length > 10).slice(0, 3);
-        setTrends(lines.length > 0 ? lines : ["Sustainable materials in swatch books see 40% growth in EU markets.", "Digital QR integration becomes standard for fabric inventory tracking in 2025.", "Indian textile exports stabilize with 15-day rapid sampling turnarounds."]);
-      } catch (e) {
-        setTrends(["Demand for eco-friendly recycled fabric swatch books is rising.", "B2B brands prioritize portability in sample kits for trade show efficiency.", "Indian manufacturing remains the 'Sweet Spot' for price and quality balance."]);
-      } finally {
-        setLoadingTrends(false);
-      }
-    }
-    fetchTrends();
-  }, []);
+        <h2 className="text-2xl font-extrabold text-navy pt-4">1. Matching Format Architecture to Fabric Weight</h2>
+        <p>
+          Different textile categories place very different mechanical demands on a binder or header:
+        </p>
+        <ul className="list-disc pl-6 space-y-2">
+          <li>
+            <strong>Heavy-GSM Upholstery Textiles:</strong> Bouclés, chenilles, velvets, and backed contract fabrics build stack height rapidly. Hardbound library spines or concealed screw-post spines with calibrated spacer bars prevent books from wedging open.
+          </li>
+          <li>
+            <strong>Wide-Width Curtain &amp; Sheer Collections:</strong> Buyers need to lift and drape the fabric against light. Oversized screw-post albums or full-drop showroom hangers allow unobstructed movement.
+          </li>
+          <li>
+            <strong>Multi-Colourway Plains &amp; Basics:</strong> When a single weave is offered in 20 to 40 colourways, a stepped waterfall cascade presents the entire palette simultaneously.
+          </li>
+        </ul>
 
-  const posts = [
-    {
-      title: "How to Choose the Right Fabric Swatch Format for Your Export Business",
-      excerpt: "Exporters often struggle with sample presentation. Compare traditional swatch books vs waterfall cards and see which captures more repeat orders.",
-      tag: "Strategy",
-      date: "Jan 22, 2025",
-      author: "SamplingHub Editorial",
-      readTime: "12 min",
-      target: 'blog-post-1' as ViewState
-    },
-    {
-      title: "The Complete Guide to MOQ Pricing: India vs China vs USA (2025)",
-      excerpt: "A deep dive into global sample manufacturing costs. See how India's 'Sweet Spot' positioning offers China-competitive costs with USA-level quality.",
-      tag: "Pricing",
-      date: "Jan 20, 2025",
-      author: "Market Analysis Team",
-      readTime: "15 min",
-      target: 'blog-post-2' as ViewState
-    },
-    {
-      title: "Why Waterfall Swatch Cards are Winning Over Traditional Sample Books",
-      excerpt: "Discover why waterfall cards are winning over traditional formats. Show 40% more samples in the same space with a premium appearance that captures leads.",
-      tag: "Innovation",
-      date: "Jan 18, 2025",
-      author: "Design Team",
-      readTime: "10 min",
-      target: 'blog-post-3' as ViewState
-    },
-    {
-      title: "The Complete Export Checklist: Packaging, Shipping & Documentation",
-      excerpt: "The ultimate roadmap for shipping fabric samples to international markets. Includes commercial invoice templates, packaging standards, and compliance checklists.",
-      tag: "Logistics",
-      date: "Jan 15, 2025",
-      author: "Export Operations",
-      readTime: "18 min",
-      target: 'blog-post-4' as ViewState
-    }
-  ];
+        <h2 className="text-2xl font-extrabold text-navy pt-4">2. Cover Materials &amp; Branding Finishes</h2>
+        <p>
+          Outer covers can be wrapped in woven bookcloth, textured faux leatherette (PU), or matte/gloss laminated printed art paper. Brand identity is typically applied via hot foil stamping, blind debossing, or spot UV coating, paired with printed specification tables on the inside cover.
+        </p>
+
+        <h2 className="text-2xl font-extrabold text-navy pt-4">3. Swatch Cutting &amp; Edge Treatment</h2>
+        <p>
+          Loosely woven fabrics benefit from precision zig-zag pinked edges or overlocked borders to minimize yarn fraying, whereas coated wallcoverings, faux leathers, and tightly backed textiles can be guillotine straight-cut.
+        </p>
+      </div>
+    ),
+  },
+  {
+    id: 'waterfall-swatch-cards-vs-hardbound-books',
+    title: 'Waterfall Swatch Hangers vs. Hardbound Sample Books: Choosing the Right Format',
+    excerpt:
+      'Compare stepped waterfall cascade hangers, bi-fold folders, and hardbound swatch books across showroom display, sales travel, and collection size.',
+    author: 'SamplingHub Technical Desk',
+    date: 'October 2026',
+    readTime: '5 min read',
+    category: 'Product Formats',
+    tag: 'Format Comparison',
+    metaDescription:
+      'Compare waterfall fabric swatch hangers and hardbound sample books for B2B textile presentation, showroom racks, and field sales kits.',
+    keywords: ['waterfall swatch cards', 'fabric hanger headers', 'hardbound swatch books'],
+    content: (
+      <div className="space-y-6">
+        <p className="text-lg font-semibold text-navy">
+          Choosing between a stepped waterfall hanger and a hardbound swatch book depends on how your buyers inspect fabrics and how many colourways or weave structures belong to the collection.
+        </p>
+
+        <h2 className="text-2xl font-extrabold text-navy pt-4">When to Choose Waterfall Swatch Hangers</h2>
+        <ul className="list-disc pl-6 space-y-2">
+          <li>
+            <strong>Single-Quality Colour Palettes:</strong> Ideal when showcasing a core plain weave, velvet, or linen across multiple coordinated colourways on a single stepped board.
+          </li>
+          <li>
+            <strong>Showroom Rail Merchandising:</strong> Integrated metal hooks allow hangers to be organized on showroom display rails and lifted off for table review.
+          </li>
+          <li>
+            <strong>Bi-Fold &amp; Tri-Fold Protection:</strong> Folding waterfall architectures enclose the stepped swatches inside a rigid outer cover for courier shipping and sales representative cases.
+          </li>
+        </ul>
+
+        <h2 className="text-2xl font-extrabold text-navy pt-4">When to Choose Hardbound Sample Books</h2>
+        <ul className="list-disc pl-6 space-y-2">
+          <li>
+            <strong>Multi-Pattern &amp; Mixed-Texture Collections:</strong> Best suited when combining jacquards, plains, stripes, and coordinating textures into a cohesive seasonal book.
+          </li>
+          <li>
+            <strong>Wallcovering &amp; Large-Repeat Collections:</strong> Hardbound catalogs accommodate wide sheet dimensions and interleaved room-scene photography prints.
+          </li>
+          <li>
+            <strong>Design Studio Shelf Libraries:</strong> Rigid spines with clear foil-stamped titles stand upright in architectural and interior design libraries.
+          </li>
+        </ul>
+      </div>
+    ),
+  },
+  {
+    id: 'preparing-fabric-rolls-for-sample-production',
+    title: 'Pre-Production Checklist: Preparing Fabric Rolls & SKU Lists for Sample Assembly',
+    excerpt:
+      'How to organize fabric yardage, shade sequences, barcode data, and cover artwork dielines for smooth OEM sample coordination.',
+    author: 'SamplingHub Technical Desk',
+    date: 'November 2026',
+    readTime: '5 min read',
+    category: 'Production Planning',
+    tag: 'Order Coordination',
+    metaDescription:
+      'Checklist for preparing fabric rolls, shade sequences, SKU labels, and cover dielines before custom sample book production.',
+    keywords: ['fabric sample production checklist', 'swatch book preparation', 'textile sampling workflow'],
+    content: (
+      <div className="space-y-6">
+        <p className="text-lg font-semibold text-navy">
+          Well-structured pre-production inputs streamline technical prototyping, prevent shade sequence errors, and ensure uniform swatch presentation across your entire batch.
+        </p>
+
+        <h2 className="text-2xl font-extrabold text-navy pt-4">1. Master Shade Sequence &amp; SKU Sheet</h2>
+        <p>
+          Provide a numbered master spreadsheet listing each pattern name, shade code, fabric composition, width, GSM, and exact mounting position (e.g., Page 1 / Step 1 through Step 24).
+        </p>
+
+        <h2 className="text-2xl font-extrabold text-navy pt-4">2. Roll Labelling &amp; Face-Side Identification</h2>
+        <p>
+          Clearly tag each incoming fabric roll or cut piece with its corresponding shade number and indicate the face side and warp direction—especially for reversible weaves, satins, or directional prints.
+        </p>
+
+        <h2 className="text-2xl font-extrabold text-navy pt-4">3. Artwork &amp; Specification Sign-Off</h2>
+        <p>
+          Before bulk cutting and cover fabrication commence, review the structural dieline proof to confirm spine width, front cover logo placement, and back-cover specification tables.
+        </p>
+      </div>
+    ),
+  },
+];
+
+const BlogHub: React.FC<BlogHubProps> = ({ onSelectPost, onQuoteClick }) => {
+  const [selectedCategory, setSelectedCategory] = useState('All');
+
+  const categories = ['All', 'Specification Guides', 'Product Formats', 'Production Planning'];
+
+  const filteredPosts =
+    selectedCategory === 'All'
+      ? BLOG_POSTS
+      : BLOG_POSTS.filter((p) => p.category === selectedCategory);
 
   return (
-    <div className="bg-white min-h-screen pb-24">
-      <section className="bg-gray-50 pt-32 pb-16 px-4 border-b border-gray-100">
-        <div className="max-w-7xl mx-auto text-center">
-          <span className="text-gold font-black uppercase tracking-[0.3em] text-[10px] mb-4 inline-block bg-white px-4 py-2 rounded-full shadow-sm">Industry Intelligence Hub</span>
-          <h1 className="text-4xl md:text-6xl font-black text-navy mb-8 tracking-tighter">Fabric Presentation Guides</h1>
-          <p className="text-gray-500 max-w-2xl mx-auto text-lg leading-relaxed mb-12 font-medium">
-            Expert strategies for textile exporters, interior designers, and wholesale buyers to optimize their sampling operations and capture global accounts.
-          </p>
-
-          <div className="max-w-4xl mx-auto bg-navy text-white rounded-3xl p-6 overflow-hidden relative border border-white/10 shadow-2xl">
-             <div className="flex items-center space-x-6">
-                <span className="bg-gold text-navy text-[10px] font-black px-3 py-1.5 rounded-lg uppercase shrink-0 animate-pulse">Live 2025 Trends</span>
-                <div className="flex-grow text-sm font-bold text-gray-300 italic text-left overflow-hidden">
-                   <div className="whitespace-nowrap inline-block">
-                      {loadingTrends ? "Retrieving latest fabric industry news..." : trends.join("  |  ")}
-                   </div>
-                </div>
-             </div>
-          </div>
-        </div>
+    <div className="pt-28 pb-24 bg-softgray min-h-screen">
+      {/* Header */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-14 text-center">
+        <span className="text-gold font-bold text-xs uppercase tracking-[0.25em] mb-3 block">
+          SamplingHub B2B Resource Hub
+        </span>
+        <h1 className="text-3xl md:text-5xl font-extrabold text-navy mb-4 leading-tight">
+          Textile Sampling &amp; Presentation Guides
+        </h1>
+        <p className="text-gray-600 text-base max-w-2xl mx-auto">
+          Technical references on fabric sample book construction, waterfall hanger layouts, cover branding options, and pre-production specification planning.
+        </p>
       </section>
 
-      <section className="py-24 px-4 max-w-7xl mx-auto">
-        <div className="grid md:grid-cols-2 gap-12">
-          {posts.map((post, i) => (
-            <BlogCard 
-              key={i} 
-              {...post} 
-              onNavigate={onNavigate} 
-            />
+      {/* Category Filter */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
+        <div className="flex flex-wrap justify-center gap-2">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest transition-all ${
+                selectedCategory === cat
+                  ? 'bg-navy text-gold shadow'
+                  : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
+              }`}
+            >
+              {cat}
+            </button>
           ))}
         </div>
       </section>
 
-      <section className="bg-navy py-24 px-4 mx-4 rounded-[3rem] text-center text-white overflow-hidden relative">
-        <div className="max-w-3xl mx-auto relative z-10">
-          <h2 className="text-3xl md:text-5xl font-black mb-8 tracking-tight">Master Your Fabric Sampling Strategy</h2>
-          <p className="text-gray-400 text-lg mb-12 font-medium">Download our 2025 B2B Export Pricing Matrix & Document Checklist.</p>
-          <form className="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto" onSubmit={(e) => e.preventDefault()}>
-            <input type="email" placeholder="workemail@brand.com" className="bg-white/10 border border-white/20 rounded-2xl px-6 py-5 text-white focus:outline-none focus:ring-2 focus:ring-gold/50 flex-grow font-bold placeholder:text-gray-500" />
-            <button className="bg-gold text-navy font-black py-5 px-10 rounded-2xl hover:scale-105 transition-all shadow-xl uppercase tracking-widest text-xs">Join 500+ Brands</button>
-          </form>
+      {/* Blog Grid */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {filteredPosts.map((post) => (
+            <BlogCard key={post.id} post={post} onSelect={onSelectPost} />
+          ))}
         </div>
-        <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+      </section>
+
+      {/* Bottom CTA */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-navy rounded-2xl p-8 sm:p-12 text-white text-center shadow-xl">
+          <span className="text-gold font-bold text-xs uppercase tracking-widest mb-2 block">
+            Custom Project Scoping
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold mb-4">
+            Need Help Specifying Your Next Sample Collection?
+          </h2>
+          <p className="text-gray-300 text-sm max-w-xl mx-auto mb-8 leading-relaxed">
+            Contact our Thane-Bhiwandi coordination desk to discuss structural formats, cover finishes, and project-specific quotations.
+          </p>
+          <button
+            onClick={onQuoteClick}
+            className="bg-gold hover:bg-gold/90 text-navy font-bold px-8 py-4 rounded-lg text-xs uppercase tracking-wider shadow-md transition-all"
+          >
+            Request Custom Quotation
+          </button>
+        </div>
       </section>
     </div>
   );

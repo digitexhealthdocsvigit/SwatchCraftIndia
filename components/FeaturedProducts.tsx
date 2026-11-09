@@ -1,142 +1,208 @@
 import React from 'react';
 import { ViewState } from '../App.tsx';
-import { LOCAL_IMAGES } from '../config/mediaAssets';
+import { STUDIO_MEDIA, createStudioPlaceholderSvg } from '../config/mediaAssets.ts';
 
-const products = [
-  {
-    id: 'wallpaper-catalog',
-    title: 'Wallpaper Catalog Manufacturing',
-    badge: 'MOQ: 50 books',
-    desc: 'Oversized 45×45 cm & 50×50 cm hardbound wallcovering repeat books with full-color printed interior room-scene visualizer sheets for 300–500+ GSM vinyl, non-woven & grasscloth collections.',
-    specs: ['Oversized 45×45 & 50×50 cm', 'Room-Scene Visualizer Leaves', '300–500+ GSM Vinyl & Non-Woven', 'Screw-Post & Buckram Spine'],
-    moq: '50 Books',
-    leadTime: '21-28 days',
-    image: LOCAL_IMAGES.wallpaperBook,
-    alt: 'Custom Hardbound Wallpaper Catalog Book with Room-Scene Separator Pages - SamplingHub Thane-Bhiwandi',
-    target: 'product-wallpaper-catalog',
-  },
-  {
-    id: 'upholstery',
-    title: 'Upholstery Swatch Books',
-    badge: 'MOQ: 50 books',
-    desc: 'Hardbound or screw-post albums showcasing 20–60 upholstery fabric samples with 3mm kappa board covers, foil branding, and anti-fray pinking.',
-    specs: ['Hardbound & Screw-Post', '20-60 fabric capacity', 'Custom foil stamping', 'White-label options'],
-    moq: '50 Books',
-    leadTime: '21-28 days',
-    image: LOCAL_IMAGES.upholsteryBook,
-    alt: 'Custom Hardbound Upholstery Swatch Book Manufacturer Thane-Bhiwandi, Maharashtra',
-    target: 'product-upholstery',
-  },
-  {
-    id: 'curtain',
-    title: 'Curtain Fabric Albums',
-    badge: 'MOQ: 40 albums',
-    desc: 'Oversized A3+ albums designed for window treatment collections. Features full-drop cascade hangers, room-scene dividers, and protective covers.',
-    specs: ['A3/A3+ Large Format', '30-50 swatches', 'Full-drop cascades', 'Showroom durable'],
-    moq: '40 Albums',
-    leadTime: '24-30 days',
-    image: LOCAL_IMAGES.curtainAlbum,
-    alt: 'Large Format Curtain Fabric Album Manufacturer for Wholesalers',
-    target: 'product-curtain',
-  },
-  {
-    id: 'waterfall',
-    title: 'Waterfall Swatch Cards',
-    badge: 'MOQ: 100 units',
-    desc: 'Cascading multi-colorway presentation systems allowing buyers to view all pattern repeats and shade variations at a single glance.',
-    specs: ['25mm-35mm stepped drops', '10-80 cascaded swatches', 'Book-fold or hanger top', 'Export air-freight friendly'],
-    moq: '100 Units',
-    leadTime: '14-21 days',
-    image: LOCAL_IMAGES.waterfallHanger,
-    alt: 'Cascading Waterfall Fabric & Wallcovering Sample Drops',
-    target: 'product-waterfall',
-  },
-  {
-    id: 'hanger',
-    title: 'Fabric Hanger Swatches',
-    badge: 'MOQ: 100 hangers',
-    desc: 'Showroom display solutions with full-drop fabric or wallcovering samples mounted on heavy-duty headers with chrome or brass hooks.',
-    specs: ['Chrome/Brass Swivel Hooks', '3mm Kappa Header Cards', 'Concealed Screw-Posts', 'Showroom rack ready'],
-    moq: '100 Hangers',
-    leadTime: '18-25 days',
-    image: LOCAL_IMAGES.waterfallHanger,
-    alt: 'Showroom Waterfall Fabric Swatch Hangers with Custom Header Cards',
-    target: 'product-hanger',
-  },
-  {
-    id: 'ring',
-    title: 'Ring Swatch Sample Sets',
-    badge: 'MOQ: 75 sets',
-    desc: 'Portable metal-ring feeler sets and swatch fan decks engineered for field sales representatives and showroom consultations.',
-    specs: ['Nickel/Brass Ring Sets', 'Brass Eyelet Reinforced', 'Mailable & Portable', 'Barcode Back Labels'],
-    moq: '75 Sets',
-    leadTime: '15-20 days',
-    image: LOCAL_IMAGES.ringSwatchSet,
-    alt: 'Portable Ring-Bound Fabric Swatch Set - SamplingHub',
-    target: 'product-ring',
-  },
-  {
-    id: 'cards',
-    title: 'Sample Cards & Storyboards',
-    badge: 'MOQ: 200 cards',
-    desc: 'Precision die-cut 400 GSM rigid cards and multi-fold storyboards with mounted fabric memo swatches for trade mailers and collections.',
-    specs: ['350-400 GSM Art Card', 'Bi-Fold & Tri-Fold', 'Die-Cut Swatch Windows', 'Foil Stamped Branding'],
-    moq: '200 Cards',
-    leadTime: '12-18 days',
-    image: LOCAL_IMAGES.sampleCardsStoryboard,
-    alt: 'Precision Die-Cut Fabric Sample Memo Cards & Storyboards - SamplingHub',
-    target: 'product-cards',
-  },
-];
+interface FeaturedProductsProps {
+  onSelectProduct: (view: ViewState) => void;
+  onViewAll: () => void;
+  onQuoteClick: () => void;
+}
 
-const FeaturedProducts: React.FC<{ onNavigate: (view: ViewState) => void }> = ({ onNavigate }) => {
+const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
+  onSelectProduct,
+  onViewAll,
+  onQuoteClick,
+}) => {
+  const products = [
+    {
+      id: 'product-wallpaper' as ViewState,
+      name: 'Wallpaper Sample Books',
+      category: 'Wallcovering Catalogs',
+      media: STUDIO_MEDIA.wallpaperCatalogBook,
+      specs: [
+        'Hardbound cover & concealed post binding',
+        'Custom board weight & protective lamination',
+        'Full-repeat pattern sheets & room-scene inserts',
+      ],
+      formatLabel: 'Custom Hardbound Format',
+      coordinationNote: 'Quoted per specification',
+      badge: 'Core Format',
+    },
+    {
+      id: 'product-upholstery' as ViewState,
+      name: 'Upholstery Swatch Books',
+      category: 'Furniture & Contract Fabrics',
+      media: STUDIO_MEDIA.upholsteryBookPrimary,
+      specs: [
+        'Custom hardbound cover with bookcloth or PU wrap',
+        'Precision pinked or sealed swatch edges',
+        'Stepped cascade or page-by-page mounting',
+      ],
+      formatLabel: 'Heavy-GSM Textile Format',
+      coordinationNote: 'Quoted per specification',
+      badge: 'Export Format',
+    },
+    {
+      id: 'product-waterfall' as ViewState,
+      name: 'Waterfall Swatch Hangers',
+      category: 'Showroom Cascade Cards',
+      media: STUDIO_MEDIA.waterfallHangerPrimary,
+      specs: [
+        'Bi-fold, tri-fold, or single-header waterfall layout',
+        'Custom board weight with matte or gloss finish',
+        'Integrated metal hook or handle cutout options',
+      ],
+      formatLabel: 'Stepped Cascade Format',
+      coordinationNote: 'Quoted per specification',
+      badge: 'Showroom Format',
+    },
+    {
+      id: 'product-curtain' as ViewState,
+      name: 'Curtain & Drapery Albums',
+      category: 'Sheer & Drapery Collections',
+      media: STUDIO_MEDIA.curtainAlbumPrimary,
+      specs: [
+        'Oversized drop format to demonstrate true fabric drape',
+        'Brass or nickel screw-post spine construction',
+        'Custom printed shade tags & technical spec sheets',
+      ],
+      formatLabel: 'Large-Drop Album Format',
+      coordinationNote: 'Quoted per specification',
+    },
+    {
+      id: 'product-ring-swatch' as ViewState,
+      name: 'Ring Swatch Sets',
+      category: 'Portable Sales Kits',
+      media: STUDIO_MEDIA.ringSwatchPrimary,
+      specs: [
+        'Heavy-duty snap-lock metal rings in custom finishes',
+        'Reinforced metal eyelet grommets prevent tearing',
+        'Custom printed top header card with brand identity',
+      ],
+      formatLabel: 'Portable Feeler Format',
+      coordinationNote: 'Quoted per specification',
+    },
+    {
+      id: 'product-sample-cards' as ViewState,
+      name: 'Fabric Sample Cards',
+      category: 'Shade Cards & Storyboards',
+      media: STUDIO_MEDIA.sampleCardsPrimary,
+      specs: [
+        'Die-cut window mounts or surface-tipped swatches',
+        'Full CMYK + Pantone technical specification printing',
+        'Ideal for architectural binders & trade show handouts',
+      ],
+      formatLabel: 'Mounted Shade Card Format',
+      coordinationNote: 'Quoted per specification',
+    },
+  ];
+
   return (
-    <section className="py-24 px-4 bg-gray-50 border-y border-gray-200">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-20">
-          <h2 className="text-3xl md:text-5xl font-black text-navy mb-4 uppercase tracking-tighter">
-            Premium Fabric &amp; Wallpaper Presentation
-          </h2>
-          <div className="w-16 h-1 bg-gold mx-auto mb-6"></div>
-          <p className="text-gray-600 max-w-2xl mx-auto font-medium">
-            Export-quality wallpaper catalogs, upholstery swatch books, waterfall hangers, and showroom displays manufactured in Thane-Bhiwandi for global brands.
-          </p>
+    <section className="py-20 bg-softgray border-y border-gray-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Section Header */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
+          <div>
+            <span className="text-gold font-bold text-xs uppercase tracking-widest block mb-2">
+              Custom OEM Presentation Formats
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-navy">
+              Core Swatch Book &amp; Sample Formats
+            </h2>
+            <p className="text-charcoal/75 text-base mt-2 max-w-2xl">
+              Custom-coordinated fabric and wallpaper presentation systems tailored for textile mills, furnishing editors, and B2B distributors.
+            </p>
+          </div>
+          <button
+            onClick={onViewAll}
+            className="bg-navy hover:bg-navy/90 text-white font-bold px-6 py-3.5 rounded-lg text-xs uppercase tracking-wider transition-all flex items-center gap-2 flex-shrink-0"
+          >
+            View All 7 Formats
+            <svg className="w-4 h-4 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </button>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
-          {products.map((product, idx) => (
+        {/* 6-Card Product Grid */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {products.map((item) => (
             <div
-              key={idx}
-              className="bg-white rounded-[2rem] overflow-hidden shadow-sm hover:shadow-2xl transition-all border border-gray-100 flex flex-col group cursor-pointer"
-              onClick={() => onNavigate(product.target as ViewState)}
+              key={item.id}
+              className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
             >
-              <div className="aspect-[4/3] bg-gray-100 relative overflow-hidden">
-                <img
-                  src={product.image}
-                  alt={product.alt}
-                  loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                <div className="absolute top-6 left-6 bg-gold text-white text-[9px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest shadow-md">
-                  {product.badge}
+              <div>
+                {/* Product Image Container */}
+                <div
+                  onClick={() => onSelectProduct(item.id)}
+                  className="relative aspect-[4/3] bg-navy/5 overflow-hidden cursor-pointer border-b border-gray-100"
+                >
+                  <img
+                    src={item.media.src}
+                    alt={item.media.alt}
+                    onError={(e) => {
+                      const target = e.currentTarget;
+                      target.onerror = null;
+                      target.src = createStudioPlaceholderSvg(
+                        item.name,
+                        item.category.toUpperCase(),
+                        item.specs[0]
+                      );
+                    }}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    decoding="async"
+                  />
+                  {item.badge && (
+                    <span className="absolute top-3 left-3 bg-navy text-gold text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow">
+                      {item.badge}
+                    </span>
+                  )}
+                  <span className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-sm text-navy text-[11px] font-bold px-2.5 py-1 rounded shadow-sm">
+                    {item.formatLabel}
+                  </span>
+                </div>
+
+                {/* Card Content */}
+                <div className="p-6">
+                  <p className="text-[11px] font-bold text-teal uppercase tracking-wider mb-1">
+                    {item.category}
+                  </p>
+                  <h3
+                    onClick={() => onSelectProduct(item.id)}
+                    className="text-xl font-bold text-navy mb-4 cursor-pointer group-hover:text-gold transition-colors"
+                  >
+                    {item.name}
+                  </h3>
+
+                  <ul className="space-y-2 mb-6">
+                    {item.specs.map((spec, idx) => (
+                      <li key={idx} className="flex items-start text-xs text-charcoal/80 leading-relaxed">
+                        <span className="text-gold font-bold mr-2">•</span>
+                        <span>{spec}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
-              <div className="p-8 md:p-10 flex-grow flex flex-col">
-                <h3 className="text-2xl font-black text-navy mb-4 group-hover:text-gold transition-colors uppercase tracking-tight">
-                  {product.title}
-                </h3>
-                <p className="text-gray-600 text-sm mb-8 leading-relaxed font-medium flex-grow">
-                  {product.desc}
-                </p>
-                <div className="grid grid-cols-2 gap-4 pt-6 border-t border-gray-100 items-center">
-                  <div>
-                    <p className="text-[9px] text-gray-500 font-bold uppercase tracking-widest mb-1">Lead Time</p>
-                    <p className="text-xs font-black text-navy">{product.leadTime}</p>
-                  </div>
-                  <span className="text-teal font-black text-[10px] uppercase tracking-widest flex items-center justify-end group-hover:text-gold transition-colors">
-                    View Specs →
-                  </span>
+
+              {/* Card Footer */}
+              <div className="px-6 py-4 bg-softgray/60 border-t border-gray-100 flex items-center justify-between">
+                <span className="text-xs font-semibold text-charcoal/70">
+                  {item.coordinationNote}
+                </span>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={onQuoteClick}
+                    className="text-xs font-bold text-gold hover:text-navy uppercase tracking-wider transition-colors"
+                  >
+                    Get Quote
+                  </button>
+                  <button
+                    onClick={() => onSelectProduct(item.id)}
+                    className="bg-navy hover:bg-gold text-white hover:text-navy text-xs font-bold px-3.5 py-2 rounded-lg transition-colors"
+                  >
+                    Specs →
+                  </button>
                 </div>
               </div>
             </div>

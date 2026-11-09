@@ -1,51 +1,83 @@
 import React from 'react';
 
-const ValueProps: React.FC = () => {
+interface ValuePropsProps {
+  onLearnMore?: () => void;
+}
+
+const ValueProps: React.FC<ValuePropsProps> = ({ onLearnMore }) => {
   const props = [
     {
-      title: "Predictable Timelines",
-      description: "We understand export schedules matter. Our standard 21-28 day production timeline includes quality checks and export packaging with tracking for international shipments.",
-      badge: "On-Time Delivery Record: 98%",
+      title: 'Centralised Order Coordination',
+      desc: 'We manage the complete customer order through specialised manufacturing partners—coordinating product development, material sourcing, assembly, and final supply from one point of contact.',
+      metric: 'End-to-End OEM Management',
       icon: (
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-[#0d7377]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
         </svg>
-      )
+      ),
     },
     {
-      title: "#1 Presentation Quality",
-      description: "Premium hardbound albums, professional ring binding, printed fabric labels, composition tags, and custom branding. Your samples represent your brand - we make them exceptional.",
-      badge: "Export-Grade Finish",
+      title: 'Custom Material & Binding Architecture',
+      desc: 'Board thickness, cover wraps, lamination finishes, foil or UV branding, and screw-post or ring hardware are customised to match your textile collection weight and showroom format.',
+      metric: 'Tailored to Project Specification',
       icon: (
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-[#c9a86a]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+        <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
         </svg>
-      )
+      ),
     },
     {
-      title: "Export Partnership",
-      description: "Complete export documentation support, multi-currency pricing (USD/EUR/INR), international shipping expertise, and understanding of regional quality standards.",
-      badge: "Serving EU, USA, UAE Since 2015",
+      title: 'Centralised Quality Inspection & Packing',
+      desc: 'Finished sample books, waterfall hangers, and swatch cards undergo centralised inspection for swatch alignment, label accuracy, and protective carton packing prior to dispatch.',
+      metric: 'Domestic & Export B2B Supply',
       icon: (
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-[#0d7377]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+        <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
         </svg>
-      )
-    }
+      ),
+    },
   ];
 
   return (
-    <section className="py-24 px-4 bg-white">
-      <div className="max-w-7xl mx-auto">
-        <h2 className="text-3xl md:text-4xl font-extrabold text-[#1e3a5f] text-center mb-16">Why Leading Fabric Brands Choose SamplingHub</h2>
-        <div className="grid md:grid-cols-3 gap-8">
-          {props.map((prop, idx) => (
-            <div key={idx} className="bg-[#f8f9fa] p-10 rounded-2xl border border-gray-100 hover:shadow-xl transition-all flex flex-col h-full">
-              <div className="mb-8">{prop.icon}</div>
-              <h3 className="text-2xl font-bold text-[#1e3a5f] mb-4">{prop.title}</h3>
-              <p className="text-gray-600 leading-relaxed mb-6 flex-grow">{prop.description}</p>
-              <div className="inline-block bg-[#0d7377]/10 text-[#0d7377] text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
-                {prop.badge}
+    <section className="py-20 bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-4">
+          <div>
+            <span className="text-gold font-bold text-xs uppercase tracking-widest block mb-2">
+              Why Partner With SamplingHub
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-navy">
+              Managed OEM Textile Presentation Solutions
+            </h2>
+          </div>
+          {onLearnMore && (
+            <button
+              onClick={onLearnMore}
+              className="text-navy font-bold text-xs uppercase tracking-wider hover:text-gold transition-colors flex items-center gap-1.5"
+            >
+              About Our Operations
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </button>
+          )}
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-8">
+          {props.map((p, idx) => (
+            <div
+              key={idx}
+              className="bg-softgray p-8 rounded-xl border border-gray-200 hover:border-gold transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div className="w-12 h-12 bg-navy text-gold rounded-lg flex items-center justify-center mb-6">
+                  {p.icon}
+                </div>
+                <h3 className="text-xl font-bold text-navy mb-3">{p.title}</h3>
+                <p className="text-charcoal/80 text-sm leading-relaxed mb-6">{p.desc}</p>
+              </div>
+              <div className="pt-4 border-t border-gray-200/80">
+                <span className="text-xs font-bold text-teal uppercase tracking-wider">{p.metric}</span>
               </div>
             </div>
           ))}

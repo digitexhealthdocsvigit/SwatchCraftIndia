@@ -1,387 +1,213 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ViewState } from '../App.tsx';
-import { 
-  Star, CheckCircle2, MessageCircle, Download, Briefcase, 
-  Layout, Globe, Zap, ChevronRight, HelpCircle, X, 
-  Maximize2, Layers, PenTool, ClipboardList, Box, Ruler, TrendingUp, Award
-} from 'lucide-react';
-import { useGlobalSettings } from './GlobalSettingsContext.tsx';
-import { ProductMediaCarousel } from './ProductMediaCarousel';
-import { SAMPLE_CARDS_MEDIA } from '../config/mediaAssets';
+import { ProductMediaCarousel } from './ProductMediaCarousel.tsx';
+import { PRODUCT_MEDIA_GALLERIES } from '../config/mediaAssets.ts';
 
 interface Props {
   onNavigate: (view: ViewState) => void;
-  onDownload: (asset: string) => void;
+  onQuoteClick: () => void;
 }
 
-const ProductSampleCards: React.FC<Props> = ({ onNavigate, onDownload }) => {
-  const { formatPrice } = useGlobalSettings();
-  const [isPricingModalOpen, setIsPricingModalOpen] = useState(false);
-  const [activeFaq, setActiveFaq] = useState<number | null>(null);
+const ProductSampleCards: React.FC<Props> = ({ onNavigate, onQuoteClick }) => {
+  const galleryItems = PRODUCT_MEDIA_GALLERIES['sample-cards'];
 
-  const pricingTiers = [
-    { q: "10-50 (sample)", p: 60, i: 600, best: "Launch testing" },
-    { q: "100-200", p: 25, i: 2500, best: "Small launches" },
-    { q: "200-500 (MOQ)", p: 18, i: 3600, best: "Standard campaigns" },
-    { q: "500-1000", p: 15, i: 7500, best: "Large distribution" },
-    { q: "1000+ (export)", p: 12, i: 12000, best: "Major marketing push" }
+  const specs = [
+    ['Card Formats', 'Single Flat Card (A4 / A5), Bi-Fold Folder, Tri-Fold Storyboard, or Custom'],
+    ['Board Stock Options', 'Heavy art cardstock or rigid Duplex / Kappa Board customised to swatch weight'],
+    ['Mounting Methods', 'Die-Cut Window Mounting (Recessed) or Precision Surface-Tipped Swatches'],
+    ['Swatches per Card', '4 to 24+ Mounted Swatches per Card or Folder'],
+    ['Print & Finishing', 'Full CMYK + Pantone Offset Print, Matte/Gloss Lamination, Spot UV, Foil'],
+    ['Binder Compatibility', 'Optional 2-Hole, 3-Hole, or 4-Hole European Ring Binder Punching'],
+    ['Swatch Shapes', 'Square, Rectangular, Pinked-Edge, Circular Die-Cut, or Folded Loop'],
+    ['Quotation & Scheduling', 'Custom-quoted per die-cut complexity, swatch count, and batch volume'],
   ];
 
-  const faqs = [
-    { q: "What cardstock thickness do you use?", a: "We exclusively use 350-400 GSM rigid ivory board or recycled grey-back cardstock for maximum durability during shipping." },
-    { q: "Can I have custom-shaped fabric swatches?", a: "Yes, we can die-cut fabric swatches into circles, hexagons, or custom brand-aligned shapes for an additional fee." },
-    { q: "Do you handle the card design?", a: "We provide AI/PDF templates for your designers, or our in-house team can create a layout for you for ₹2,500 per collection." },
-    { q: "Are these cards suitable for international mailing?", a: "Absolutely. They are designed to fit in standard A5 or A4 envelopes and are lightweight (under 50g) to minimize postage costs." },
-    { q: "What is the maximum number of swatches per card?", a: "On an A4 card, we can comfortably fit up to 12 swatches (3x3cm). On A5, we recommend 4-6 for a clean look." }
+  const features = [
+    {
+      title: 'Die-Cut Window & Surface-Tipped Mounting',
+      desc: 'Choose recessed die-cut windows that frame each swatch cleanly inside a double-layered board, or surface-tipped swatches with exposed edges so buyers can feel both sides of the fabric.',
+    },
+    {
+      title: 'High-Precision Colour & Specification Printing',
+      desc: 'Print shade names, Pantone references, yarn counts, weave compositions, and QR codes linking to digital product pages directly next to each mounted fabric swatch.',
+    },
+    {
+      title: 'Courier-Friendly Lightweight Profile',
+      desc: 'Sample cards and bi-fold storyboards stack flat in standard envelopes and courier boxes, making them well-suited for international sample mailouts, trade show handouts, and seasonal colour launches.',
+    },
+    {
+      title: 'Architectural Binder Ready',
+      desc: 'Cards can be pre-punched with standard 2-hole, 3-hole, or 4-hole patterns so interior designers and specifiers can slot new seasonal launches directly into their existing brand ring binders.',
+    },
   ];
 
   return (
-    <div className="bg-white min-h-screen">
+    <div className="pt-24 bg-white">
       {/* Breadcrumb */}
-      <nav className="pt-24 px-4 pb-6 bg-gray-50 border-b border-gray-100">
-        <div className="max-w-7xl mx-auto flex items-center text-[10px] font-black uppercase tracking-widest text-gray-600">
-          <button onClick={() => onNavigate('home')} className="hover:text-[#8B6F47] transition-colors">Home</button>
-          <span className="mx-3 text-gray-300">/</span>
-          <button onClick={() => onNavigate('products-overview')} className="hover:text-[#8B6F47] transition-colors">Products</button>
-          <span className="mx-3 text-gray-300">/</span>
-          <span className="text-navy">Sample Cards & Storyboards</span>
+      <div className="bg-softgray border-b border-gray-200 py-3 px-4">
+        <div className="max-w-7xl mx-auto flex items-center space-x-2 text-xs font-semibold text-charcoal/70">
+          <button onClick={() => onNavigate('home')} className="hover:text-navy">Home</button>
+          <span>/</span>
+          <button onClick={() => onNavigate('products-overview')} className="hover:text-navy">Products</button>
+          <span>/</span>
+          <span className="text-navy font-bold">Fabric Sample Storyboard Cards</span>
         </div>
-      </nav>
+      </div>
 
-      {/* Hero Section */}
-      <section className="py-12 px-4 lg:py-20 max-w-7xl mx-auto">
-        <div className="grid lg:grid-cols-2 gap-16 items-start">
-          {/* LEFT: Product Gallery */}
-          <ProductMediaCarousel items={SAMPLE_CARDS_MEDIA} badge="Perfect for Marketing" />
+      {/* Product Hero */}
+      <section className="py-12 lg:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-6">
+            <ProductMediaCarousel
+              items={galleryItems}
+              badge="Sample Storyboard Card Format"
+              aspectClassName="aspect-[4/3]"
+            />
+          </div>
 
-          {/* RIGHT: Product Details */}
-          <div>
-            <div className="flex items-center gap-2 text-[#8B6F47] mb-6">
-               {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-current" />)}
-               <span className="text-gray-600 text-[10px] font-black uppercase tracking-widest ml-2">4.9/5 (52 reviews)</span>
-            </div>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-[#1e3a5f] mb-4 leading-none uppercase tracking-tighter">Sample Cards & Storyboards</h1>
-            <p className="text-xl text-gray-500 mb-10 leading-relaxed font-medium italic">"The highest-converting marketing tool for textile brands. Showcase collection color stories in a lightweight, mailable format."</p>
-            
-            <div className="space-y-4 mb-10">
-              {[
-                "Premium 350+ GSM rigid cardstock backing",
-                "High-resolution collection & lifestyle imagery printing",
-                "3-12 fabric swatches per card (cascading or grid)",
-                "Full white-label branding and collection narratives",
-                "Optimized for air-freight and direct mail campaigns"
-              ].map((item, i) => (
-                <div key={i} className="flex items-center text-[#1e3a5f] font-bold text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-[#0d7377] mr-3 shrink-0" />
-                  {item}
-                </div>
-              ))}
+          <div className="lg:col-span-6">
+            <div className="inline-flex items-center gap-2 bg-gold/15 text-navy text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-4">
+              <span>Shade Cards &amp; Architectural Folders</span>
+              <span>•</span>
+              <span>Custom OEM Specification</span>
             </div>
 
-            <div className="bg-gray-50 p-8 rounded-[2.5rem] border border-gray-100 mb-10">
-              <p className="text-gray-600 text-[9px] font-black uppercase mb-1 leading-none">Starting from</p>
-              <p className="text-3xl font-black text-[#1e3a5f] leading-none mt-2">{formatPrice(15)} <span className="text-[10px] text-gray-600 font-bold uppercase tracking-widest">/ card for 1000+ units</span></p>
-              <p className="text-xs text-[#0d7377] font-bold mt-3 uppercase tracking-tighter">Volume Discounts for Exporters</p>
-              <button 
-                onClick={() => setIsPricingModalOpen(true)}
-                className="text-[#0d7377] font-black text-[10px] uppercase tracking-widest mt-4 flex items-center gap-1 hover:text-[#8B6F47] transition-colors underline decoration-2 underline-offset-4"
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-navy mb-4 leading-tight">
+              Custom Fabric Sample Cards &amp; Textile Storyboard Folders
+            </h1>
+
+            <p className="text-charcoal/80 text-base mb-6 leading-relaxed">
+              Present seasonal colour palettes, shirting and apparel fabrics, or upholstery shade grids on custom-printed sample cards and bi-fold storyboard folders engineered for trade shows, architectural binders, and B2B mailers.
+            </p>
+
+            {/* Quick Spec Highlights */}
+            <div className="grid grid-cols-3 gap-4 bg-softgray p-5 rounded-xl border border-gray-200 mb-8">
+              <div>
+                <p className="text-[11px] font-bold text-gray-500 uppercase">Mounting</p>
+                <p className="text-sm font-extrabold text-navy mt-0.5">Window / Tipped</p>
+                <p className="text-[11px] text-teal font-semibold">Die-Cut Precision</p>
+              </div>
+              <div className="border-x border-gray-200 px-4">
+                <p className="text-[11px] font-bold text-gray-500 uppercase">Formats</p>
+                <p className="text-sm font-extrabold text-navy mt-0.5">Flat or Bi-Fold</p>
+                <p className="text-[11px] text-charcoal/70">Binder &amp; Mailer Ready</p>
+              </div>
+              <div>
+                <p className="text-[11px] font-bold text-gray-500 uppercase">Pricing &amp; MOQ</p>
+                <p className="text-sm font-extrabold text-navy mt-0.5">Custom Quoted</p>
+                <p className="text-[11px] text-charcoal/70">Per Specification</p>
+              </div>
+            </div>
+
+            {/* CTAs */}
+            <div className="flex flex-col sm:flex-row gap-4 mb-8">
+              <button
+                onClick={onQuoteClick}
+                className="flex-1 bg-gold hover:bg-gold/90 text-navy font-bold py-4 px-6 rounded-lg text-xs uppercase tracking-wider shadow-md transition-all text-center"
               >
-                View Marketing Pack Pricing <ChevronRight className="w-3 h-3" />
+                Request Custom Sample Card Quote
               </button>
-            </div>
-
-            <div className="flex flex-wrap gap-4 mb-10">
-              <div className="bg-[#1e3a5f]/5 px-4 py-2 rounded-xl text-[10px] font-black text-[#1e3a5f] uppercase tracking-widest">MOQ: 200 Cards</div>
-              <div className="bg-[#1e3a5f]/5 px-4 py-2 rounded-xl text-[10px] font-black text-[#1e3a5f] uppercase tracking-widest">Lead Time: 12-18 Days</div>
-              <div className="bg-[#1e3a5f]/5 px-4 py-2 rounded-xl text-[10px] font-black text-[#1e3a5f] uppercase tracking-widest">Sample: {formatPrice(60)}/card</div>
-            </div>
-
-            <div className="flex flex-col gap-4">
-              <button onClick={() => onNavigate('contact-page')} className="w-full bg-[#0d7377] text-white font-black py-6 rounded-2xl shadow-xl hover:bg-[#1e3a5f] transition-all text-lg uppercase tracking-widest">Request Marketing Quote</button>
-              <a href="https://wa.me/919004962871" className="w-full border-2 border-[#25D366] text-[#25D366] font-black py-5 rounded-2xl flex items-center justify-center gap-3 hover:bg-[#25D366] hover:text-white transition-all text-sm uppercase tracking-widest">
-                <MessageCircle className="w-5 h-5" /> WhatsApp for Quick RFQ
+              <a
+                href="https://wa.me/919004962871?text=Hello%20SamplingHub,%20we%20need%20a%20quote%20for%20Custom%20Fabric%20Sample%20Cards."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-navy hover:bg-navy/90 text-white font-bold py-4 px-6 rounded-lg text-xs uppercase tracking-wider transition-all text-center"
+              >
+                Discuss on WhatsApp
               </a>
-              <button onClick={() => onDownload('Sample Card Design Templates')} className="text-gray-600 text-[10px] font-black underline uppercase tracking-widest hover:text-[#1e3a5f] transition-colors text-center mt-2">
-                Download Design Templates (AI/PDF)
-              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs text-charcoal/80 border-t border-gray-200 pt-5">
+              <div className="flex items-center gap-2">
+                <span className="text-teal font-bold">✓</span> Die-Cut Window &amp; Surface Tipping
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-teal font-bold">✓</span> Full CMYK + Pantone Spec Printing
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-teal font-bold">✓</span> Ring-Binder Hole Punching Options
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-teal font-bold">✓</span> Lightweight Courier-Ready Profile
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Product Specifications Section */}
-      <section className="py-24 px-4 bg-gray-50 border-y border-gray-100">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl font-black text-[#1e3a5f] mb-12 text-center uppercase tracking-tighter">Technical Specifications</h2>
-          <div className="bg-white rounded-[2.5rem] border border-gray-200 overflow-hidden shadow-sm overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-[600px]">
-              <tbody className="divide-y divide-gray-100">
-                {[
-                  { s: "Product Type", d: "Fabric Sample Card / Storyboard" },
-                  { s: "Backing Material", d: "350-400 GSM Rigid Ivory Board / Recycled Board" },
-                  { s: "Card Sizes", d: "A5 (148x210mm), A4 (210x297mm), Custom Square (15x15cm)" },
-                  { s: "Swatch Capacity", d: "3-12 fabric samples (depending on card size)" },
-                  { s: "Printing", d: "High-resolution Offset or Digital CMYK printing" },
-                  { s: "Finish", d: "Matte, Gloss, or Soft-Touch Lamination available" },
-                  { s: "Fabric Mounting", d: "Eco-friendly industrial adhesive (fabric-safe)" },
-                  { s: "Label Options", d: "Integrated printing on card or individual fabric stickers" },
-                  { s: "Edge Finish", d: "Straight-cut or Die-cut rounded corners" },
-                  { s: "Weight", d: "30-60g (Highly mailable)" },
-                  { s: "MOQ", d: "200 cards per collection" }
-                ].map((row, i) => (
-                  <tr key={i} className="hover:bg-gray-50 transition-colors">
-                    <td className="py-5 px-8 font-black text-[#1e3a5f] text-[11px] uppercase tracking-widest w-1/3 bg-gray-50/50">{row.s}</td>
-                    <td className="py-5 px-8 text-sm text-gray-600 font-medium">{row.d}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      {/* Layout Options */}
-      <section className="py-24 px-4 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl md:text-5xl font-black text-[#1e3a5f] text-center mb-16 uppercase tracking-tighter">Visual Layout Styles</h2>
-          <div className="grid lg:grid-cols-3 gap-8">
-            {[
-              { 
-                t: "The Color Cascade", 
-                i: "[Visual: Cascading swatches]", 
-                specs: ["Waterfall arrangement", "Maximum color visibility", "6-10 swatches"], 
-                best: ["Coordinated palettes", "Texture gradients"],
-                feats: ["Impactful presentation", "Space efficient"],
-                p: 18
-              },
-              { 
-                t: "The Grid Storyboard", 
-                i: "[Visual: Grid layout]", 
-                specs: ["Mood imagery + Swatches", "Narrative focused", "4-6 swatches"], 
-                best: ["Seasonal launches", "Collection themes"],
-                feats: ["Design heavy", "Premium feel"],
-                p: 22
-              },
-              { 
-                t: "The Compact Mailable", 
-                i: "[Visual: Small postcard]", 
-                specs: ["A6 / Postcard size", "Ultra-lightweight", "3-4 swatches"], 
-                best: ["Direct mail marketing", "Quick references"],
-                feats: ["Postage friendly", "Bulk distribution"],
-                p: 12
-              }
-            ].map((format, i) => (
-              <div key={i} className="bg-gray-50 p-10 rounded-[3.5rem] border border-gray-100 group flex flex-col hover:border-[#8B6F47] transition-all duration-500 h-full">
-                <div className="aspect-square bg-white rounded-3xl mb-8 flex items-center justify-center text-gray-300 font-black text-[10px] uppercase tracking-widest text-center px-10 border border-gray-100">{format.i}</div>
-                <h3 className="text-2xl font-black text-[#1e3a5f] mb-6 uppercase tracking-tight">{format.t}</h3>
-                
-                <div className="mb-6">
-                  <h4 className="text-[9px] font-black text-[#8B6F47] uppercase tracking-widest mb-3">Layout Specs</h4>
-                  <ul className="space-y-2">
-                    {format.specs.map((s, idx) => <li key={idx} className="text-xs font-bold text-[#1e3a5f] flex items-center gap-2"><Zap className="w-3 h-3 text-[#0d7377]" /> {s}</li>)}
-                  </ul>
-                </div>
-
-                <div className="mb-6 flex-grow">
-                   <h4 className="text-[9px] font-black text-[#8B6F47] uppercase tracking-widest mb-3">Ideal For</h4>
-                   <div className="flex flex-wrap gap-2">
-                      {format.best.map((b, idx) => <span key={idx} className="bg-white px-3 py-1 rounded-full text-[9px] font-bold text-gray-500 uppercase border border-gray-100">{b}</span>)}
-                   </div>
-                </div>
-
-                <div className="pt-6 border-t border-gray-200">
-                  <p className="text-2xl font-black text-[#1e3a5f]">{formatPrice(format.p)} <span className="text-[10px] font-bold text-gray-600">/ starting price</span></p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Customization Options */}
-      <section className="py-24 px-4 bg-[#1e3a5f] text-white">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl font-black text-center mb-16 uppercase tracking-tighter text-[#8B6F47]">Premium Finish Options</h2>
-          <div className="grid lg:grid-cols-3 gap-12">
-            {[
-              { t: "Soft-Touch Lamination", i: "[Visual: Velvet texture card]", d: "Luxury velvety finish that prevents fingerprints and adds a premium weight.", cap: "High-end brands", best: "Designer collections" },
-              { t: "Spot UV Branding", i: "[Visual: Glossy logo on matte]", d: "Highlight your logo with high-gloss spot UV over a matte card surface.", cap: "Visual impact", best: "Exhibition handouts" },
-              { t: "Gold Foil Accents", i: "[Visual: Foil stamping]", d: "Metallic gold or silver foil stamping for collection names and logos.", cap: "Prestige look", best: "Export markets" }
-            ].map((type, i) => (
-              <div key={i} className="flex flex-col h-full bg-white/5 p-10 rounded-[3rem] border border-white/10 hover:bg-white/10 transition-colors">
-                <div className="aspect-video bg-white/10 rounded-2xl mb-8 flex items-center justify-center text-white/20 font-black text-[9px] uppercase">{type.i}</div>
-                <h3 className="text-2xl font-black mb-4 uppercase tracking-tight text-white">{type.t}</h3>
-                <p className="text-gray-300 text-sm font-medium mb-8 flex-grow leading-relaxed">{type.d}</p>
-                <div className="pt-6 border-t border-white/10">
-                   <p className="text-[9px] font-black text-[#8B6F47] uppercase tracking-widest">Target: {type.cap}</p>
-                   <p className="text-xs font-bold text-white mt-1 uppercase">{type.best}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Use Cases Section */}
-      <section className="py-24 px-4 bg-gray-50">
-        <div className="max-w-7xl mx-auto text-center">
-          <h2 className="text-3xl md:text-5xl font-black text-[#1e3a5f] mb-16 uppercase tracking-tighter">Strategic Marketing Applications</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[
-              { icon: <Globe className="w-10 h-10" />, title: "International Marketing", desc: "Lightweight cards drastically reduce air-freight costs for global collection launches.", ord: "1000-2000 units", roi: "90% shipping savings vs books" },
-              { icon: <Briefcase className="w-10 h-10" />, title: "Showroom Handouts", desc: "Professional takeaway samples for visiting designers to keep in their active project files.", ord: "200-500 units", roi: "+40% recall vs business cards" },
-              { icon: <Layers className="w-10 h-10" />, title: "Direct Mail Campaigns", desc: "Sized to fit standard envelopes. The most effective way to update your top 500 customers.", ord: "500-1000 units", roi: "Reach 5x more buyers per budget" },
-              { icon: <PenTool className="w-10 h-10" />, title: "Moodboard Inclusion", desc: "Designed to be pinned or taped to design moodboards during client consultations.", ord: "200-400 units", roi: "Stay 'Top-of-Mind' in projects" },
-              { icon: <Award className="w-10 h-10" />, title: "Trade Show Lead Capture", desc: "Impressive handouts for high-value booth visitors that look better than standard brochures.", ord: "500-800 units", roi: "Convert 25% more booth traffic" }
-            ].map((use, i) => (
-              <div key={i} className="p-10 bg-white rounded-[3rem] border border-gray-100 shadow-sm flex flex-col h-full group hover:shadow-2xl transition-all text-center">
-                <div className="text-[#0d7377] mb-6 flex justify-center group-hover:scale-110 transition-transform">{use.icon}</div>
-                <h3 className="font-black text-[#1e3a5f] mb-4 uppercase text-lg leading-tight">{use.title}</h3>
-                <p className="text-gray-500 text-sm leading-relaxed font-medium mb-8 flex-grow">{use.desc}</p>
-                <div className="pt-6 border-t border-gray-50 flex flex-col gap-2">
-                   <p className="text-[10px] text-[#0d7377] font-black uppercase tracking-widest">ROI: {use.roi}</p>
-                   <p className="text-[9px] text-gray-600 font-bold uppercase tracking-[0.2em]">Typical Order: {use.ord}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing Section */}
-      <section className="py-24 px-4 bg-white overflow-hidden">
-        <div className="max-w-5xl mx-auto">
-          <h2 className="text-3xl font-black text-[#1e3a5f] text-center mb-12 uppercase tracking-tighter">Volume Pricing Matrix</h2>
-          <div className="bg-white rounded-[2.5rem] border border-gray-200 overflow-hidden shadow-xl">
-             <table className="w-full text-left font-bold text-[#1e3a5f] text-sm border-collapse">
-                <thead className="bg-[#1e3a5f] text-white text-[10px] font-black uppercase tracking-[0.2em]">
-                  <tr>
-                    <th className="p-8">Order Quantity</th>
-                    <th className="p-8">Price per Card</th>
-                    <th className="p-8">Total Investment</th>
-                    <th className="p-8">Ideal For</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {pricingTiers.map((tier, i) => (
-                    <tr key={i} className="hover:bg-gray-50 transition-colors">
-                      <td className="p-8 uppercase tracking-widest text-[10px] text-gray-600">{tier.q}</td>
-                      <td className="p-8 text-[#8B6F47] text-lg font-black">{formatPrice(tier.p)}</td>
-                      <td className="p-8 font-medium text-[#1e3a5f]/50">{formatPrice(tier.i)}+</td>
-                      <td className="p-8 text-[10px] font-black uppercase tracking-widest text-[#1e3a5f]">{tier.best}</td>
-                    </tr>
-                  ))}
-                </tbody>
-             </table>
-          </div>
-          
-          <div className="grid md:grid-cols-3 gap-8 mt-16 text-center">
-             <div className="bg-gray-50 p-6 rounded-3xl border border-gray-100">
-                <p className="text-[#8B6F47] font-black uppercase text-[10px] tracking-widest mb-1">USA Export</p>
-                <p className="text-sm font-bold text-[#1e3a5f]">$0.85 - $1.15 per card</p>
-             </div>
-             <div className="bg-gray-50 p-6 rounded-3xl border border-gray-100">
-                <p className="text-[#8B6F47] font-black uppercase text-[10px] tracking-widest mb-1">Europe Export</p>
-                <p className="text-sm font-bold text-[#1e3a5f]">€0.80 - €1.10 per card</p>
-             </div>
-             <div className="bg-gray-50 p-6 rounded-3xl border border-gray-100">
-                <p className="text-[#8B6F47] font-black uppercase text-[10px] tracking-widest mb-1">UAE Export</p>
-                <p className="text-sm font-bold text-[#1e3a5f]">AED 3 - 5 per card</p>
-             </div>
-          </div>
-
-          <div className="mt-16 bg-[#1e3a5f] text-white p-12 rounded-[3rem] shadow-2xl relative overflow-hidden">
-             <h3 className="text-xl font-black mb-8 uppercase tracking-tighter text-[#8B6F47]">Branding & Add-Ons</h3>
-             <ul className="grid sm:grid-cols-2 gap-6 text-[11px] font-bold uppercase tracking-widest">
-                <li className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-[#0d7377]" /> Soft-Touch Lamination (+{formatPrice(3)})</li>
-                <li className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-[#0d7377]" /> Spot UV Gloss (+{formatPrice(2)})</li>
-                <li className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-[#0d7377]" /> Custom Die-Cutting (+{formatPrice(4)})</li>
-                <li className="flex items-center gap-3"><CheckCircle2 className="w-4 h-4 text-[#0d7377]" /> Layout Design Service ({formatPrice(2500)})</li>
-             </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section className="py-24 px-4 bg-gray-50 border-y border-gray-100">
-        <div className="max-w-3xl mx-auto text-center">
-          <h2 className="text-3xl font-black text-[#1e3a5f] mb-12 uppercase tracking-tighter leading-none">Technical FAQ</h2>
-          <div className="space-y-4 text-left">
-            {faqs.map((faq, idx) => (
-              <div key={idx} className="bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-sm">
-                <button 
-                  onClick={() => setActiveFaq(activeFaq === idx ? null : idx)}
-                  className="w-full flex items-center justify-between p-8 text-left focus:outline-none hover:bg-gray-50 transition-colors"
-                >
-                  <span className="font-black text-[#1e3a5f] uppercase tracking-widest text-sm leading-tight">{faq.q}</span>
-                  <HelpCircle className={`w-6 h-6 text-[#8B6F47] transform transition-transform duration-500 ${activeFaq === idx ? 'rotate-180' : ''}`} />
-                </button>
-                {activeFaq === idx && (
-                  <div className="px-8 pb-8 text-gray-500 text-sm leading-relaxed border-t border-gray-200 pt-6 font-medium animate-fadeIn">
-                    {faq.a}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Final CTA Section */}
-      <section className="bg-navy py-24 px-4 text-center text-white relative overflow-hidden">
-        <div className="max-w-4xl mx-auto relative z-10">
-          <h2 className="text-3xl md:text-6xl font-black mb-6 uppercase tracking-tighter leading-tight">Elevate Your Collection Launch</h2>
-          <p className="text-gray-600 text-lg mb-12 font-medium">Request a custom quote for branded fabric storyboards and start reaching more designers globally.</p>
-          <div className="flex flex-col sm:flex-row justify-center gap-6">
-            <button onClick={() => onNavigate('contact-page')} className="bg-[#0d7377] text-white px-12 py-5 rounded-2xl font-black shadow-2xl hover:bg-white hover:text-navy transition-all uppercase tracking-widest text-xs">Request Marketing RFQ</button>
-            <button onClick={() => onDownload('Sample Marketing Pack')} className="bg-white/10 text-white border border-white/20 px-12 py-5 rounded-2xl font-black hover:bg-white/20 transition-all uppercase tracking-widest text-xs">Order 10 Sample Cards ({formatPrice(600)})</button>
-          </div>
-          <div className="mt-8 flex justify-center items-center gap-3">
-             <span className="bg-[#8B6F47] text-[#1e3a5f] text-[10px] font-black px-3 py-1.5 rounded-full uppercase tracking-widest">Global Shipping</span>
-             <p className="text-xs font-bold text-white/60 uppercase">Delivery to EU/USA in 15-18 days</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing Modal */}
-      {isPricingModalOpen && (
-        <div className="fixed inset-0 bg-[#1e3a5f]/95 backdrop-blur-sm z-[100] flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-[3rem] w-full max-w-2xl overflow-hidden shadow-2xl relative">
-            <button onClick={() => setIsPricingModalOpen(false)} className="absolute top-8 right-8 text-gray-600 hover:text-[#1e3a5f] transition-colors"><X className="w-8 h-8" /></button>
-            <div className="p-12">
-               <h3 className="text-2xl font-black text-[#1e3a5f] uppercase tracking-widest mb-10 border-b border-gray-100 pb-4 text-center">Sample Card Price List</h3>
-               <table className="w-full text-left font-bold text-[#1e3a5f] text-sm">
-                 <thead className="bg-[#1e3a5f]/5 text-[9px] font-black uppercase tracking-widest">
-                   <tr><th className="p-4">Quantity</th><th className="p-4 text-right">Price per Card</th><th className="p-4 text-right">Usage</th></tr>
-                 </thead>
-                 <tbody className="divide-y divide-gray-100">
-                    {pricingTiers.map((tier, i) => (
-                      <tr key={i} className="hover:bg-gray-50 transition-colors">
-                        <td className="p-4 uppercase tracking-widest text-[10px] text-gray-400">{tier.q}</td>
-                        <td className="p-4 text-right font-black text-[#8B6F47] text-lg">{formatPrice(tier.p)}</td>
-                        <td className="p-4 text-right text-[#1e3a5f]/50 text-[10px] font-black uppercase">{tier.best}</td>
+      {/* Technical Specifications & Engineering Features */}
+      <section className="py-16 bg-softgray border-y border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-12 gap-12">
+            <div className="lg:col-span-7">
+              <h2 className="text-2xl font-extrabold text-navy mb-6">
+                Technical Specifications
+              </h2>
+              <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+                <table className="w-full text-left border-collapse">
+                  <tbody className="divide-y divide-gray-200 text-xs sm:text-sm">
+                    {specs.map(([label, val], idx) => (
+                      <tr key={idx} className="hover:bg-softgray/50">
+                        <th className="p-4 font-bold text-navy bg-softgray/40 w-2/5">{label}</th>
+                        <td className="p-4 text-charcoal/85">{val}</td>
                       </tr>
                     ))}
-                 </tbody>
-               </table>
-               <div className="mt-8 p-6 bg-teal/5 rounded-2xl border border-teal/10">
-                  <h4 className="font-black text-[#0d7377] uppercase text-[10px] mb-2 tracking-widest">Technical Add-Ons</h4>
-                  <ul className="text-[10px] font-bold text-gray-500 uppercase space-y-2">
-                    <li className="flex justify-between"><span>Recycled Grey-back Stock</span> <span>- {formatPrice(2)} discount</span></li>
-                    <li className="flex justify-between"><span>Double-sided Printing</span> <span>+ {formatPrice(4)}</span></li>
-                    <li className="flex justify-between"><span>Custom Shape Swatches</span> <span>Quote on request</span></li>
-                  </ul>
-               </div>
-               <button onClick={() => { setIsPricingModalOpen(false); onNavigate('contact-page'); }} className="w-full bg-[#1e3a5f] text-white font-black py-5 rounded-2xl mt-12 uppercase tracking-widest text-xs shadow-xl">Start Technical Discussion</button>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <h2 className="text-2xl font-extrabold text-navy mb-6">
+                Precision Shade &amp; Storyboard Cards
+              </h2>
+              <div className="space-y-4">
+                {features.map((f, idx) => (
+                  <div key={idx} className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+                    <h3 className="text-base font-bold text-navy mb-1.5">{f.title}</h3>
+                    <p className="text-xs text-charcoal/80 leading-relaxed">{f.desc}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
-      )}
+      </section>
 
-      {/* Mobile Sticky CTA */}
-      <div className="lg:hidden fixed bottom-6 left-6 right-6 z-[60]">
-        <button onClick={() => onNavigate('contact-page')} className="w-full bg-[#0d7377] text-white font-black py-5 rounded-2xl shadow-2xl uppercase tracking-widest text-sm">Request Marketing Quote</button>
-      </div>
+      {/* Related Formats */}
+      <section className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center mb-8">
+            <h2 className="text-2xl font-extrabold text-navy">Related Presentation Formats</h2>
+            <button
+              onClick={() => onNavigate('products-overview')}
+              className="text-xs font-bold text-navy hover:text-gold uppercase tracking-wider"
+            >
+              View All Formats →
+            </button>
+          </div>
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              { name: 'Waterfall Swatch Hangers', view: 'product-waterfall' as ViewState, desc: 'Stepped cascade cards for multi-colourway fabric lines.' },
+              { name: 'Portable Ring Swatch Sets', view: 'product-ring-swatch' as ViewState, desc: 'Snap-lock metal feeler rings for field sales teams.' },
+              { name: 'Wallpaper Sample Books', view: 'product-wallpaper' as ViewState, desc: 'Hardbound wallcovering catalogs with full-repeat sheets.' },
+            ].map((rel, i) => (
+              <div key={i} className="p-6 bg-softgray rounded-xl border border-gray-200 flex flex-col justify-between">
+                <div>
+                  <h3 className="text-lg font-bold text-navy mb-2">{rel.name}</h3>
+                  <p className="text-xs text-charcoal/75 mb-4">{rel.desc}</p>
+                </div>
+                <button
+                  onClick={() => onNavigate(rel.view)}
+                  className="text-xs font-bold text-gold hover:text-navy uppercase tracking-wider text-left"
+                >
+                  Explore Format →
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
