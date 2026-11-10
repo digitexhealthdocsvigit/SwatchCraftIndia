@@ -158,21 +158,27 @@ const PortfolioPage: React.FC<Props> = ({ onQuoteClick }) => {
             >
               <div>
                 <div className="aspect-[4/3] bg-navy/10 relative overflow-hidden border-b border-gray-200">
-                  <img
-                    src={item.media.src}
-                    alt={item.media.alt}
-                    onError={(e) => {
-                      const target = e.currentTarget;
-                      target.onerror = null;
-                      target.src = createStudioPlaceholderSvg(
-                        item.title,
-                        item.formatType.toUpperCase(),
-                        item.specs
-                      );
-                    }}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    decoding="async"
-                  />
+                  <picture className="w-full h-full block">
+                    <source srcSet={item.media.src.replace(/\.jpg$/, '.webp')} type="image/webp" />
+                    <img
+                      src={item.media.src}
+                      alt={item.media.alt}
+                      width={600}
+                      height={450}
+                      loading="lazy"
+                      onError={(e) => {
+                        const target = e.currentTarget;
+                        target.onerror = null;
+                        target.src = createStudioPlaceholderSvg(
+                          item.title,
+                          item.formatType.toUpperCase(),
+                          item.specs
+                        );
+                      }}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      decoding="async"
+                    />
+                  </picture>
                   <div className="absolute top-3 left-3 bg-navy/90 backdrop-blur-sm text-gold text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
                     {item.imageLabel}
                   </div>

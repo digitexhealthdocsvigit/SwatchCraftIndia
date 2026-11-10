@@ -45,6 +45,13 @@ export const ProductMediaCarousel: React.FC<ProductMediaCarouselProps> = ({
     return item.src;
   };
 
+  const resolveWebpSrc = (item: MediaItem) => {
+    if (failedSrcs[item.src]) {
+      return '';
+    }
+    return item.src.replace(/\.jpg$/, '.webp');
+  };
+
   return (
     <div className="space-y-4">
       <div
@@ -68,19 +75,27 @@ export const ProductMediaCarousel: React.FC<ProductMediaCarouselProps> = ({
             className="w-full h-full object-cover"
           />
         ) : (
-          <img
-            src={resolveImageSrc(currentItem)}
-            alt={currentItem.alt}
-            onError={() =>
-              setFailedSrcs((prev) => ({
-                ...prev,
-                [currentItem.src]: true,
-              }))
-            }
-            className={`w-full h-full object-cover transition-transform duration-500 ${
-              isZoomed ? 'scale-150 cursor-zoom-out' : 'group-hover:scale-105'
-            }`}
-          />
+          <picture className="w-full h-full block">
+            <source srcSet={resolveWebpSrc(currentItem)} type="image/webp" />
+            <img
+              src={resolveImageSrc(currentItem)}
+              alt={currentItem.alt}
+              width={800}
+              height={600}
+              loading={safeIndex === 0 ? 'eager' : 'lazy'}
+              // @ts-ignore
+              fetchPriority={safeIndex === 0 ? 'high' : 'auto'}
+              onError={() =>
+                setFailedSrcs((prev) => ({
+                  ...prev,
+                  [currentItem.src]: true,
+                }))
+              }
+              className={`w-full h-full object-cover transition-transform duration-500 ${
+                isZoomed ? 'scale-150 cursor-zoom-out' : 'group-hover:scale-105'
+              }`}
+            />
+          </picture>
         )}
 
         {/* Top-Right Zoom / Media Type Indicator */}
@@ -156,18 +171,24 @@ export const ProductMediaCarousel: React.FC<ProductMediaCarouselProps> = ({
                     <span className="text-[10px] font-bold uppercase tracking-wider">Video</span>
                   </div>
                 ) : (
-                  <img
-                    src={resolveImageSrc(item)}
-                    alt={item.alt}
-                    onError={() =>
-                      setFailedSrcs((prev) => ({
-                        ...prev,
-                        [item.src]: true,
-                      }))
-                    }
-                    className="w-full h-full object-cover"
-                    decoding="async"
-                  />
+                  <picture className="w-full h-full block">
+                    <source srcSet={item.src.replace(/\.jpg$/, '.webp')} type="image/webp" />
+                    <img
+                      src={resolveImageSrc(item)}
+                      alt={item.alt}
+                      width={120}
+                      height={120}
+                      loading="lazy"
+                      onError={() =>
+                        setFailedSrcs((prev) => ({
+                          ...prev,
+                          [item.src]: true,
+                        }))
+                      }
+                      className="w-full h-full object-cover"
+                      decoding="async"
+                    />
+                  </picture>
                 )}
               </button>
             ))}

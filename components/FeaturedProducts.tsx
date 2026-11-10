@@ -137,21 +137,26 @@ const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
                   onClick={() => onSelectProduct(item.id)}
                   className="relative aspect-[4/3] bg-navy/5 overflow-hidden cursor-pointer border-b border-gray-100"
                 >
-                  <img
-                    src={item.media.src}
-                    alt={item.media.alt}
-                    onError={(e) => {
-                      const target = e.currentTarget;
-                      target.onerror = null;
-                      target.src = createStudioPlaceholderSvg(
-                        item.name,
-                        item.category.toUpperCase(),
-                        item.specs[0]
-                      );
-                    }}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    decoding="async"
-                  />
+                  <picture className="w-full h-full block">
+                    <source srcSet={item.media.src.replace(/\.jpg$/, '.webp')} type="image/webp" />
+                    <img
+                      src={item.media.src}
+                      alt={item.media.alt}
+                      width={600}
+                      height={450}
+                      onError={(e) => {
+                        const target = e.currentTarget;
+                        target.onerror = null;
+                        target.src = createStudioPlaceholderSvg(
+                          item.name,
+                          item.category.toUpperCase(),
+                          item.specs[0]
+                        );
+                      }}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      decoding="async"
+                    />
+                  </picture>
                   {item.badge && (
                     <span className="absolute top-3 left-3 bg-navy text-gold text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow">
                       {item.badge}

@@ -463,6 +463,14 @@ function injectSeoIntoHtml(baseHtml, config) {
     html = html.replace('</head>', `${canonicalTag}</head>`);
   }
 
+  const routeLcpImage = config.ogImage
+    ? config.ogImage.replace(/^https:\/\/www\.samplinghub\.world/, '').replace(/\.jpg$/, '.webp')
+    : '/images/wallpaper-catalog-book.webp';
+  html = html.replace(
+    /<link\s+rel=["']preload["']\s+as=["']image["'][^>]*>\s*/gi,
+    `  <link rel="preload" as="image" href="${routeLcpImage}" type="image/webp" fetchpriority="high" />\n`
+  );
+
   html = html.replace(
     /<script\s+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>\s*/gi,
     ''

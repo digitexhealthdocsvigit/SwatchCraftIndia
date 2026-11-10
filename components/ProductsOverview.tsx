@@ -220,21 +220,27 @@ const ProductsOverview: React.FC<Props> = ({ onNavigate, onQuoteClick, onSampleP
                     onClick={() => onNavigate(p.id)}
                     className="aspect-[4/3] bg-navy/5 relative overflow-hidden cursor-pointer border-b border-gray-100"
                   >
-                    <img
-                      src={p.media.src}
-                      alt={p.media.alt}
-                      onError={(e) => {
-                        const target = e.currentTarget;
-                        target.onerror = null;
-                        target.src = createStudioPlaceholderSvg(
-                          p.name,
-                          p.tag.toUpperCase(),
-                          p.specs[0]
-                        );
-                      }}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      decoding="async"
-                    />
+                    <picture className="w-full h-full block">
+                      <source srcSet={p.media.src.replace(/\.jpg$/, '.webp')} type="image/webp" />
+                      <img
+                        src={p.media.src}
+                        alt={p.media.alt}
+                        width={600}
+                        height={450}
+                        loading="lazy"
+                        onError={(e) => {
+                          const target = e.currentTarget;
+                          target.onerror = null;
+                          target.src = createStudioPlaceholderSvg(
+                            p.name,
+                            p.tag.toUpperCase(),
+                            p.specs[0]
+                          );
+                        }}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        decoding="async"
+                      />
+                    </picture>
                     <span className="absolute top-3 left-3 bg-navy/90 text-gold text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
                       {p.tag}
                     </span>

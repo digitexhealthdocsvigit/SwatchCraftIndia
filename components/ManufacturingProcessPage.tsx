@@ -136,21 +136,27 @@ const ManufacturingProcessPage: React.FC<Props> = ({ onQuoteClick }) => {
             </div>
           </div>
           <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
-            <img
-              src={STUDIO_MEDIA.upholsteryBookSecondary.src}
-              alt={STUDIO_MEDIA.upholsteryBookSecondary.alt}
-              onError={(e) => {
-                const target = e.currentTarget;
-                target.onerror = null;
-                target.src = createStudioPlaceholderSvg(
-                  'Centralised Quality Inspection',
-                  'DIGITEX STUDIO • THANE-BHIWANDI',
-                  'Pre-dispatch verification of swatch alignment, labels, and binding'
-                );
-              }}
-              className="w-full h-80 object-cover"
-              decoding="async"
-            />
+            <picture className="w-full h-80 block">
+              <source srcSet={STUDIO_MEDIA.upholsteryBookSecondary.src.replace(/\.jpg$/, '.webp')} type="image/webp" />
+              <img
+                src={STUDIO_MEDIA.upholsteryBookSecondary.src}
+                alt={STUDIO_MEDIA.upholsteryBookSecondary.alt}
+                width={800}
+                height={320}
+                loading="lazy"
+                onError={(e) => {
+                  const target = e.currentTarget;
+                  target.onerror = null;
+                  target.src = createStudioPlaceholderSvg(
+                    'Centralised Quality Inspection',
+                    'DIGITEX STUDIO • THANE-BHIWANDI',
+                    'Pre-dispatch verification of swatch alignment, labels, and binding'
+                  );
+                }}
+                className="w-full h-80 object-cover"
+                decoding="async"
+              />
+            </picture>
             <div className="p-6 bg-navy/90 border-t border-white/10">
               <p className="text-xs font-bold text-gold uppercase tracking-wider mb-1">
                 Illustrative Format Mockup • Hardbound Swatch Architecture

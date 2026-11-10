@@ -177,17 +177,23 @@ const AboutPage: React.FC<Props> = ({ onQuoteClick }) => {
             {capabilities.map((cap, idx) => (
               <div key={idx} className="rounded-xl overflow-hidden border border-gray-200 bg-softgray flex flex-col">
                 <div className="aspect-[4/3] bg-navy/5 relative overflow-hidden">
-                  <img
-                    src={cap.media.src}
-                    alt={cap.media.alt}
-                    onError={(e) => {
-                      const target = e.currentTarget;
-                      target.onerror = null;
-                      target.src = createStudioPlaceholderSvg(cap.title, cap.label, cap.subtitle);
-                    }}
-                    className="w-full h-full object-cover"
-                    decoding="async"
-                  />
+                  <picture className="w-full h-full block">
+                    <source srcSet={cap.media.src.replace(/\.jpg$/, '.webp')} type="image/webp" />
+                    <img
+                      src={cap.media.src}
+                      alt={cap.media.alt}
+                      width={600}
+                      height={450}
+                      loading="lazy"
+                      onError={(e) => {
+                        const target = e.currentTarget;
+                        target.onerror = null;
+                        target.src = createStudioPlaceholderSvg(cap.title, cap.label, cap.subtitle);
+                      }}
+                      className="w-full h-full object-cover"
+                      decoding="async"
+                    />
+                  </picture>
                   <span className="absolute top-3 left-3 bg-navy/90 text-gold text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
                     {cap.label}
                   </span>

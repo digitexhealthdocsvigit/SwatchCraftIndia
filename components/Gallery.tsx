@@ -74,21 +74,26 @@ const Gallery: React.FC<GalleryProps> = ({ onFullPortfolio }) => {
               onClick={onFullPortfolio}
               className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-gray-200 bg-navy/5 cursor-pointer shadow-sm hover:shadow-lg transition-all"
             >
-              <img
-                src={item.media.src}
-                alt={item.media.alt}
-                onError={(e) => {
-                  const target = e.currentTarget;
-                  target.onerror = null;
-                  target.src = createStudioPlaceholderSvg(
-                    item.title,
-                    item.category.toUpperCase(),
-                    item.media.caption || 'Custom B2B Swatch Presentation'
-                  );
-                }}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                decoding="async"
-              />
+              <picture className="w-full h-full block">
+                <source srcSet={item.media.src.replace(/\.jpg$/, '.webp')} type="image/webp" />
+                <img
+                  src={item.media.src}
+                  alt={item.media.alt}
+                  width={600}
+                  height={450}
+                  onError={(e) => {
+                    const target = e.currentTarget;
+                    target.onerror = null;
+                    target.src = createStudioPlaceholderSvg(
+                      item.title,
+                      item.category.toUpperCase(),
+                      item.media.caption || 'Custom B2B Swatch Presentation'
+                    );
+                  }}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  decoding="async"
+                />
+              </picture>
               <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/35 to-transparent flex flex-col justify-end p-5">
                 <span className="text-[11px] font-bold text-gold uppercase tracking-wider">
                   {item.category}
