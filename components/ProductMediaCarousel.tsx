@@ -38,8 +38,8 @@ export const ProductMediaCarousel: React.FC<ProductMediaCarouselProps> = ({
     if (failedSrcs[item.src]) {
       return createStudioPlaceholderSvg(
         item.fallbackTitle || item.alt,
-        item.fallbackSubtitle || 'SAMPLING HUB • THANE-BHIWANDI MANUFACTURING',
-        item.caption || 'Custom B2B Swatch Book & Catalog Manufacturing'
+        item.fallbackSubtitle || 'SAMPLINGHUB • DIGITEX STUDIO',
+        item.caption || 'Custom OEM Fabric Sample Books & Textile Presentation Systems'
       );
     }
     return item.src;
@@ -166,7 +166,7 @@ export const ProductMediaCarousel: React.FC<ProductMediaCarouselProps> = ({
                       }))
                     }
                     className="w-full h-full object-cover"
-                    loading="lazy"
+                    decoding="async"
                   />
                 )}
               </button>

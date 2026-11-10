@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { ViewState } from '../App.tsx';
 import AdminLaunchCenter from './AdminLaunchCenter.tsx';
 import OutreachTemplates from './OutreachTemplates.tsx';
-import { getStoredRFQs } from '../hooks/useRFQ.ts';
 import { useGlobalSettings } from './GlobalSettingsContext.tsx';
 import {
   FileText,
@@ -65,151 +64,32 @@ interface RFQItem {
   partnerAssigned?: string;
 }
 
-const INITIAL_SERVER_RFQS: RFQItem[] = [
-  {
-    id: 'RFQ-2026-9041',
-    fullName: 'Marco Moretti',
-    companyName: 'Moretti Tessuti Milano',
-    email: 'm.moretti@morettitessuti.it',
-    phone: '+39 02 8945 2201',
-    productType: 'Hardbound Wallpaper Catalogs',
-    quantity: '120 Units (45x45 cm)',
-    exportMarket: 'European Union (Italy)',
-    specifications:
-      'Heavy 420 GSM embossed vinyl sheets with room-scene visualizer separator sheets, gold debossed linen covers, metal corner guards.',
-    submittedAt: new Date(Date.now() - 1000 * 60 * 110).toISOString(),
-    status: 'Under Review',
-    estimatedValueUsd: 14500,
-    internalNotes: [
-      'Sample rolls scheduled for air freight from Como to Bhiwandi hub for repeat registration test.',
-    ],
-    partnerAssigned: 'Unit A - Precision Bookbinding',
-  },
-  {
-    id: 'RFQ-2026-8874',
-    fullName: 'Sarah Jenkins',
-    companyName: 'HighPoint Architectural Fabrics LLC',
-    email: 's.jenkins@highpointfabrics.com',
-    phone: '+1 336 884 9200',
-    productType: 'Upholstery Swatch Books',
-    quantity: '250 Units',
-    exportMarket: 'United States',
-    specifications:
-      '3mm rigid Kappa board, navy buckram with matte silver foil debossing, 4-tier waterfall layout inside.',
-    submittedAt: new Date(Date.now() - 1000 * 60 * 60 * 8).toISOString(),
-    status: 'Quotation Sent',
-    estimatedValueUsd: 19800,
-    internalNotes: ['Pro-forma invoice sent with DDP air freight via FedEx.'],
-    partnerAssigned: 'Unit B - Automated Pinking & Mounting',
-  },
-  {
-    id: 'RFQ-2026-7612',
-    fullName: 'Tariq Al-Mansoor',
-    companyName: 'Emirates Interior Furnishings Dubai',
-    email: 'tariq@emiratesfurnishings.ae',
-    phone: '+971 4 332 9918',
-    productType: 'Cascading Waterfall Hangers',
-    quantity: '800 Units',
-    exportMarket: 'United Arab Emirates',
-    specifications:
-      'Custom curved plastic hooks with brushed brass finish, 400 GSM full-color branded header cards.',
-    submittedAt: new Date(Date.now() - 1000 * 60 * 60 * 26).toISOString(),
-    status: 'New',
-    estimatedValueUsd: 11200,
-    internalNotes: ['Requested sample swatch hook express dispatch to Jebel Ali.'],
-  },
-];
+// No demo records are shipped in the client bundle. All RFQ data is loaded from the authenticated server API.
 
-const OEM_PARTNERS = [
-  {
-    id: 'PARTNER-01',
-    name: 'Unit A — Precision Bookbinding & Board Assembly',
-    location: 'Thane-Bhiwandi Sector 4',
-    specialty: '3mm–4mm Kappa Board Hardbound Books, Buckram Wrapping, Chicago Screw Binding',
-    capacity: '4,000 Hardbound Books / Month',
-    leadTime: '14–18 Days',
-    status: 'Sample Benchmark (Pending Verification)',
-  },
-  {
-    id: 'PARTNER-02',
-    name: 'Unit B — Automated Pinking & Fabric Slitting Hub',
-    location: 'Bhiwandi Textile Complex',
-    specialty: 'High-Speed Automated Pinking, Straight Cutting, Fabric Serialization & Labeling',
-    capacity: '80,000 Swatch Leaves / Month',
-    leadTime: '7–10 Days',
-    status: 'Sample Benchmark (Pending Verification)',
-  },
-  {
-    id: 'PARTNER-03',
-    name: 'Unit C — High-Tonnage Debossing & Foil Stamping',
-    location: 'Thane Industrial Zone',
-    specialty: 'Hot Foil Metallic Stamping, Precision Blind Debossing, Silk Screen Header Printing',
-    capacity: '15,000 Header Cards / Month',
-    leadTime: '5–7 Days',
-    status: 'Sample Benchmark (Pending Verification)',
-  },
-  {
-    id: 'PARTNER-04',
-    name: 'Unit D — Oversized Wallpaper Sheeting & Roll Conversion',
-    location: 'Kalher-Bhiwandi Logistics Node',
-    specialty: 'Guillotine Sheeting with Pattern Repeat Registration, EN 233 Label Stamping',
-    capacity: '2,500 Oversized Wallpaper Albums / Month',
-    leadTime: '18–21 Days',
-    status: 'Sample Benchmark (Pending Verification)',
-  },
-];
+// Partner registry and buyer directory are intentionally empty until populated from verified server-side records.
+const OEM_PARTNERS: Array<{
+  id: string;
+  name: string;
+  location: string;
+  specialty: string;
+  capacity: string;
+  leadTime: string;
+  status: string;
+}> = [];
 
-const GLOBAL_BUYERS = [
-  {
-    company: 'Moretti Tessuti Milano',
-    country: 'Italy (EU)',
-    contact: 'Marco Moretti',
-    email: 'm.moretti@morettitessuti.it',
-    segment: 'Luxury Wallpaper & Velvets',
-    stage: 'Active Proposal ($14.5k)',
-    lastContact: 'Today',
-  },
-  {
-    company: 'HighPoint Architectural Fabrics LLC',
-    country: 'USA (North Carolina)',
-    contact: 'Sarah Jenkins',
-    email: 's.jenkins@highpointfabrics.com',
-    segment: 'Hospitality Contract Upholstery',
-    stage: 'Quoted ($19.8k)',
-    lastContact: 'Yesterday',
-  },
-  {
-    company: 'Emirates Interior Furnishings Dubai',
-    country: 'United Arab Emirates',
-    contact: 'Tariq Al-Mansoor',
-    email: 'tariq@emiratesfurnishings.ae',
-    segment: 'Wholesale Fabric Distribution',
-    stage: 'New Inquiry',
-    lastContact: '2 days ago',
-  },
-  {
-    company: 'De Veluwe Meubelstoffen BV',
-    country: 'Netherlands (EU)',
-    contact: 'Jan de Vries',
-    email: 'j.devries@develuwefabrics.nl',
-    segment: 'Residential Drapery & Linen',
-    stage: 'In Discussion (Amsterdam Fair)',
-    lastContact: '3 days ago',
-  },
-  {
-    company: 'Mayfair Wallcoverings Studio Ltd',
-    country: 'United Kingdom (London)',
-    contact: 'Oliver Sterling',
-    email: 'o.sterling@mayfairwallcoverings.co.uk',
-    segment: 'Bespoke Architectural Murals',
-    stage: 'Sample Approved',
-    lastContact: '5 days ago',
-  },
-];
+const GLOBAL_BUYERS: Array<{
+  company: string;
+  country: string;
+  contact: string;
+  email: string;
+  segment: string;
+  stage: string;
+  lastContact: string;
+}> = [];
 
 const AdminDashboard: React.FC<Props> = ({ onLogout, onNavigate }) => {
   const [activeTab, setActiveTab] = useState<AdminTab>('rfqs');
-  const [rfqs, setRfqs] = useState<RFQItem[]>(INITIAL_SERVER_RFQS);
+  const [rfqs, setRfqs] = useState<RFQItem[]>([]);
   const [selectedRfq, setSelectedRfq] = useState<RFQItem | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('All');
@@ -227,11 +107,8 @@ const AdminDashboard: React.FC<Props> = ({ onLogout, onNavigate }) => {
   const handleViewAttachment = async (file: { id?: string; name: string; type: string; downloadUrl?: string }) => {
     if (!file.id && !file.downloadUrl) return;
     const url = file.downloadUrl || `/api/admin/attachments?id=${encodeURIComponent(file.id || '')}`;
-    const token = localStorage.getItem('samplinghub_admin_token');
     try {
-      const res = await fetch(url, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
+      const res = await fetch(url, { credentials: 'same-origin' });
       if (res.ok) {
         const blob = await res.blob();
         const blobUrl = URL.createObjectURL(blob);
@@ -244,55 +121,31 @@ const AdminDashboard: React.FC<Props> = ({ onLogout, onNavigate }) => {
     }
   };
 
-  // Load RFQs from API and localStorage
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  // Load RFQs from the authenticated server API only. Browser storage is never a source of leads.
   const loadData = async () => {
     setIsRefreshing(true);
-    let combined: RFQItem[] = [...INITIAL_SERVER_RFQS];
-
-    // 1. Try serverless endpoint
+    setLoadError(null);
     try {
-      const token = localStorage.getItem('samplinghub_admin_token');
-      const res = await fetch('/api/admin/rfqs', {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
+      const res = await fetch('/api/admin/rfqs', { credentials: 'same-origin', cache: 'no-store' });
       if (res.status === 401) {
         onLogout();
         return;
       }
       if (res.ok) {
         const json = await res.json();
-        if (Array.isArray(json.rfqs) && json.rfqs.length > 0) {
-          combined = json.rfqs;
-        }
+        setRfqs(Array.isArray(json.rfqs) ? json.rfqs : []);
+      } else {
+        setRfqs([]);
+        setLoadError('The RFQ database is currently unavailable. No records can be shown.');
       }
     } catch {
-      // Fallback to local storage
+      setRfqs([]);
+      setLoadError('Unable to reach the RFQ service. No records can be shown.');
+    } finally {
+      setIsRefreshing(false);
     }
-
-    // 2. Merge any local submissions from visitors
-    const stored = getStoredRFQs();
-    stored.forEach((local) => {
-      if (!combined.some((c) => c.id === local.id)) {
-        combined.unshift({
-          id: local.id,
-          fullName: local.fullName,
-          companyName: local.companyName,
-          email: local.email,
-          phone: local.phone,
-          productType: local.productType,
-          quantity: local.quantity,
-          exportMarket: local.exportMarket,
-          specifications: local.specifications,
-          attachments: local.attachments,
-          submittedAt: local.submittedAt,
-          status: local.status as any,
-          internalNotes: [],
-        });
-      }
-    });
-
-    setRfqs(combined);
-    setIsRefreshing(false);
   };
 
   useEffect(() => {
@@ -323,15 +176,20 @@ const AdminDashboard: React.FC<Props> = ({ onLogout, onNavigate }) => {
     }
 
     try {
-      const token = localStorage.getItem('samplinghub_admin_token');
-      await fetch('/api/admin/rfqs', {
+      const patchRes = await fetch('/api/admin/rfqs', {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, status: newStatus }),
       });
+      if (patchRes.status === 401) {
+        onLogout();
+        return;
+      }
+      if (!patchRes.ok) {
+        await loadData();
+        setLoadError('The update was not saved on the server. Data has been reloaded.');
+      }
     } catch {
       // Continue locally
     }
@@ -359,15 +217,20 @@ const AdminDashboard: React.FC<Props> = ({ onLogout, onNavigate }) => {
     setNewNote('');
 
     try {
-      const token = localStorage.getItem('samplinghub_admin_token');
-      await fetch('/api/admin/rfqs', {
+      const patchRes = await fetch('/api/admin/rfqs', {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, internalNote: noteText }),
       });
+      if (patchRes.status === 401) {
+        onLogout();
+        return;
+      }
+      if (!patchRes.ok) {
+        await loadData();
+        setLoadError('The update was not saved on the server. Data has been reloaded.');
+      }
     } catch {
       // Continue
     }
@@ -383,15 +246,20 @@ const AdminDashboard: React.FC<Props> = ({ onLogout, onNavigate }) => {
     }
 
     try {
-      const token = localStorage.getItem('samplinghub_admin_token');
-      await fetch('/api/admin/rfqs', {
+      const patchRes = await fetch('/api/admin/rfqs', {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, partnerAssigned: partner }),
       });
+      if (patchRes.status === 401) {
+        onLogout();
+        return;
+      }
+      if (!patchRes.ok) {
+        await loadData();
+        setLoadError('The update was not saved on the server. Data has been reloaded.');
+      }
     } catch {
       // Continue
     }
@@ -679,7 +547,7 @@ const AdminDashboard: React.FC<Props> = ({ onLogout, onNavigate }) => {
                     {filteredRfqs.length === 0 ? (
                       <tr>
                         <td colSpan={8} className="p-12 text-center text-gray-400">
-                          No inquiries found matching your filters.
+                          {loadError ?? 'No inquiries found matching your filters.'}
                         </td>
                       </tr>
                     ) : (

@@ -1,4 +1,5 @@
 import { EventEmitter } from 'node:events';
+import './_test_env.js';
 import submitHandler from '../api/rfq/submit.ts';
 import uploadHandler from '../api/rfq/upload.ts';
 import rfqsHandler from '../api/admin/rfqs.ts';
@@ -291,7 +292,7 @@ async function runTestSuite() {
     method: 'GET',
     url: `/api/admin/attachments?id=${photoAttId}`,
     headers: {
-      Authorization: `Bearer ${adminToken}`,
+      Cookie: `samplinghub_admin_token=${adminToken}`,
     },
   });
   assert(res12.status === 200, 'Allows authenticated administrator with HTTP 200');
@@ -348,7 +349,7 @@ async function runTestSuite() {
     method: 'GET',
     url: '/api/admin/rfqs',
     headers: {
-      Authorization: `Bearer ${adminToken}`,
+      Cookie: `samplinghub_admin_token=${adminToken}`,
     },
   });
   assert(res16.status === 200, 'Admin endpoint serves RFQ dataset cleanly');
@@ -413,7 +414,7 @@ async function runTestSuite() {
       method: 'GET',
       url: '/api/admin/rfqs',
       headers: {
-        Authorization: `Bearer ${adminToken}`,
+        Cookie: `samplinghub_admin_token=${adminToken}`,
       },
     });
     assert(res18c.status === 503, 'Admin retrieval fails closed with HTTP 503 when production storage unconfigured');

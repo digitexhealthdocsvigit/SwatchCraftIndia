@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD } from './_test_env.js';
 import crypto from 'node:crypto';
 import {
   verifyCredentials,
@@ -35,6 +36,10 @@ async function runTests() {
   const shortCreds = verifyCredentials('a', 'b');
   assert(!shortCreds, 'Handles short credentials safely');
 
+  // 1b. Positive path with ephemeral test credentials generated for this run
+  assert(verifyCredentials(TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD) === true, 'Accepts the ephemeral configured test credentials');
+  assert(verifyCredentials(TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD + 'x') === false, 'Rejects a wrong password for a valid identifier');
+
   // 2. Token generation and verification
   const token = generateSessionToken('admin@samplinghub.world');
   assert(typeof token === 'string' && token.includes('.'), 'Generates valid signed session token');
@@ -52,7 +57,7 @@ async function runTests() {
     email: 'admin@samplinghub.world',
     expiry: Date.now() - 1000 * 60, // expired 1 min ago
   })).toString('base64url');
-  const SECRET_KEY = process.env.ADMIN_SESSION_SECRET || 'samplinghub-b2b-export-secret-key-mumbai-thane-2026';
+  const SECRET_KEY = process.env.ADMIN_SESSION_SECRET;
   const expiredSig = crypto.createHmac('sha256', SECRET_KEY).update(expiredPayload).digest('base64url');
   const expiredToken = `${expiredPayload}.${expiredSig}`;
 
@@ -74,6 +79,24 @@ async function runTests() {
   const sixth = checkLoginRateLimit(testIp);
   assert(sixth.allowed === false && sixth.retryAfterSeconds > 0, '6th attempt is blocked with 429 Retry-After');
   resetLoginRateLimit(testIp);
+
+  // 5b. Fail-closed behaviour: no hardcoded fallback secret or password hash may exist
+  {
+    const savedSecret = process.env.ADMIN_SESSION_SECRET;
+    const savedHash = process.env.ADMIN_PASSWORD_HASH;
+    const liveToken = generateSessionToken('admin@samplinghub.world');
+    delete process.env.ADMIN_SESSION_SECRET;
+    delete process.env.ADMIN_PASSWORD_HASH;
+    let threw = false;
+    try { generateSessionToken('admin@samplinghub.world'); } catch { threw = true; }
+    assert(threw, 'Fail-closed: token generation refuses to run without a configured secret');
+    assert(verifySessionToken(liveToken).valid === false, 'Fail-closed: previously valid token is rejected when secret is unconfigured');
+    assert(verifyCredentials(TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD) === false, 'Fail-closed: credential check fails when hash is unconfigured');
+    process.env.ADMIN_SESSION_SECRET = 'short-secret';
+    assert(verifySessionToken(liveToken).valid === false, 'Fail-closed: secrets shorter than 32 characters are treated as unconfigured');
+    process.env.ADMIN_SESSION_SECRET = savedSecret;
+    process.env.ADMIN_PASSWORD_HASH = savedHash;
+  }
 
   // 6. Cookie parsing
   const cookieStr = 'samplinghub_admin_token=' + token + '; other_cookie=value123';

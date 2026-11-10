@@ -1,10 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { parseCookies, verifySessionToken } from '../_lib/auth.js';
+import { getSessionFromRequest, applyCors } from '../_lib/auth.js';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  applyCors(req, res, 'GET, OPTIONS', 'Content-Type');
 
   if (req.method === 'OPTIONS') {
     res.statusCode = 204;
@@ -12,13 +10,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     return;
   }
 
-  const cookies = parseCookies(req.headers.cookie);
-  const cookieToken = cookies.samplinghub_admin_token;
-  const authHeader = req.headers.authorization;
-  const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined;
-
-  const tokenToVerify = cookieToken || bearerToken;
-  const result = verifySessionToken(tokenToVerify);
+  const result = getSessionFromRequest(req);
 
   res.setHeader('Content-Type', 'application/json');
   if (!result.valid) {

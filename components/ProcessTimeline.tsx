@@ -1,42 +1,86 @@
 import React from 'react';
 
-const steps = [
-  { step: 1, title: "RFQ Received", icon: "📧", desc: "Share requirements via email or WhatsApp (+91 90049 62871)" },
-  { step: 2, title: "Technical Discussion", icon: "📄", desc: "Finalize specs, binding, branding (2-3 days)" },
-  { step: 3, title: "Prototype Approval", icon: "✅", desc: "Digital mockup or sample approval (3-5 days)" },
-  { step: 4, title: "Production", icon: "🏭", desc: "Manufacturing with QC (12-18 days)" },
-  { step: 5, title: "Export Dispatch", icon: "🚢", desc: "Packaging & international air shipping" }
-];
+interface ProcessTimelineProps {
+  onFullView?: () => void;
+}
 
-const ProcessTimeline: React.FC = () => {
+const ProcessTimeline: React.FC<ProcessTimelineProps> = ({ onFullView }) => {
+  const steps = [
+    {
+      num: '01',
+      title: 'Inquiry & Specification Review',
+      desc: 'Share your fabric count, swatch dimensions, presentation format, and branding requirements for a tailored technical quotation.',
+      stage: 'Stage 1',
+    },
+    {
+      num: '02',
+      title: 'Technical Prototype & Layout',
+      desc: 'We prepare cover dielines, swatch layout proofs, and pre-production mockups for your team to review and approve before bulk assembly.',
+      stage: 'Stage 2',
+    },
+    {
+      num: '03',
+      title: 'Partner Production Coordination',
+      desc: 'Fabric cutting, custom cover fabrication, foil or UV branding, and stepped or bound swatch mounting are coordinated across specialised manufacturing partners.',
+      stage: 'Stage 3',
+    },
+    {
+      num: '04',
+      title: 'Centralised Quality Inspection',
+      desc: 'Completed sample books, waterfall hangers, and swatch cards undergo centralised verification for shade sequence, label accuracy, and binding finish.',
+      stage: 'Stage 4',
+    },
+    {
+      num: '05',
+      title: 'Export Packing & Dispatch',
+      desc: 'Finished units are packed in protective corrugated cartons and coordinated for domestic transport or international freight forwarding.',
+      stage: 'Stage 5',
+    },
+  ];
+
   return (
-    <section className="py-20 px-4 bg-white overflow-hidden">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-extrabold text-[#1e3a5f] mb-4">Our Manufacturing Process</h2>
-          <div className="w-24 h-1 bg-[#8B6F47] mx-auto"></div>
+    <section className="py-20 bg-white border-b border-gray-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-14 gap-4">
+          <div>
+            <span className="text-gold font-bold text-xs uppercase tracking-widest block mb-2">
+              5-Stage OEM Coordination Workflow
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-navy">
+              From Fabric Rolls to Finished Sample Books
+            </h2>
+          </div>
+          {onFullView && (
+            <button
+              onClick={onFullView}
+              className="text-navy hover:text-gold font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors"
+            >
+              Inspect Detailed Process
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </button>
+          )}
         </div>
 
-        <div className="relative mt-20">
-          {/* Horizontal Line for Desktop */}
-          <div className="hidden lg:block absolute top-10 left-0 w-full h-0.5 bg-gray-200 -z-10"></div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 relative">
-            {steps.map((item, idx) => (
-              <div key={idx} className="flex flex-col items-center text-center group">
-                <div className="w-20 h-20 bg-white border-2 border-gray-200 rounded-full flex items-center justify-center text-3xl mb-6 shadow-sm group-hover:border-[#8B6F47] group-hover:scale-110 transition-all duration-300 relative z-10">
-                  {item.icon}
-                  <div className="absolute -top-3 -right-3 w-8 h-8 bg-[#8B6F47] text-white text-xs font-bold flex items-center justify-center rounded-full">
-                    {item.step}
-                  </div>
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
+          {steps.map((s, idx) => (
+            <div
+              key={idx}
+              className="bg-softgray rounded-xl p-6 border border-gray-200 relative flex flex-col justify-between hover:border-gold transition-colors"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <span className="text-2xl font-extrabold text-gold">{s.num}</span>
+                  <span className="text-[11px] font-bold bg-navy text-white px-2.5 py-1 rounded">
+                    {s.stage}
+                  </span>
                 </div>
-                <h3 className="text-lg font-bold text-[#1e3a5f] mb-3">{item.title}</h3>
-                <p className="text-sm text-gray-600 max-w-[200px] leading-snug font-medium">
-                  {item.desc}
-                </p>
+                <h3 className="text-base font-bold text-navy mb-2">{s.title}</h3>
+                <p className="text-xs text-charcoal/80 leading-relaxed">{s.desc}</p>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>

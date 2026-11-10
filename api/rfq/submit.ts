@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { applyCors } from '../_lib/auth.js';
 import { persistRFQ } from '../_lib/store.js';
 import { sendRfqNotification } from '../_lib/notifications.js';
 
@@ -31,9 +32,7 @@ function sanitize(input: any): string {
 }
 
 export default async function handler(req: RequestWithBody, res: ServerResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  applyCors(req, res, 'POST, OPTIONS');
 
   if (req.method === 'OPTIONS') {
     res.statusCode = 204;

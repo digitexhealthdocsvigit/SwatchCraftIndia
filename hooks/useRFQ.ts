@@ -30,33 +30,6 @@ export interface StoredRFQRecord extends RFQData {
   status: 'New' | 'Contacted' | 'Quoted';
 }
 
-export const RFQ_STORAGE_KEY = 'samplinghub_rfq_submissions';
-
-export const getStoredRFQs = (): StoredRFQRecord[] => {
-  try {
-    const raw = localStorage.getItem(RFQ_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-};
-
-export const saveRFQLocally = (data: RFQData & { id?: string }): StoredRFQRecord => {
-  const record: StoredRFQRecord = {
-    ...data,
-    id: data.id || `RFQ-${Math.floor(1000 + Math.random() * 9000)}`,
-    submittedAt: new Date().toISOString(),
-    status: 'New',
-  };
-  try {
-    const existing = getStoredRFQs();
-    localStorage.setItem(RFQ_STORAGE_KEY, JSON.stringify([record, ...existing].slice(0, 100)));
-  } catch {
-    // Ignore storage quota errors in private browsing
-  }
-  return record;
-};
-
 // Helper to convert File / Blob to Base64 for API upload
 const fileToBase64 = (blob: Blob | File): Promise<string> => {
   return new Promise((resolve, reject) => {
@@ -81,16 +54,6 @@ export const useRFQ = () => {
     setError(null);
 
     try {
-      // 1. Track conversion in GA4
-      if (typeof (window as any).gtag === 'function') {
-        (window as any).gtag('event', 'generate_lead', {
-          event_category: 'Engagement',
-          event_label: data.productType,
-          value: parseInt(data.quantity, 10) || 100,
-          export_market: data.exportMarket || 'International',
-        });
-      }
-
       // 2. Upload binary attachments to /api/rfq/upload if files are present
       const processedAttachments: Array<{
         id: string;
@@ -123,12 +86,21 @@ export const useRFQ = () => {
                   processedAttachments.push(uploadJson.attachment);
                   continue;
                 }
-              } else {
-                const errJson = await uploadRes.json().catch(() => ({}));
-                console.warn('[useRFQ] Media upload rejected by server:', errJson);
               }
-            } catch (err) {
-              console.warn('[useRFQ] Attachment upload network failure:', err);
+              // Fail closed: never submit an inquiry that claims files were received when they were not.
+              const errJson = await uploadRes.json().catch(() => ({}));
+              setError(
+                (typeof errJson?.error === 'string' && errJson.error
+                  ? `Attachment "${att.name}" could not be uploaded: ${errJson.error}`
+                  : `Attachment "${att.name}" could not be uploaded.`) +
+                  ' Please remove it or contact our export desk on WhatsApp at +91 90049 62871.'
+              );
+              return null;
+            } catch {
+              setError(
+                `Attachment "${att.name}" could not be uploaded due to a network error. Please retry, or contact our export desk on WhatsApp at +91 90049 62871.`
+              );
+              return null;
             }
           }
 
@@ -184,17 +156,25 @@ export const useRFQ = () => {
 
       const serverRecord = apiJson.rfq;
 
-      // 4. Save local copy for offline cache only after genuine server confirmation
-      const finalId = serverRecord.id;
-      const localRecord = saveRFQLocally({
+      // 4. Track conversion only after the server has durably recorded the RFQ
+      if (typeof (window as any).gtag === 'function') {
+        (window as any).gtag('event', 'generate_lead', {
+          event_category: 'Engagement',
+          event_label: data.productType,
+          export_market: data.exportMarket || 'International',
+        });
+      }
+
+      const finalId: string = serverRecord.id;
+      setSubmittedRfqId(finalId);
+      setSuccess(true);
+      return {
         ...data,
         id: finalId,
         attachments: processedAttachments,
-      });
-
-      setSubmittedRfqId(finalId);
-      setSuccess(true);
-      return localRecord;
+        submittedAt: serverRecord.submittedAt || new Date().toISOString(),
+        status: 'New',
+      } as StoredRFQRecord;
     } catch (err: any) {
       setError(
         'Network error: Unable to reach the export submission service. Please contact our export desk directly on WhatsApp at +91 90049 62871 or email digitex.studio@gmail.com.'

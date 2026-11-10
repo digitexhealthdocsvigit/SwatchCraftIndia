@@ -1,84 +1,210 @@
 import React from 'react';
 import { ViewState } from '../App.tsx';
-import { Download } from 'lucide-react';
-import { ProductMediaCarousel } from './ProductMediaCarousel';
-import { WATERFALL_MEDIA } from '../config/mediaAssets';
+import { ProductMediaCarousel } from './ProductMediaCarousel.tsx';
+import { PRODUCT_MEDIA_GALLERIES } from '../config/mediaAssets.ts';
 
 interface Props {
   onNavigate: (view: ViewState) => void;
-  onDownload: (asset: string) => void;
+  onQuoteClick: () => void;
 }
 
-const ProductWaterfall: React.FC<Props> = ({ onNavigate, onDownload }) => {
-  const waterfallSpecs = [
-    { s: "Format", d: "Cascading Tiered (Waterfall)" },
-    { s: "Standard Width", d: "150mm, 200mm, 250mm" },
-    { s: "Fabric Visibility", d: "1-inch (25mm) exposure per swatch" },
-    { s: "Capacity", d: "20-60 samples per card" },
-    { s: "Backing", d: "Rigid 400 GSM high-density cardstock" },
-    { s: "Edge Finish", d: "Pinked or straight-cut with anti-fray" },
-    { s: "Branding", d: "Full-color offset or screen printing" }
+const ProductWaterfall: React.FC<Props> = ({ onNavigate, onQuoteClick }) => {
+  const galleryItems = PRODUCT_MEDIA_GALLERIES['waterfall-cards'];
+
+  const specs = [
+    ['Format Configurations', 'Single-Panel Header, Bi-Fold Folder, or Tri-Fold Waterfall Cascade'],
+    ['Closed Dimensions', '22 × 30 cm (A4), 25 × 35 cm, 30 × 45 cm, or Custom Size'],
+    ['Swatch Capacity', '15 to 50+ Stepped Colourway Swatches per Card'],
+    ['Board Construction', 'Rigid greyboard / kappa board or heavy artboard tailored to swatch weight'],
+    ['Surface Lamination', 'Matte Scuff-Resistant, High-Gloss, Soft-Touch Velvet, or Linen Wrap'],
+    ['Stepped Overlap', '15 mm, 20 mm, or 25 mm Exposed Colourway Step per Swatch'],
+    ['Hanging & Carrying Hardware', 'Metal Showroom Hook, Woven Cord Handle, or Die-Cut Grip'],
+    ['Quotation & Scheduling', 'Custom-quoted per panel layout, swatch count, and batch volume'],
+  ];
+
+  const features = [
+    {
+      title: 'Instant Colourway Comparison',
+      desc: 'Stepped cascade mounting displays every shade in a fabric family simultaneously, allowing showroom buyers and interior specifiers to compare tones side by side.',
+    },
+    {
+      title: 'Single-Header, Bi-Fold & Tri-Fold Architectures',
+      desc: 'Choose an open single-panel hanger for showroom rails, or a protective bi-fold or tri-fold waterfall folder that shields swatches during sales travel and courier transit.',
+    },
+    {
+      title: 'Precision Stepped Alignment',
+      desc: 'Each swatch is cut and mounted at uniform step intervals with shade numbers or SKU codes printed alongside or directly beneath every fabric strip.',
+    },
+    {
+      title: 'Custom Back-Panel Technical Tables',
+      desc: 'Use the reverse panel or inside cover to print full textile composition, width, GSM, Martindale abrasion resistance, care symbols, and brand contact details.',
+    },
   ];
 
   return (
-    <div className="bg-white min-h-screen">
-      <nav className="pt-24 px-4 pb-6 bg-gray-50 border-b border-gray-100">
-        <div className="max-w-7xl mx-auto flex items-center text-[10px] font-black uppercase tracking-widest text-gray-600">
-          <button onClick={() => onNavigate('home')} className="hover:text-[#8B6F47] transition-colors">Home</button>
-          <span className="mx-3 text-gray-300">/</span>
-          <button onClick={() => onNavigate('products-overview')} className="hover:text-[#8B6F47] transition-colors">Products</button>
-          <span className="mx-3 text-gray-300">/</span>
-          <span className="text-navy uppercase font-bold">Waterfall Swatch Cards</span>
+    <div className="pt-24 bg-white">
+      {/* Breadcrumb */}
+      <div className="bg-softgray border-b border-gray-200 py-3 px-4">
+        <div className="max-w-7xl mx-auto flex items-center space-x-2 text-xs font-semibold text-charcoal/70">
+          <button onClick={() => onNavigate('home')} className="hover:text-navy">Home</button>
+          <span>/</span>
+          <button onClick={() => onNavigate('products-overview')} className="hover:text-navy">Products</button>
+          <span>/</span>
+          <span className="text-navy font-bold">Waterfall Swatch Cards &amp; Hangers</span>
         </div>
-      </nav>
+      </div>
 
-      <section className="py-12 px-4 lg:py-20 max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-start">
-        <ProductMediaCarousel items={WATERFALL_MEDIA} badge="#1 Exporter Choice" />
-
-        <div>
-          <h1 className="text-4xl md:text-6xl font-black text-navy mb-6 tracking-tighter uppercase leading-tight">
-            Waterfall Swatch Cards
-          </h1>
-          <p className="text-xl text-gray-600 mb-10 leading-relaxed font-medium italic">
-            "Show 40% more fabric in 50% less space. The modern standard for international fabric presentation and air-freight efficiency."
-          </p>
-
-          <div className="grid sm:grid-cols-2 gap-6 mb-12">
-            <div className="p-6 bg-gray-50 rounded-2xl border border-gray-100">
-              <span className="text-navy font-black text-2xl block mb-1">500+</span>
-              <span className="text-xs text-gray-500 font-bold uppercase tracking-wider">Units Daily Capacity</span>
-            </div>
-            <div className="p-6 bg-gray-50 rounded-2xl border border-gray-100">
-              <span className="text-[#8B6F47] font-black text-2xl block mb-1">14-21</span>
-              <span className="text-xs text-gray-500 font-bold uppercase tracking-wider">Days Export Delivery</span>
-            </div>
+      {/* Product Hero */}
+      <section className="py-12 lg:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-6">
+            <ProductMediaCarousel
+              items={galleryItems}
+              badge="Waterfall Cascade Format"
+              aspectClassName="aspect-[4/3]"
+            />
           </div>
 
-          <div className="space-y-4 mb-12">
-            <h3 className="text-xs font-black uppercase tracking-widest text-[#1e3a5f]">Technical Details</h3>
-            <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden divide-y divide-gray-100 text-xs">
-              {waterfallSpecs.map((spec, i) => (
-                <div key={i} className="flex justify-between p-3.5 hover:bg-gray-50 transition-colors">
-                  <span className="font-bold text-[#1e3a5f] uppercase tracking-wider">{spec.s}</span>
-                  <span className="text-gray-600 font-medium">{spec.d}</span>
+          <div className="lg:col-span-6">
+            <div className="inline-flex items-center gap-2 bg-gold/15 text-navy text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-4">
+              <span>Stepped Colourway Presentation</span>
+              <span>•</span>
+              <span>Custom OEM Specification</span>
+            </div>
+
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-navy mb-4 leading-tight">
+              Custom Waterfall Fabric Swatch Cards &amp; Hangers
+            </h1>
+
+            <p className="text-charcoal/80 text-base mb-6 leading-relaxed">
+              Showcase complete colour palettes in a compact stepped cascade. We coordinate single-header waterfall hangers, bi-fold folders, and tri-fold presentations tailored to your textile collection.
+            </p>
+
+            {/* Quick Spec Highlights */}
+            <div className="grid grid-cols-3 gap-4 bg-softgray p-5 rounded-xl border border-gray-200 mb-8">
+              <div>
+                <p className="text-[11px] font-bold text-gray-500 uppercase">Layouts</p>
+                <p className="text-sm font-extrabold text-navy mt-0.5">Single / Bi / Tri</p>
+                <p className="text-[11px] text-teal font-semibold">Stepped Cascade</p>
+              </div>
+              <div className="border-x border-gray-200 px-4">
+                <p className="text-[11px] font-bold text-gray-500 uppercase">Hardware</p>
+                <p className="text-sm font-extrabold text-navy mt-0.5">Hook or Folder</p>
+                <p className="text-[11px] text-charcoal/70">Showroom &amp; Travel</p>
+              </div>
+              <div>
+                <p className="text-[11px] font-bold text-gray-500 uppercase">Pricing &amp; MOQ</p>
+                <p className="text-sm font-extrabold text-navy mt-0.5">Custom Quoted</p>
+                <p className="text-[11px] text-charcoal/70">Per Specification</p>
+              </div>
+            </div>
+
+            {/* CTAs */}
+            <div className="flex flex-col sm:flex-row gap-4 mb-8">
+              <button
+                onClick={onQuoteClick}
+                className="flex-1 bg-gold hover:bg-gold/90 text-navy font-bold py-4 px-6 rounded-lg text-xs uppercase tracking-wider shadow-md transition-all text-center"
+              >
+                Request Custom Waterfall Card Quote
+              </button>
+              <a
+                href="https://wa.me/919004962871?text=Hello%20SamplingHub,%20we%20need%20a%20quote%20for%20Custom%20Waterfall%20Swatch%20Cards."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-navy hover:bg-navy/90 text-white font-bold py-4 px-6 rounded-lg text-xs uppercase tracking-wider transition-all text-center"
+              >
+                Discuss on WhatsApp
+              </a>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs text-charcoal/80 border-t border-gray-200 pt-5">
+              <div className="flex items-center gap-2">
+                <span className="text-teal font-bold">✓</span> Uniform Stepped Overlap Mounting
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-teal font-bold">✓</span> Pinked or Straight Swatch Edges
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-teal font-bold">✓</span> Integrated Hook or Cord Handle
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-teal font-bold">✓</span> Printed Shade Numbers &amp; Spec Table
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Technical Specifications & Engineering Features */}
+      <section className="py-16 bg-softgray border-y border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-12 gap-12">
+            <div className="lg:col-span-7">
+              <h2 className="text-2xl font-extrabold text-navy mb-6">
+                Technical Specifications
+              </h2>
+              <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+                <table className="w-full text-left border-collapse">
+                  <tbody className="divide-y divide-gray-200 text-xs sm:text-sm">
+                    {specs.map(([label, val], idx) => (
+                      <tr key={idx} className="hover:bg-softgray/50">
+                        <th className="p-4 font-bold text-navy bg-softgray/40 w-2/5">{label}</th>
+                        <td className="p-4 text-charcoal/85">{val}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <h2 className="text-2xl font-extrabold text-navy mb-6">
+                Why Choose Waterfall Cascades
+              </h2>
+              <div className="space-y-4">
+                {features.map((f, idx) => (
+                  <div key={idx} className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+                    <h3 className="text-base font-bold text-navy mb-1.5">{f.title}</h3>
+                    <p className="text-xs text-charcoal/80 leading-relaxed">{f.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Related Formats */}
+      <section className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center mb-8">
+            <h2 className="text-2xl font-extrabold text-navy">Related Presentation Formats</h2>
+            <button
+              onClick={() => onNavigate('products-overview')}
+              className="text-xs font-bold text-navy hover:text-gold uppercase tracking-wider"
+            >
+              View All Formats →
+            </button>
+          </div>
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              { name: 'Fabric Hanger Headers', view: 'product-hanger' as ViewState, desc: 'Rigid board headers with hooks for full-length showroom fabric drops.' },
+              { name: 'Fabric Sample Storyboard Cards', view: 'product-sample-cards' as ViewState, desc: 'Die-cut window cards and flat shade folders for binders and mailers.' },
+              { name: 'Upholstery Swatch Books', view: 'product-upholstery' as ViewState, desc: 'Hardbound books for heavy furniture & contract fabrics.' },
+            ].map((rel, i) => (
+              <div key={i} className="p-6 bg-softgray rounded-xl border border-gray-200 flex flex-col justify-between">
+                <div>
+                  <h3 className="text-lg font-bold text-navy mb-2">{rel.name}</h3>
+                  <p className="text-xs text-charcoal/75 mb-4">{rel.desc}</p>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-4">
-            <button 
-              onClick={() => onNavigate('contact-page')} 
-              className="flex-1 bg-[#1e3a5f] hover:bg-[#0d7377] text-white font-black py-4 px-8 rounded-xl shadow-xl transition-all uppercase tracking-widest text-xs"
-            >
-              Request Waterfall Sample Quote
-            </button>
-            <button 
-              onClick={() => onDownload('Waterfall Swatch Card Technical Matrix')} 
-              className="border-2 border-[#8B6F47] text-[#8B6F47] hover:bg-[#8B6F47] hover:text-white font-black py-4 px-6 rounded-xl transition-all uppercase tracking-widest text-xs flex items-center justify-center gap-2"
-            >
-              <Download className="w-4 h-4" /> Download Spec Sheet
-            </button>
+                <button
+                  onClick={() => onNavigate(rel.view)}
+                  className="text-xs font-bold text-gold hover:text-navy uppercase tracking-wider text-left"
+                >
+                  Explore Format →
+                </button>
+              </div>
+            ))}
           </div>
         </div>
       </section>

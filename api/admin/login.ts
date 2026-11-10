@@ -2,9 +2,11 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
   verifyCredentials,
   generateSessionToken,
+  isAuthConfigured,
+  buildSessionCookie,
+  isTrustedOrigin,
   checkLoginRateLimit,
-  resetLoginRateLimit,
-} from '../_lib/auth.js';
+  resetLoginRateLimit, applyCors } from '../_lib/auth.js';
 
 interface RequestWithBody extends IncomingMessage {
   body?: any;
@@ -28,9 +30,7 @@ function parseJsonBody(req: IncomingMessage): Promise<any> {
 
 export default async function handler(req: RequestWithBody, res: ServerResponse) {
   // Set CORS headers
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  applyCors(req, res, 'POST, OPTIONS', 'Content-Type');
 
   if (req.method === 'OPTIONS') {
     res.statusCode = 204;
@@ -42,6 +42,21 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
     res.statusCode = 405;
     res.setHeader('Content-Type', 'application/json');
     res.end(JSON.stringify({ error: 'Method not allowed' }));
+    return;
+  }
+
+  if (!isTrustedOrigin(req)) {
+    res.statusCode = 403;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ error: 'Forbidden: untrusted origin' }));
+    return;
+  }
+
+  // Fail closed: authentication is unavailable until the owner configures server-side secrets.
+  if (!isAuthConfigured()) {
+    res.statusCode = 503;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ error: 'Admin authentication is not configured.', code: 'ADMIN_AUTH_UNCONFIGURED' }));
     return;
   }
 
@@ -87,26 +102,15 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
 
   const token = generateSessionToken(String(email));
 
-  // Set HttpOnly cookie
-  const isProd = process.env.NODE_ENV === 'production';
-  const cookieFlags = [
-    `samplinghub_admin_token=${token}`,
-    'Path=/',
-    'HttpOnly',
-    'SameSite=Lax',
-    'Max-Age=604800', // 7 days
-    isProd ? 'Secure' : '',
-  ]
-    .filter(Boolean)
-    .join('; ');
-
-  res.setHeader('Set-Cookie', cookieFlags);
+  // The session token is delivered ONLY via an HttpOnly cookie. It is never returned in the
+  // response body, so page JavaScript can never read it.
+  res.setHeader('Set-Cookie', buildSessionCookie(token));
   res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Cache-Control', 'no-store');
   res.statusCode = 200;
   res.end(
     JSON.stringify({
       success: true,
-      token,
       user: {
         email: String(email).trim().toLowerCase(),
         role: 'superadmin',

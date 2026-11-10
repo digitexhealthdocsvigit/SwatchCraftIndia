@@ -1,4 +1,5 @@
 import { EventEmitter } from 'node:events';
+import { TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD } from './_test_env.js';
 import loginHandler from '../api/admin/login.ts';
 import sessionHandler from '../api/admin/session.ts';
 import logoutHandler from '../api/admin/logout.ts';
@@ -94,9 +95,9 @@ async function run() {
   const res3 = await invoke(rfqsHandler, {
     method: 'GET',
     url: '/api/admin/rfqs',
-    headers: { authorization: 'Bearer bad.token.here' },
+    headers: { cookie: 'samplinghub_admin_token=bad.token.here' },
   });
-  assert(res3.status === 401, 'Forged Bearer token returns 401');
+  assert(res3.status === 401, 'Forged cookie token returns 401');
 
   // 4. Bad credentials on login
   resetLoginRateLimit('127.0.0.1');
@@ -117,23 +118,23 @@ async function run() {
   });
   assert(res5.status === 400, 'Empty login payload returns 400');
 
-  // 6. Valid Bearer token session check
+  // 6. Valid HttpOnly cookie session session check
   const validToken = generateSessionToken('admin@samplinghub.world');
   const res6 = await invoke(sessionHandler, {
     method: 'GET',
     url: '/api/admin/session',
-    headers: { authorization: `Bearer ${validToken}` },
+    headers: { cookie: `samplinghub_admin_token=${validToken}` },
   });
-  assert(res6.status === 200, 'Valid Bearer token /api/admin/session returns 200');
+  assert(res6.status === 200, 'Valid HttpOnly cookie session /api/admin/session returns 200');
   assert(res6.json?.authenticated === true && res6.json?.user?.email === 'admin@samplinghub.world', 'Returns authenticated user object');
 
-  // 7. Valid Bearer token RFQ retrieval
+  // 7. Valid HttpOnly cookie session RFQ retrieval
   const res7 = await invoke(rfqsHandler, {
     method: 'GET',
     url: '/api/admin/rfqs',
-    headers: { authorization: `Bearer ${validToken}` },
+    headers: { cookie: `samplinghub_admin_token=${validToken}` },
   });
-  assert(res7.status === 200, 'Valid Bearer token /api/admin/rfqs returns 200');
+  assert(res7.status === 200, 'Valid HttpOnly cookie session /api/admin/rfqs returns 200');
   assert(Array.isArray(res7.json?.rfqs) && res7.json?.rfqs.length > 0, 'Returns RFQ list array');
 
   // 8. Valid Cookie token RFQ retrieval

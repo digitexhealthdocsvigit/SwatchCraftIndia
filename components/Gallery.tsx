@@ -1,85 +1,99 @@
 import React from 'react';
-import { LOCAL_IMAGES } from '../config/mediaAssets';
+import { STUDIO_MEDIA, createStudioPlaceholderSvg } from '../config/mediaAssets.ts';
 
-const galleryItems = [
-  {
-    title: 'Hardbound Wallpaper Catalogs',
-    category: 'Wallcoverings',
-    src: LOCAL_IMAGES.wallpaperBook,
-    alt: 'Custom Hardbound Wallpaper Catalog Book with Room-Scene Separator Pages - SamplingHub Thane-Bhiwandi',
-  },
-  {
-    title: 'Commercial Wallcovering Drops',
-    category: 'Showroom Cascades',
-    src: LOCAL_IMAGES.wallpaperRollDisplay,
-    alt: 'Commercial Wallcovering & Textured Wallpaper Sample Drops Display',
-  },
-  {
-    title: 'Upholstery Book Binding',
-    category: 'Upholstery',
-    src: LOCAL_IMAGES.upholsteryBook,
-    alt: 'Custom Hardbound Fabric Swatch Book with Layered Upholstery Swatches - SamplingHub OEM Production',
-  },
-  {
-    title: 'Curtain Presentation Albums',
-    category: 'Curtains & Drapery',
-    src: LOCAL_IMAGES.curtainAlbum,
-    alt: 'Large-Format Post-Bound Curtain Drapery Fabric Album - SamplingHub',
-  },
-  {
-    title: 'Cascading Waterfall Hangers',
-    category: 'Waterfall Systems',
-    src: LOCAL_IMAGES.waterfallHanger,
-    alt: 'Tiered Waterfall Fabric Swatch Hanger on Branded Header Card',
-  },
-  {
-    title: 'Sample Cards & Storyboards',
-    category: 'Marketing Materials',
-    src: LOCAL_IMAGES.sampleCardsStoryboard,
-    alt: 'Precision Die-Cut Fabric Sample Storyboards and Presentation Cards - SamplingHub',
-  },
-];
+interface GalleryProps {
+  onFullPortfolio?: () => void;
+}
 
-const Gallery: React.FC = () => {
+const Gallery: React.FC<GalleryProps> = ({ onFullPortfolio }) => {
+  const showcaseItems = [
+    {
+      title: 'Hardbound Wallpaper Catalog Format',
+      category: 'Product Photograph • Wallcovering Format',
+      media: STUDIO_MEDIA.wallpaperCatalogBook,
+    },
+    {
+      title: 'Upholstery Fabric Swatch Book Format',
+      category: 'Illustrative Format Mockup • Furniture Textiles',
+      media: STUDIO_MEDIA.upholsteryBookPrimary,
+    },
+    {
+      title: 'Stepped Waterfall Swatch Hanger Format',
+      category: 'Illustrative Format Mockup • Showroom Display',
+      media: STUDIO_MEDIA.waterfallHangerPrimary,
+    },
+    {
+      title: 'Curtain & Drapery Sample Album Format',
+      category: 'Illustrative Format Mockup • Drapery Collections',
+      media: STUDIO_MEDIA.curtainAlbumPrimary,
+    },
+    {
+      title: 'Portable Metal Ring Swatch Set Format',
+      category: 'Illustrative Format Mockup • Field Sales Kits',
+      media: STUDIO_MEDIA.ringSwatchPrimary,
+    },
+    {
+      title: 'Mounted Sample Storyboard Card Format',
+      category: 'Illustrative Format Mockup • Architectural Binders',
+      media: STUDIO_MEDIA.sampleCardsPrimary,
+    },
+  ];
+
   return (
-    <section className="py-24 px-4 bg-white">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-20">
-          <span className="text-[#8B6F47] font-black uppercase tracking-[0.4em] text-[11px] mb-4 inline-block">
-            Visual Standards
-          </span>
-          <h2 className="text-4xl md:text-5xl font-black text-navy mb-4 uppercase tracking-tighter leading-none">
-            Production Excellence
-          </h2>
-          <div className="w-16 h-1 bg-[#8B6F47] mx-auto mb-8"></div>
-          <p className="text-gray-700 max-w-2xl mx-auto font-medium text-lg">
-            A showcase of our managed OEM sampling solutions, where precision bookbinding, structural engineering, and rigorous multi-stage quality inspection meet world-class textile and wallcovering presentation.
-          </p>
+    <section className="py-20 bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-4">
+          <div>
+            <span className="text-gold font-bold text-xs uppercase tracking-widest block mb-2">
+              Presentation Format Gallery
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-navy">
+              Custom Swatch &amp; Catalog Format Examples
+            </h2>
+            <p className="text-charcoal/75 text-sm mt-2 max-w-2xl">
+              Explore our core textile and wallcovering presentation architectures. Each format is custom-built to your collection dimensions, swatch count, and cover branding specifications.
+            </p>
+          </div>
+          {onFullPortfolio && (
+            <button
+              onClick={onFullPortfolio}
+              className="text-navy hover:text-gold font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors"
+            >
+              Explore Full Format Portfolio
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </button>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {galleryItems.map((item, idx) => (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {showcaseItems.map((item, idx) => (
             <div
               key={idx}
-              className="group relative overflow-hidden rounded-[2.5rem] aspect-square bg-gray-100 transition-all hover:shadow-2xl cursor-pointer"
+              onClick={onFullPortfolio}
+              className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-gray-200 bg-navy/5 cursor-pointer shadow-sm hover:shadow-lg transition-all"
             >
               <img
-                src={item.src}
-                alt={item.alt}
-                loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                src={item.media.src}
+                alt={item.media.alt}
+                onError={(e) => {
+                  const target = e.currentTarget;
+                  target.onerror = null;
+                  target.src = createStudioPlaceholderSvg(
+                    item.title,
+                    item.category.toUpperCase(),
+                    item.media.caption || 'Custom B2B Swatch Presentation'
+                  );
+                }}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                decoding="async"
               />
-              <div className="absolute inset-0 bg-navy/80 opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col items-center justify-center text-center p-8 translate-y-4 group-hover:translate-y-0 backdrop-blur-sm">
-                <span className="text-[#8B6F47] text-[11px] font-black uppercase tracking-[0.3em] mb-4">
+              <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/35 to-transparent flex flex-col justify-end p-5">
+                <span className="text-[11px] font-bold text-gold uppercase tracking-wider">
                   {item.category}
                 </span>
-                <h3 className="text-white text-2xl font-black mb-6 uppercase tracking-tighter leading-tight">
-                  {item.title}
-                </h3>
-                <div className="w-10 h-0.5 bg-white/20 mb-8"></div>
-                <span className="text-white text-[10px] font-black uppercase tracking-[0.2em] border border-white/30 px-8 py-3 rounded-full hover:bg-white hover:text-navy transition-all">
-                  Request Case Study
-                </span>
+                <h3 className="text-base font-bold text-white mt-0.5">{item.title}</h3>
               </div>
             </div>
           ))}

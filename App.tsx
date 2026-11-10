@@ -5,318 +5,447 @@ import TrustBar from './components/TrustBar.tsx';
 import ValueProps from './components/ValueProps.tsx';
 import FeaturedProducts from './components/FeaturedProducts.tsx';
 import ProcessTimeline from './components/ProcessTimeline.tsx';
+import QualityCertifications from './components/QualityCertifications.tsx';
+import Testimonials from './components/Testimonials.tsx';
 import ExportMarkets from './components/ExportMarkets.tsx';
 import Gallery from './components/Gallery.tsx';
-import Testimonials from './components/Testimonials.tsx';
-import QualityCertifications from './components/QualityCertifications.tsx';
+import Contact from './components/Contact.tsx';
 import Footer from './components/Footer.tsx';
 import LeadCaptureModal from './components/LeadCaptureModal.tsx';
 import WhatsAppFloatingCTA from './components/WhatsAppFloatingCTA.tsx';
+import LegalPage from './components/LegalPage.tsx';
+import BlogHub from './components/BlogHub.tsx';
+import BlogPost, { BlogPostData } from './components/BlogPost.tsx';
 
-// Code-split secondary routes and heavy below-the-fold RFQ form to keep initial homepage bundle fast (<300 kB)
-const Contact = lazy(() => import('./components/Contact.tsx'));
-const AboutPage = lazy(() => import('./components/AboutPage.tsx'));
-const ProductsOverview = lazy(() => import('./components/ProductsOverview.tsx'));
-const ManufacturingProcessPage = lazy(() => import('./components/ManufacturingProcessPage.tsx'));
-const ProductUpholstery = lazy(() => import('./components/ProductUpholstery.tsx'));
-const ProductCurtain = lazy(() => import('./components/ProductCurtain.tsx'));
-const ProductHanger = lazy(() => import('./components/ProductHanger.tsx'));
-const ProductRingSwatch = lazy(() => import('./components/ProductRingSwatch.tsx'));
-const ProductSampleCards = lazy(() => import('./components/ProductSampleCards.tsx'));
-const ProductWaterfall = lazy(() => import('./components/ProductWaterfall.tsx'));
-const ProductWallpaperCatalog = lazy(() => import('./components/ProductWallpaperCatalog.tsx'));
-const ExportMarketsPage = lazy(() => import('./components/ExportMarketsPage.tsx'));
-const BlogHub = lazy(() => import('./components/BlogHub.tsx'));
-const BlogPost = lazy(() => import('./components/BlogPost.tsx'));
-const PortfolioPage = lazy(() => import('./components/PortfolioPage.tsx'));
-const LegalPage = lazy(() => import('./components/LegalPage.tsx'));
-const PricingPage = lazy(() => import('./components/PricingPage.tsx'));
-const GoogleBusinessProfile = lazy(() => import('./components/GoogleBusinessProfile.tsx'));
-const OutreachTemplates = lazy(() => import('./components/OutreachTemplates.tsx'));
-const NotFound = lazy(() => import('./components/NotFound.tsx'));
-const AdminLogin = lazy(() => import('./components/AdminLogin.tsx'));
+import ProductsOverview from './components/ProductsOverview.tsx';
+import ProductWallpaperCatalog from './components/ProductWallpaperCatalog.tsx';
+import ProductUpholstery from './components/ProductUpholstery.tsx';
+import ProductCurtain from './components/ProductCurtain.tsx';
+import ProductWaterfall from './components/ProductWaterfall.tsx';
+import ProductHanger from './components/ProductHanger.tsx';
+import ProductRingSwatch from './components/ProductRingSwatch.tsx';
+import ProductSampleCards from './components/ProductSampleCards.tsx';
+
+import ManufacturingProcessPage from './components/ManufacturingProcessPage.tsx';
+import PortfolioPage from './components/PortfolioPage.tsx';
+import PricingPage from './components/PricingPage.tsx';
+import AboutPage from './components/AboutPage.tsx';
+import ExportMarketsPage from './components/ExportMarketsPage.tsx';
+// Admin UI is code-split so it is not part of the public entry bundle. It contains no credentials
+// or data; every admin API endpoint independently enforces server-side authentication.
 const AdminDashboard = lazy(() => import('./components/AdminDashboard.tsx'));
+const AdminLogin = lazy(() => import('./components/AdminLogin.tsx'));
+import { applyClientSeoMetadata, APPROVED_BUSINESS_POSITIONING } from './utils/seoMetadata.ts';
 
-export type ViewState = 
-  | 'home' 
-  | 'about' 
-  | 'products-overview' 
-  | 'process-detail' 
-  | 'contact-page' 
-  | 'product-upholstery' 
-  | 'product-curtain' 
-  | 'product-hanger' 
-  | 'product-ring' 
-  | 'product-cards'
+export type ViewState =
+  | 'home'
+  | 'products-overview'
+  | 'product-wallpaper'
+  | 'product-upholstery'
+  | 'product-curtain'
   | 'product-waterfall'
-  | 'product-wallpaper-catalog'
-  | 'export-markets-page'
-  | 'blog-hub'
-  | 'blog-post-1'
-  | 'blog-post-2'
-  | 'blog-post-3'
-  | 'blog-post-4'
+  | 'product-hanger'
+  | 'product-ring-swatch'
+  | 'product-sample-cards'
+  | 'manufacturing'
   | 'portfolio'
+  | 'pricing'
+  | 'about'
+  | 'export'
+  | 'blog'
+  | 'blog-post'
+  | 'contact-page'
   | 'privacy'
   | 'terms'
-  | 'pricing'
-  | 'gbp-strategy'
-  | 'outreach-templates'
-  | 'not-found'
+  | 'admin'
   | 'admin-login'
-  | 'admin-dashboard';
+  | 'not-found';
 
-// Canonical URL routing for all public B2B pages & product lines
+export const VIEW_TO_PATH: Record<ViewState, string> = {
+  home: '/',
+  'products-overview': '/products',
+  'product-wallpaper': '/products/wallpaper-catalogs',
+  'product-upholstery': '/products/upholstery-swatch-books',
+  'product-curtain': '/products/curtain-fabric-books',
+  'product-waterfall': '/products/waterfall-cards',
+  'product-hanger': '/products/fabric-hangers',
+  'product-ring-swatch': '/products/ring-swatch-sets',
+  'product-sample-cards': '/products/sample-cards',
+  manufacturing: '/manufacturing-process',
+  portfolio: '/portfolio',
+  pricing: '/pricing',
+  about: '/about',
+  export: '/export-markets',
+  blog: '/blog',
+  'blog-post': '/blog',
+  'contact-page': '/contact',
+  privacy: '/privacy',
+  terms: '/terms',
+  admin: '/admin',
+  'admin-login': '/admin/login',
+  'not-found': '/404',
+};
+
 const PATH_TO_VIEW: Record<string, ViewState> = {
   '/': 'home',
-  '/about': 'about',
   '/products': 'products-overview',
+  '/products/wallpaper-catalogs': 'product-wallpaper',
   '/products/upholstery-swatch-books': 'product-upholstery',
-  '/products/curtain-fabric-albums': 'product-curtain',
-  '/products/fabric-hanger-swatches': 'product-hanger',
-  '/products/ring-swatch-sets': 'product-ring',
-  '/products/sample-cards': 'product-cards',
-  '/products/waterfall-swatch-cards': 'product-waterfall',
-  '/products/wallpaper-catalog-manufacturing': 'product-wallpaper-catalog',
-  '/manufacturing-process': 'process-detail',
-  '/export-markets': 'export-markets-page',
+  '/products/curtain-fabric-books': 'product-curtain',
+  '/products/waterfall-cards': 'product-waterfall',
+  '/products/fabric-hangers': 'product-hanger',
+  '/products/ring-swatch-sets': 'product-ring-swatch',
+  '/products/sample-cards': 'product-sample-cards',
+  '/manufacturing-process': 'manufacturing',
   '/portfolio': 'portfolio',
+  '/gallery': 'portfolio',
   '/pricing': 'pricing',
-  '/blog': 'blog-hub',
+  '/about': 'about',
+  '/export-markets': 'export',
+  '/blog': 'blog',
+  '/contact': 'contact-page',
   '/privacy': 'privacy',
   '/terms': 'terms',
-  '/contact': 'contact-page',
-  '/admin': 'admin-login',
+  '/admin': 'admin',
   '/admin/login': 'admin-login',
 };
 
-const VIEW_TO_PATH: Partial<Record<ViewState, string>> = {
-  home: '/',
-  about: '/about',
-  'products-overview': '/products',
-  'product-upholstery': '/products/upholstery-swatch-books',
-  'product-curtain': '/products/curtain-fabric-albums',
-  'product-hanger': '/products/fabric-hanger-swatches',
-  'product-ring': '/products/ring-swatch-sets',
-  'product-cards': '/products/sample-cards',
-  'product-waterfall': '/products/waterfall-swatch-cards',
-  'product-wallpaper-catalog': '/products/wallpaper-catalog-manufacturing',
-  'process-detail': '/manufacturing-process',
-  'export-markets-page': '/export-markets',
-  portfolio: '/portfolio',
-  pricing: '/pricing',
-  'blog-hub': '/blog',
-  privacy: '/privacy',
-  terms: '/terms',
-  'contact-page': '/contact',
-  'admin-login': '/admin',
-  'admin-dashboard': '/admin',
-};
-
-const resolveViewFromPath = (pathname: string): ViewState => {
-  const normalized = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
-  if (normalized === '/admin' || normalized === '/admin/login') {
-    const hasToken = typeof window !== 'undefined' && !!localStorage.getItem('samplinghub_admin_token');
-    return hasToken ? 'admin-dashboard' : 'admin-login';
-  }
-  return PATH_TO_VIEW[normalized] ?? 'not-found';
-};
+function getInitialViewFromLocation(): ViewState {
+  if (typeof window === 'undefined') return 'home';
+  const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  return PATH_TO_VIEW[cleanPath] || 'not-found';
+}
 
 const App: React.FC = () => {
-  const [currentView, setCurrentView] = useState<ViewState>(() => resolveViewFromPath(window.location.pathname));
-  const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
-  const [activeAsset, setActiveAsset] = useState('Catalogue');
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return !!localStorage.getItem('samplinghub_admin_token');
-  });
+  const [currentView, setCurrentView] = useState<ViewState>(getInitialViewFromLocation);
+  const [selectedPost, setSelectedPost] = useState<BlogPostData | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalInitialType, setModalInitialType] = useState<'quote' | 'sample' | 'download'>('quote');
+
+  // Admin identity is NEVER derived from browser storage or React state alone.
+  // The UI asks the server (HttpOnly session cookie) whether a valid session exists; all admin
+  // data endpoints independently enforce authentication server-side.
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(false);
+  const [adminSessionChecked, setAdminSessionChecked] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (currentView !== 'admin' && currentView !== 'admin-login') return;
+    let cancelled = false;
+    setAdminSessionChecked(false);
+    fetch('/api/admin/session', { credentials: 'same-origin', cache: 'no-store' })
+      .then((res) => {
+        if (!cancelled) setIsAdminAuthenticated(res.ok);
+      })
+      .catch(() => {
+        if (!cancelled) setIsAdminAuthenticated(false);
+      })
+      .finally(() => {
+        if (!cancelled) setAdminSessionChecked(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentView]);
+
+  const handleAdminLogout = () => {
+    fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => undefined);
+    setIsAdminAuthenticated(false);
+    navigateToView('home');
+  };
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [currentView]);
+  }, [currentView, selectedPost]);
 
   useEffect(() => {
-    if (currentView === 'admin-dashboard') {
-      const token = localStorage.getItem('samplinghub_admin_token');
-      if (!token) {
-        setIsAuthenticated(false);
-        setCurrentView('admin-login');
-        return;
-      }
-      fetch('/api/admin/session', {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-        .then((res) => {
-          if (!res.ok) {
-            setIsAuthenticated(false);
-            localStorage.removeItem('samplinghub_admin_token');
-            setCurrentView('admin-login');
-          }
-        })
-        .catch(() => {});
+    if (typeof window === 'undefined') return;
+    const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (cleanPath === '/gallery') {
+      window.history.replaceState({ view: 'portfolio' }, '', '/portfolio');
     }
-  }, [currentView]);
+    const seoPath =
+      currentView === 'not-found'
+        ? '/404'
+        : VIEW_TO_PATH[currentView] || window.location.pathname;
+    applyClientSeoMetadata(seoPath);
+  }, [currentView, selectedPost]);
 
   useEffect(() => {
     const handlePopState = () => {
-      setCurrentView(resolveViewFromPath(window.location.pathname));
+      const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
+      const mapped = PATH_TO_VIEW[cleanPath];
+      if (mapped) {
+        setCurrentView(mapped);
+      } else {
+        setCurrentView('not-found');
+      }
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const navigateTo = (view: ViewState) => {
-    if (view === 'admin-dashboard' && !isAuthenticated) {
-      setCurrentView('admin-login');
-      return;
-    }
-
+  const navigateToView = (view: ViewState) => {
     setCurrentView(view);
-
-    const path = VIEW_TO_PATH[view];
-    if (path && window.location.pathname !== path) {
-      window.history.pushState({ view }, '', path);
+    if (typeof window !== 'undefined' && view !== 'not-found') {
+      const targetPath = VIEW_TO_PATH[view] || '/';
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({ view }, '', targetPath);
+      }
     }
   };
 
-  const handleLoginSuccess = () => {
-    setIsAuthenticated(true);
-    if (window.location.pathname !== '/admin') {
-      window.history.pushState({ view: 'admin-dashboard' }, '', '/admin');
-    }
-    setCurrentView('admin-dashboard');
+  const openModal = (type: 'quote' | 'sample' | 'download') => {
+    setModalInitialType(type);
+    setIsModalOpen(true);
   };
 
-  const handleLogout = () => {
-    setIsAuthenticated(false);
-    localStorage.removeItem('samplinghub_admin_token');
-    fetch('/api/admin/logout', { method: 'POST' }).catch(() => {});
-    setCurrentView('admin-login');
-    if (window.location.pathname !== '/admin') {
-      window.history.pushState({ view: 'admin-login' }, '', '/admin');
-    }
+  const handleSelectBlogPost = (post: BlogPostData) => {
+    setSelectedPost(post);
+    navigateToView('blog-post');
   };
 
   const renderContent = () => {
     switch (currentView) {
-      case 'home': return (
-        <>
-          <Hero onNavigate={navigateTo} />
-          <TrustBar />
-          <div id="process"><ValueProps /><ProcessTimeline /></div>
-          
-          {/* SEO Content Section for Word Count Compliance (300+ Words) */}
-          <section className="py-24 px-4 bg-white border-y border-gray-100">
-            <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl font-black text-[#1e3a5f] mb-8 uppercase tracking-tighter">
-                Global Leaders in Fabric Swatch Manufacturing
-              </h2>
-              <div className="prose prose-lg text-gray-700 leading-relaxed font-medium space-y-6">
-                <p>
-                  SamplingHub (Digitex Studio) is an India-based OEM fabric sampling solutions provider specialising in customised fabric sample books, swatch cards, waterfall hangers, sample headers, and textile presentation systems. Established in 2011, we operate through a dedicated network of specialised manufacturing partners with centralised product development, structural engineering, quality inspection, and international export dispatch coordinated from Thane Bhiwandi, PIN: 421302, Maharashtra, India.
-                </p>
-                <p>
-                  As an experienced export partner, we understand the technical demands of international fabric editors, mills, and interior furnishings brands. We provide end-to-end support including technical consultation on bookbinding mechanics, custom branding through foil stamping and blind debossing, and secure international air/sea freight logistics. Our standard 21-day express production timeline ensures that your sales teams across Europe, North America, the UK, and the Middle East receive seasonal collections on schedule.
-                </p>
+      case 'products-overview':
+        return (
+          <ProductsOverview
+            onNavigate={navigateToView}
+            onQuoteClick={() => openModal('quote')}
+            onSamplePackClick={() => openModal('sample')}
+          />
+        );
+      case 'product-wallpaper':
+        return (
+          <ProductWallpaperCatalog
+            onNavigate={navigateToView}
+            onQuoteClick={() => openModal('quote')}
+          />
+        );
+      case 'product-upholstery':
+        return <ProductUpholstery onNavigate={navigateToView} onQuoteClick={() => openModal('quote')} />;
+      case 'product-curtain':
+        return <ProductCurtain onNavigate={navigateToView} onQuoteClick={() => openModal('quote')} />;
+      case 'product-waterfall':
+        return <ProductWaterfall onNavigate={navigateToView} onQuoteClick={() => openModal('quote')} />;
+      case 'product-hanger':
+        return <ProductHanger onNavigate={navigateToView} onQuoteClick={() => openModal('quote')} />;
+      case 'product-ring-swatch':
+        return <ProductRingSwatch onNavigate={navigateToView} onQuoteClick={() => openModal('quote')} />;
+      case 'product-sample-cards':
+        return <ProductSampleCards onNavigate={navigateToView} onQuoteClick={() => openModal('quote')} />;
+      case 'manufacturing':
+        return <ManufacturingProcessPage onQuoteClick={() => openModal('quote')} />;
+      case 'portfolio':
+        return <PortfolioPage onQuoteClick={() => openModal('quote')} />;
+      case 'pricing':
+        return (
+          <PricingPage
+            onQuoteClick={() => openModal('quote')}
+            onDownloadSpec={() => openModal('download')}
+          />
+        );
+      case 'about':
+        return <AboutPage onQuoteClick={() => openModal('quote')} />;
+      case 'export':
+        return <ExportMarketsPage onQuoteClick={() => openModal('quote')} />;
+      case 'admin':
+        if (!adminSessionChecked) {
+          return <div className="min-h-screen flex items-center justify-center text-gray-500 text-sm">Verifying session…</div>;
+        }
+        if (!isAdminAuthenticated) {
+          return (
+            <Suspense fallback={null}>
+              <AdminLogin
+                onLogin={() => {
+                  setIsAdminAuthenticated(true);
+                  setAdminSessionChecked(true);
+                  navigateToView('admin');
+                }}
+                onNavigate={navigateToView}
+              />
+            </Suspense>
+          );
+        }
+        return (
+          <Suspense fallback={null}>
+            <AdminDashboard onNavigate={navigateToView} onLogout={handleAdminLogout} />
+          </Suspense>
+        );
+      case 'admin-login':
+        return (
+          <Suspense fallback={null}>
+            <AdminLogin
+              onLogin={() => {
+                setIsAdminAuthenticated(true);
+                setAdminSessionChecked(true);
+                navigateToView('admin');
+              }}
+              onNavigate={navigateToView}
+            />
+          </Suspense>
+        );
+      case 'blog':
+        return <BlogHub onSelectPost={handleSelectBlogPost} onQuoteClick={() => openModal('quote')} />;
+      case 'blog-post':
+        return selectedPost ? (
+          <BlogPost
+            post={selectedPost}
+            onBack={() => navigateToView('blog')}
+            onQuoteClick={() => openModal('quote')}
+            onSelectRelated={handleSelectBlogPost}
+          />
+        ) : (
+          <BlogHub onSelectPost={handleSelectBlogPost} onQuoteClick={() => openModal('quote')} />
+        );
+      case 'privacy':
+        return <LegalPage type="privacy" onBack={() => navigateToView('home')} />;
+      case 'terms':
+        return <LegalPage type="terms" onBack={() => navigateToView('home')} />;
+      case 'contact-page':
+        return (
+          <div className="pt-24 min-h-screen bg-softgray">
+            <Contact />
+          </div>
+        );
+      case 'not-found':
+        return (
+          <div className="pt-32 pb-24 min-h-[70vh] bg-softgray flex items-center justify-center px-4">
+            <div className="max-w-xl w-full bg-white rounded-2xl shadow-lg border border-gray-200 p-8 md:p-12 text-center">
+              <span className="inline-block bg-navy text-gold font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full mb-4">
+                HTTP 404 • Page Not Found
+              </span>
+              <h1 className="text-3xl md:text-4xl font-extrabold text-navy mb-4">
+                The Requested Page Could Not Be Found
+              </h1>
+              <p className="text-charcoal/80 text-sm md:text-base leading-relaxed mb-8">
+                The URL you visited does not match an active page on SamplingHub. Explore our custom OEM fabric sampling formats or contact our coordination team for a project quotation.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <button
+                  onClick={() => navigateToView('home')}
+                  className="bg-navy text-white px-6 py-3 rounded-lg font-bold text-sm hover:bg-navy/90 transition-all"
+                >
+                  Return to Homepage
+                </button>
+                <button
+                  onClick={() => navigateToView('products-overview')}
+                  className="bg-gold text-navy px-6 py-3 rounded-lg font-bold text-sm hover:bg-gold/90 transition-all"
+                >
+                  Browse Product Formats
+                </button>
               </div>
-
-              <h3 className="text-xl font-black text-[#1e3a5f] mt-12 mb-6 uppercase tracking-tighter">
-                Our Core Fabric Presentation Products
-              </h3>
-              <div className="grid sm:grid-cols-3 gap-8 mb-12">
-                <div>
-                  <h4 className="text-[#0d7377] font-black uppercase tracking-widest text-[13px] mb-2">Swatch Books</h4>
-                  <p className="text-gray-700 font-medium text-[15px] leading-relaxed">Hardbound and ring-bound upholstery &amp; curtain fabric albums with custom foil stamping and showroom-durable covers.</p>
-                </div>
-                <div>
-                  <h4 className="text-[#0d7377] font-black uppercase tracking-widest text-[13px] mb-2">Waterfall Hangers</h4>
-                  <p className="text-gray-700 font-medium text-[15px] leading-relaxed">Cascading metal-hook fabric hangers built for retail showroom floors, with full-color custom header cards.</p>
-                </div>
-                <div>
-                  <h4 className="text-[#0d7377] font-black uppercase tracking-widest text-[13px] mb-2">Rigid Sample Cards</h4>
-                  <p className="text-gray-700 font-medium text-[15px] leading-relaxed">Precision die-cut, rigid fabric memo cards for mailer campaigns and distributor sample packets.</p>
-                </div>
-              </div>
-
-              <div className="prose prose-lg text-gray-700 leading-relaxed font-medium space-y-6">
-                <p>
-                  From large-format curtain albums that showcase the full elegance of a drape to compact waterfall swatch cards optimized for air-freight efficiency, SamplingHub offers a diverse range of products. Each is designed to be a durable, professional tool that helps furniture manufacturers and wholesalers close sales faster. Our white-label services allow you to maintain full brand consistency across your entire global distribution network.
-                </p>
-                <p>
-                  Our commitment to stringent quality standards means every sample book undergoes rigorous multi-point inspection before export packaging. Whether you need a small batch of 50 luxury hardbound albums for a boutique collection or 5,000 waterfall cards for an international distribution campaign, our centralised project management and quality control from Thane Bhiwandi, PIN: 421302, Maharashtra, India ensures consistent excellence with transparent pricing and real-time tracking for every shipment.
-                </p>
-                <div className="pt-6">
-                  <button onClick={() => navigateTo('about')} className="text-[#0d7377] font-black uppercase tracking-widest text-[11px] border-b-2 border-[#0d7377] pb-1 hover:text-[#8B6F47] hover:border-[#8B6F47] transition-all">
-                    Discover Our OEM Model &amp; Story →
-                  </button>
+            </div>
+          </div>
+        );
+      case 'home':
+      default:
+        return (
+          <>
+            <Hero
+              onQuoteClick={() => openModal('quote')}
+              onSampleClick={() => openModal('sample')}
+              onDownloadClick={() => openModal('download')}
+            />
+            <TrustBar />
+            <div id="about-section">
+              <ValueProps onLearnMore={() => navigateToView('about')} />
+            </div>
+            <div id="products-section">
+              <FeaturedProducts
+                onSelectProduct={navigateToView}
+                onViewAll={() => navigateToView('products-overview')}
+                onQuoteClick={() => openModal('quote')}
+              />
+            </div>
+            <div id="process-section">
+              <ProcessTimeline onFullView={() => navigateToView('manufacturing')} />
+            </div>
+            <QualityCertifications />
+            <div id="export-section">
+              <ExportMarkets onExplore={() => navigateToView('export')} />
+            </div>
+            <div id="gallery-section">
+              <Gallery onFullPortfolio={() => navigateToView('portfolio')} />
+            </div>
+            <Testimonials />
+            <div id="contact" className="bg-softgray py-24 border-t border-gray-200">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="grid lg:grid-cols-2 gap-16 items-start">
+                  <div>
+                    <span className="text-gold font-bold text-xs uppercase tracking-widest mb-4 block">
+                      OEM Fabric Sampling Solutions • Established 2011
+                    </span>
+                    <h2 className="text-4xl font-extrabold text-navy mb-6 leading-tight">
+                      Discuss Your Custom Fabric Sampling Project
+                    </h2>
+                    <p className="text-gray-600 text-lg mb-8 leading-relaxed">
+                      {APPROVED_BUSINESS_POSITIONING}
+                    </p>
+                    <div className="space-y-6 bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                      <div className="flex items-start space-x-4">
+                        <div className="bg-gold/10 p-3 rounded-lg text-gold">
+                          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </svg>
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-navy text-sm uppercase tracking-wider">
+                            Thane-Bhiwandi Coordination Office
+                          </h4>
+                          <p className="text-gray-500 text-sm mt-1">
+                            402, 4th Floor, Swojas House, Near Rambaug Lane No. 4, Kalyan Road, Bhiwandi - 421302, Dist. Thane, MH, India
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-start space-x-4">
+                        <div className="bg-teal/10 p-3 rounded-lg text-teal">
+                          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                          </svg>
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-navy text-sm uppercase tracking-wider">
+                            Direct B2B Inquiry Desk
+                          </h4>
+                          <p className="text-gray-500 text-sm mt-1">
+                            digitex.studio@gmail.com | +91 9004962871
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <Contact isCompact />
                 </div>
               </div>
             </div>
-          </section>
-
-          <div id="products"><FeaturedProducts onNavigate={navigateTo} /></div>
-          <QualityCertifications />
-          <div id="export-markets" onClick={() => navigateTo('export-markets-page')} className="cursor-pointer"><ExportMarkets /></div>
-          <div id="gallery" onClick={() => navigateTo('portfolio')} className="cursor-pointer"><Gallery /></div>
-          <Testimonials />
-          <div id="contact"><Contact /></div>
-        </>
-      );
-      case 'about': return <AboutPage onNavigate={navigateTo} />;
-      case 'products-overview': return <ProductsOverview onNavigate={navigateTo} />;
-      case 'process-detail': return <ManufacturingProcessPage onNavigate={navigateTo} />;
-      case 'product-upholstery': return <ProductUpholstery onNavigate={navigateTo} onDownload={(a) => { setActiveAsset(a); setIsLeadModalOpen(true); }} />;
-      case 'product-curtain': return <ProductCurtain onNavigate={navigateTo} onDownload={(a) => { setActiveAsset(a); setIsLeadModalOpen(true); }} />;
-      case 'product-hanger': return <ProductHanger onNavigate={navigateTo} onDownload={(a) => { setActiveAsset(a); setIsLeadModalOpen(true); }} />;
-      case 'product-ring': return <ProductRingSwatch onNavigate={navigateTo} onDownload={(a) => { setActiveAsset(a); setIsLeadModalOpen(true); }} />;
-      case 'product-cards': return <ProductSampleCards onNavigate={navigateTo} onDownload={(a) => { setActiveAsset(a); setIsLeadModalOpen(true); }} />;
-      case 'product-waterfall': return <ProductWaterfall onNavigate={navigateTo} onDownload={(a) => { setActiveAsset(a); setIsLeadModalOpen(true); }} />;
-      case 'product-wallpaper-catalog': return <ProductWallpaperCatalog onNavigate={navigateTo} onDownload={(a) => { setActiveAsset(a); setIsLeadModalOpen(true); }} />;
-      case 'export-markets-page': return <ExportMarketsPage onNavigate={navigateTo} />;
-      case 'blog-hub': return <BlogHub onNavigate={navigateTo} />;
-      case 'blog-post-1': return <BlogPost postId={1} onNavigate={navigateTo} />;
-      case 'blog-post-2': return <BlogPost postId={2} onNavigate={navigateTo} />;
-      case 'blog-post-3': return <BlogPost postId={3} onNavigate={navigateTo} />;
-      case 'blog-post-4': return <BlogPost postId={4} onNavigate={navigateTo} />;
-      case 'portfolio': return <PortfolioPage onNavigate={navigateTo} />;
-      case 'privacy': return <LegalPage type="privacy" onNavigate={navigateTo} />;
-      case 'terms': return <LegalPage type="terms" onNavigate={navigateTo} />;
-      case 'pricing': return <PricingPage onNavigate={navigateTo} onDownload={(a) => { setActiveAsset(a); setIsLeadModalOpen(true); }} />;
-      case 'gbp-strategy': return <GoogleBusinessProfile onNavigate={navigateTo} />;
-      case 'outreach-templates': return <OutreachTemplates onNavigate={navigateTo} />;
-      case 'admin-login': return <AdminLogin onLogin={handleLoginSuccess} onNavigate={navigateTo} />;
-      case 'admin-dashboard': return <AdminDashboard onLogout={handleLogout} onNavigate={navigateTo} />;
-      case 'contact-page': return <div className="pt-20"><Contact /></div>;
-      case 'not-found': return <NotFound onNavigate={navigateTo} />;
-      default: return <NotFound onNavigate={navigateTo} />;
+          </>
+        );
     }
   };
 
-  const isAdminView = ['admin-login', 'admin-dashboard'].includes(currentView);
+  const isAdminRoute = currentView === 'admin' || currentView === 'admin-login';
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
-      {!isAdminView && <Header onNavigate={navigateTo} currentView={currentView} />}
-      <main className="flex-grow">
-        <Suspense
-          fallback={
-            <div className="min-h-[60vh] flex items-center justify-center">
-              <div className="w-10 h-10 border-4 border-[#1e3a5f] border-t-transparent rounded-full animate-spin" />
-            </div>
-          }
-        >
-          {renderContent()}
-        </Suspense>
-      </main>
-      {!isAdminView && <Footer onNavigate={navigateTo} />}
-      
-      <LeadCaptureModal 
-        isOpen={isLeadModalOpen} 
-        onClose={() => setIsLeadModalOpen(false)} 
-        assetName={activeAsset} 
+    <div className="min-h-screen flex flex-col selection:bg-gold selection:text-navy">
+      {!isAdminRoute && (
+        <Header
+          onNavigate={navigateToView}
+          currentView={currentView}
+          onQuoteClick={() => openModal('quote')}
+          onDownloadClick={() => openModal('download')}
+        />
+      )}
+      <main className="flex-grow">{renderContent()}</main>
+      {!isAdminRoute && (
+        <Footer onNavigate={navigateToView} onDownloadClick={() => openModal('download')} />
+      )}
+      {!isAdminRoute && <WhatsAppFloatingCTA />}
+      <LeadCaptureModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        initialType={modalInitialType}
       />
-
-      {/* Sticky High-Converting Floating WhatsApp CTA Engine */}
-      <WhatsAppFloatingCTA phoneNumber="919004962871" />
     </div>
   );
 };

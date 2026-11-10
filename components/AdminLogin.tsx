@@ -21,21 +21,21 @@ const AdminLogin: React.FC<Props> = ({ onLogin, onNavigate }) => {
       // Server-side authentication only — no credentials or hashes stored in client bundle
       const response = await fetch('/api/admin/login', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim().toLowerCase(), password: pass }),
       });
 
       if (response.ok) {
-        const json = await response.json();
-        if (json.token) {
-          localStorage.setItem('samplinghub_admin_token', json.token);
-          }
+        // The session lives in an HttpOnly cookie set by the server. Nothing is stored client-side.
         onLogin();
         return;
       }
 
       if (response.status === 401) {
         setErrorMsg('Access Denied: Invalid technical credentials.');
+      } else if (response.status === 503) {
+        setErrorMsg('Administrator sign-in is not configured on this deployment.');
       } else if (response.status === 429) {
         setErrorMsg('Too many login attempts. Please wait 15 minutes before retrying.');
       } else {

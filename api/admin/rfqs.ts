@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { parseCookies, verifySessionToken } from '../_lib/auth.js';
+import { getSessionFromRequest, applyCors, isTrustedOrigin } from '../_lib/auth.js';
 import { retrieveAllRFQs, updateRFQStatus, deleteRFQ } from '../_lib/store.js';
 
 interface RequestWithBody extends IncomingMessage {
@@ -23,9 +23,7 @@ function parseJsonBody(req: IncomingMessage): Promise<any> {
 }
 
 export default async function handler(req: RequestWithBody, res: ServerResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, PATCH, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  applyCors(req, res, 'GET, PATCH, DELETE, OPTIONS', 'Content-Type');
 
   if (req.method === 'OPTIONS') {
     res.statusCode = 204;
@@ -33,12 +31,16 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
     return;
   }
 
+  // CSRF defence-in-depth: reject cross-origin state-changing requests
+  if (req.method !== 'GET' && !isTrustedOrigin(req)) {
+    res.statusCode = 403;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ error: 'Forbidden: untrusted origin' }));
+    return;
+  }
+
   // Auth verification
-  const cookies = parseCookies(req.headers.cookie);
-  const cookieToken = cookies.samplinghub_admin_token;
-  const authHeader = req.headers.authorization;
-  const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined;
-  const authResult = verifySessionToken(cookieToken || bearerToken);
+  const authResult = getSessionFromRequest(req);
 
   if (!authResult.valid) {
     res.statusCode = 401;

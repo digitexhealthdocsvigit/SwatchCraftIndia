@@ -1,341 +1,213 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ViewState } from '../App.tsx';
-import { Star, CheckCircle2, Sofa, Ruler, Warehouse, Globe, Zap, Download, MessageCircle, ChevronRight, X } from 'lucide-react';
-import { useGlobalSettings } from './GlobalSettingsContext.tsx';
-import { ProductMediaCarousel } from './ProductMediaCarousel';
-import { UPHOLSTERY_MEDIA, LOCAL_IMAGES } from '../config/mediaAssets';
+import { ProductMediaCarousel } from './ProductMediaCarousel.tsx';
+import { PRODUCT_MEDIA_GALLERIES } from '../config/mediaAssets.ts';
 
 interface Props {
   onNavigate: (view: ViewState) => void;
-  onDownload: (asset: string) => void;
+  onQuoteClick: () => void;
 }
 
-const ProductUpholstery: React.FC<Props> = ({ onNavigate, onDownload }) => {
-  const { formatPrice } = useGlobalSettings();
-  const [showPricingModal, setShowPricingModal] = useState(false);
+const ProductUpholstery: React.FC<Props> = ({ onNavigate, onQuoteClick }) => {
+  const galleryItems = PRODUCT_MEDIA_GALLERIES['upholstery-swatch-books'];
+
+  const specs = [
+    ['Book Dimensions', 'A4 Portrait, A4 Landscape, 30 × 35 cm, or Custom Size'],
+    ['Swatch Capacity', '20 to 60+ Fabric Swatches per Book (Stepped or Individual Leaves)'],
+    ['Core Board Material', 'Rigid greyboard / kappa board customised to collection thickness'],
+    ['Outer Cover Options', 'Linen Bookcloth, Faux Leatherette (PU), Matte/Gloss Laminated Print'],
+    ['Branding Options', 'Metallic Foil Stamping (Gold/Silver/Copper), Blind Debossing, Spot UV'],
+    ['Swatch Edge Finish', 'Precision Zig-Zag Pinked Edges or Overlocked/Heat-Sealed Edges'],
+    ['Binding Mechanism', 'Library Hardbound Spine, Concealed Screw-Post, or Ring Mechanism'],
+    ['Quotation & Scheduling', 'Custom-quoted per specification, swatch count, and batch size'],
+  ];
+
+  const features = [
+    {
+      title: 'Engineered for Heavy-GSM Furniture Textiles',
+      desc: 'Chenille, bouclé, velvet, leatherette, and jacquard upholstery fabrics add significant bulk. We calibrate spine gussets and spacer bars so completed books close cleanly and stack flat.',
+    },
+    {
+      title: 'Clean Pinked & Overlocked Swatch Edges',
+      desc: 'Each swatch is cut with zig-zag pinking blades or overlocked borders suited to the specific weave structure to reduce edge fraying during repeated showroom handling.',
+    },
+    {
+      title: 'Custom Cover Branding & Index Systems',
+      desc: 'Present your brand identity with foil-stamped linen or textured PU covers, inside-cover collection stories, and barcode/composition labels on every swatch.',
+    },
+    {
+      title: 'Centralised Quality Verification',
+      desc: 'Every upholstery swatch book is checked for shade sequence accuracy, adhesive bonding, and spine alignment before protective carton packing.',
+    },
+  ];
 
   return (
-    <div className="bg-white min-h-screen">
+    <div className="pt-24 bg-white">
       {/* Breadcrumb */}
-      <nav className="pt-24 pb-4 px-4 bg-gray-50 border-b border-gray-100">
-        <div className="max-w-7xl mx-auto flex items-center text-[10px] font-black uppercase tracking-widest text-gray-500">
-          <button onClick={() => onNavigate('home')} className="hover:text-gold transition-colors">Home</button>
-          <span className="mx-3 text-gray-300">/</span>
-          <button onClick={() => onNavigate('products-overview')} className="hover:text-gold transition-colors">Products</button>
-          <span className="mx-3 text-gray-300">/</span>
-          <span className="text-navy">Upholstery Swatch Books</span>
+      <div className="bg-softgray border-b border-gray-200 py-3 px-4">
+        <div className="max-w-7xl mx-auto flex items-center space-x-2 text-xs font-semibold text-charcoal/70">
+          <button onClick={() => onNavigate('home')} className="hover:text-navy">Home</button>
+          <span>/</span>
+          <button onClick={() => onNavigate('products-overview')} className="hover:text-navy">Products</button>
+          <span>/</span>
+          <span className="text-navy font-bold">Upholstery Swatch Books</span>
         </div>
-      </nav>
+      </div>
 
-      {/* Hero Section */}
-      <section className="py-12 px-4 lg:py-20 max-w-7xl mx-auto">
-        <div className="grid lg:grid-cols-2 gap-16 items-start">
-          {/* LEFT: Product Gallery */}
-          <ProductMediaCarousel items={UPHOLSTERY_MEDIA} badge="Most Popular Product" />
+      {/* Product Hero */}
+      <section className="py-12 lg:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-6">
+            <ProductMediaCarousel
+              items={galleryItems}
+              badge="Upholstery Swatch Book Format"
+              aspectClassName="aspect-[4/3]"
+            />
+          </div>
 
-          {/* RIGHT: Product Details */}
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2 text-gold mb-6">
-               {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-current" />)}
-               <span className="text-gray-500 text-[10px] font-black uppercase tracking-widest ml-2">4.8/5 (32 reviews)</span>
-            </div>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-navy mb-4 leading-none uppercase tracking-tighter">Premium Upholstery Swatch Books</h1>
-            <p className="text-xl text-gray-600 mb-10 leading-relaxed font-medium">Professional fabric presentation for furniture manufacturers and showrooms</p>
-            
-            <div className="space-y-4 mb-10">
-              {[
-                "Hardbound, ring-bound, or post-bound formats",
-                "Capacity: 20-60 fabric swatches",
-                "Custom logo and branding",
-                "Professional fabric code labels",
-                "Export-quality finishing"
-              ].map((item, i) => (
-                <div key={i} className="flex items-center text-navy font-bold text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-teal mr-3 shrink-0" />
-                  {item}
-                </div>
-              ))}
+          <div className="lg:col-span-6">
+            <div className="inline-flex items-center gap-2 bg-gold/15 text-navy text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-4">
+              <span>Furniture &amp; Contract Textiles</span>
+              <span>•</span>
+              <span>Custom OEM Specification</span>
             </div>
 
-            <div className="bg-gray-50 p-8 rounded-[2.5rem] border border-gray-100 mb-8">
-              <p className="text-gray-500 text-[9px] font-black uppercase mb-1">Standard Pricing</p>
-              <p className="text-3xl font-black text-navy leading-none">Starting from {formatPrice(70)} <span className="text-[10px] text-gray-500 uppercase font-bold">/ piece for 100+ units</span></p>
-              <p className="text-xs text-gray-500 font-bold mt-2">Request Quote for Volume Pricing</p>
-              <button 
-                onClick={() => setShowPricingModal(true)}
-                className="text-teal font-black text-[10px] uppercase tracking-widest mt-4 flex items-center gap-1 hover:text-gold transition-colors"
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-navy mb-4 leading-tight">
+              Custom Hardbound Upholstery Fabric Swatch Books
+            </h1>
+
+            <p className="text-charcoal/80 text-base mb-6 leading-relaxed">
+              Coordinate custom hardbound upholstery swatch books engineered for heavy-GSM furniture fabrics, sofa manufacturers, contract textile editors, and wholesale furnishing distributors.
+            </p>
+
+            {/* Quick Spec Highlights */}
+            <div className="grid grid-cols-3 gap-4 bg-softgray p-5 rounded-xl border border-gray-200 mb-8">
+              <div>
+                <p className="text-[11px] font-bold text-gray-500 uppercase">Architecture</p>
+                <p className="text-sm font-extrabold text-navy mt-0.5">Hardbound Spine</p>
+                <p className="text-[11px] text-teal font-semibold">Custom Gusset Depth</p>
+              </div>
+              <div className="border-x border-gray-200 px-4">
+                <p className="text-[11px] font-bold text-gray-500 uppercase">Swatch Edges</p>
+                <p className="text-sm font-extrabold text-navy mt-0.5">Pinked / Sealed</p>
+                <p className="text-[11px] text-charcoal/70">Matched to Weave</p>
+              </div>
+              <div>
+                <p className="text-[11px] font-bold text-gray-500 uppercase">Pricing &amp; MOQ</p>
+                <p className="text-sm font-extrabold text-navy mt-0.5">Custom Quoted</p>
+                <p className="text-[11px] text-charcoal/70">Per Specification</p>
+              </div>
+            </div>
+
+            {/* CTAs */}
+            <div className="flex flex-col sm:flex-row gap-4 mb-8">
+              <button
+                onClick={onQuoteClick}
+                className="flex-1 bg-gold hover:bg-gold/90 text-navy font-bold py-4 px-6 rounded-lg text-xs uppercase tracking-wider shadow-md transition-all text-center"
               >
-                View Full Pricing Table <ChevronRight className="w-3 h-3" />
+                Request Custom Upholstery Book Quote
               </button>
-            </div>
-
-            <div className="flex flex-wrap gap-4 mb-10">
-              <div className="bg-navy/5 px-4 py-2 rounded-xl text-[10px] font-black text-navy uppercase tracking-widest">MOQ: 50 books</div>
-              <div className="bg-navy/5 px-4 py-2 rounded-xl text-[10px] font-black text-navy uppercase tracking-widest">Lead Time: 21-28 days</div>
-              <div className="bg-navy/5 px-4 py-2 rounded-xl text-[10px] font-black text-navy uppercase tracking-widest">Sample: {formatPrice(300)}/piece</div>
-            </div>
-
-            <div className="flex flex-col gap-4">
-              <button onClick={() => onNavigate('contact-page')} className="w-full bg-teal text-white font-black py-6 rounded-2xl shadow-xl hover:bg-navy transition-all text-lg uppercase tracking-widest">Request Custom Quote</button>
-              <a href="https://wa.me/919004962871" className="w-full border-2 border-[#25D366] text-[#25D366] font-black py-5 rounded-2xl flex items-center justify-center gap-3 hover:bg-[#25D366] hover:text-white transition-all text-sm uppercase tracking-widest">
-                <MessageCircle className="w-5 h-5" /> WhatsApp for Quick Questions
+              <a
+                href="https://wa.me/919004962871?text=Hello%20SamplingHub,%20we%20need%20a%20quote%20for%20Custom%20Upholstery%20Swatch%20Books."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-navy hover:bg-navy/90 text-white font-bold py-4 px-6 rounded-lg text-xs uppercase tracking-wider transition-all text-center"
+              >
+                Discuss on WhatsApp
               </a>
-              <button onClick={() => onDownload('Upholstery Swatch Book Spec Sheet')} className="text-gray-500 text-[10px] font-black underline uppercase tracking-widest hover:text-navy transition-colors text-center">
-                Download Product Spec Sheet
-              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs text-charcoal/80 border-t border-gray-200 pt-5">
+              <div className="flex items-center gap-2">
+                <span className="text-teal font-bold">✓</span> Stepped or Page-by-Page Layouts
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-teal font-bold">✓</span> Martindale &amp; Fire-Rating Spec Labels
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-teal font-bold">✓</span> Linen, Buckram &amp; PU Cover Wraps
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-teal font-bold">✓</span> Centralised Quality Inspection
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Product Specifications Section */}
-      <section className="py-24 px-4 bg-gray-50">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl font-black text-navy mb-12 text-center uppercase tracking-tighter">Technical Specifications</h2>
-          <div className="bg-white rounded-[2.5rem] border border-gray-200 overflow-hidden shadow-sm">
-            <table className="w-full text-left">
-              <tbody className="divide-y divide-gray-100">
-                {[
-                  { s: "Product Type", d: "Upholstery Fabric Swatch Book" },
-                  { s: "Binding Options", d: "Hardbound, Ring-bound, Post-bound" },
-                  { s: "Swatch Capacity", d: "20-60 fabric samples" },
-                  { s: "Standard Sizes", d: "A4 (210x297mm), A5 (148x210mm), Custom" },
-                  { s: "Cover Material", d: "300 GSM cardstock, leatherette, or custom" },
-                  { s: "Label Options", d: "Printed fabric codes, composition tags, care instructions" },
-                  { s: "Customization", d: "Logo printing, custom covers, header cards" },
-                  { s: "Fabric Types", d: "Velvet, linen, jacquard, chenille, polyester, cotton" },
-                  { s: "MOQ", d: "50 books per collection" },
-                  { s: "Sample MOQ", d: "1-5 pieces for testing" },
-                  { s: "Lead Time", d: "21-28 days after fabric receipt" },
-                  { s: "Export Packaging", d: "Shrink-wrapped, corner protection, carton labeling" }
-                ].map((row, i) => (
-                  <tr key={i} className="hover:bg-gray-50 transition-colors">
-                    <td className="py-5 px-8 font-black text-navy text-[11px] uppercase tracking-widest w-1/3 bg-gray-50/50">{row.s}</td>
-                    <td className="py-5 px-8 text-sm text-gray-600 font-medium">{row.d}</td>
-                  </tr>
+      {/* Technical Specifications & Engineering Features */}
+      <section className="py-16 bg-softgray border-y border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-12 gap-12">
+            <div className="lg:col-span-7">
+              <h2 className="text-2xl font-extrabold text-navy mb-6">
+                Technical Specifications
+              </h2>
+              <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+                <table className="w-full text-left border-collapse">
+                  <tbody className="divide-y divide-gray-200 text-xs sm:text-sm">
+                    {specs.map(([label, val], idx) => (
+                      <tr key={idx} className="hover:bg-softgray/50">
+                        <th className="p-4 font-bold text-navy bg-softgray/40 w-2/5">{label}</th>
+                        <td className="p-4 text-charcoal/85">{val}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <h2 className="text-2xl font-extrabold text-navy mb-6">
+                Designed for Showroom Durability
+              </h2>
+              <div className="space-y-4">
+                {features.map((f, idx) => (
+                  <div key={idx} className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+                    <h3 className="text-base font-bold text-navy mb-1.5">{f.title}</h3>
+                    <p className="text-xs text-charcoal/80 leading-relaxed">{f.desc}</p>
+                  </div>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      {/* Customization Options Section */}
-      <section className="py-24 px-4 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl md:text-5xl font-black text-navy text-center mb-16 uppercase tracking-tighter">Full White-Label Customization</h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              { t: "Cover Design", l: "Logo printing, brand colors, embossing, foil stamping", desc: "[Custom cover examples]" },
-              { t: "Labeling", l: "Fabric codes, composition, care instructions, QR codes", desc: "[Label examples]" },
-              { t: "Binding & Layout", l: "Ring mechanism, post-bound, hardcover, custom layouts", desc: "[Binding types]" }
-            ].map((card, i) => (
-              <div key={i} className="bg-gray-50 p-10 rounded-[3rem] border border-gray-100 group hover:border-gold transition-colors">
-                <div className="aspect-square bg-white rounded-2xl mb-8 flex items-center justify-center text-gray-400 font-black text-[10px] uppercase tracking-widest text-center px-4">{card.desc}</div>
-                <h3 className="text-xl font-black text-navy mb-4 uppercase tracking-tight">{card.t}</h3>
-                <p className="text-gray-600 text-xs font-bold uppercase tracking-widest leading-relaxed">{card.l}</p>
               </div>
-            ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Use Cases Section */}
-      <section className="py-24 px-4 bg-gray-50">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl md:text-5xl font-black text-navy text-center mb-16 uppercase tracking-tighter">Perfect For</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+      {/* Related Formats */}
+      <section className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center mb-8">
+            <h2 className="text-2xl font-extrabold text-navy">Related Presentation Formats</h2>
+            <button
+              onClick={() => onNavigate('products-overview')}
+              className="text-xs font-bold text-navy hover:text-gold uppercase tracking-wider"
+            >
+              View All Formats →
+            </button>
+          </div>
+          <div className="grid md:grid-cols-3 gap-6">
             {[
-              { icon: <Sofa className="w-10 h-10" />, title: "Furniture Mfrs", desc: "Showcase your upholstery fabric range to retailers and B2B clients with professional presentation." },
-              { icon: <Ruler className="w-10 h-10" />, title: "Interior Designers", desc: "Portable sample kits for client presentations and project specifications." },
-              { icon: <Warehouse className="w-10 h-10" />, title: "Wholesalers", desc: "Sales tools for your distribution network and international buyers." },
-              { icon: <Globe className="w-10 h-10" />, title: "Export Brands", desc: "Export-ready presentation for trade shows and international markets." }
-            ].map((use, i) => (
-              <div key={i} className="p-10 bg-white rounded-[3rem] border border-gray-100 shadow-sm hover:shadow-xl transition-all text-center">
-                <div className="text-teal mb-6 flex justify-center">{use.icon}</div>
-                <h3 className="text-xl font-black text-navy mb-4 uppercase tracking-tight">{use.title}</h3>
-                <p className="text-gray-600 text-sm leading-relaxed font-medium">{use.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Technical Details Section */}
-      <section className="py-24 px-4 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl font-black text-navy text-center mb-16 uppercase tracking-tighter">Materials & Construction</h2>
-          <div className="grid md:grid-cols-3 gap-12">
-            <div>
-              <h3 className="text-gold font-black uppercase text-[11px] tracking-[0.3em] mb-6">Cover Options</h3>
-              <ul className="space-y-4 text-sm font-bold text-navy">
-                <li className="flex items-center gap-3"><Zap className="w-4 h-4 text-teal" /> 300 GSM premium cardstock</li>
-                <li className="flex items-center gap-3"><Zap className="w-4 h-4 text-teal" /> Leatherette (various colors)</li>
-                <li className="flex items-center gap-3"><Zap className="w-4 h-4 text-teal" /> Fabric-covered boards</li>
-                <li className="flex items-center gap-3"><Zap className="w-4 h-4 text-teal" /> Custom materials on request</li>
-              </ul>
-            </div>
-            <div>
-              <h3 className="text-gold font-black uppercase text-[11px] tracking-[0.3em] mb-6">Binding Mechanisms</h3>
-              <ul className="space-y-4 text-sm font-bold text-navy">
-                <li className="flex items-center gap-3"><Zap className="w-4 h-4 text-teal" /> 3-ring D-ring binder</li>
-                <li className="flex items-center gap-3"><Zap className="w-4 h-4 text-teal" /> 4-ring mechanism</li>
-                <li className="flex items-center gap-3"><Zap className="w-4 h-4 text-teal" /> Post-bound screw system</li>
-                <li className="flex items-center gap-3"><Zap className="w-4 h-4 text-teal" /> Hardbound spine</li>
-              </ul>
-            </div>
-            <div>
-              <h3 className="text-gold font-black uppercase text-[11px] tracking-[0.3em] mb-6">Interior Pages</h3>
-              <ul className="space-y-4 text-sm font-bold text-navy">
-                <li className="flex items-center gap-3"><Zap className="w-4 h-4 text-teal" /> Transparent protective sleeves</li>
-                <li className="flex items-center gap-3"><Zap className="w-4 h-4 text-teal" /> Fabric-safe mounting</li>
-                <li className="flex items-center gap-3"><Zap className="w-4 h-4 text-teal" /> Easy swatch replacement</li>
-                <li className="flex items-center gap-3"><Zap className="w-4 h-4 text-teal" /> Optional detachable pages</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing Tiers Section */}
-      <section className="py-24 px-4 bg-gray-50 border-y border-gray-100">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl font-black text-navy text-center mb-16 uppercase tracking-tighter">Transparent Volume Pricing</h2>
-          <div className="bg-white rounded-[2.5rem] border border-gray-200 overflow-hidden shadow-xl">
-             <table className="w-full text-left">
-                <thead className="bg-navy text-white text-[10px] font-black uppercase tracking-widest">
-                  <tr>
-                    <th className="p-8">Order Quantity</th>
-                    <th className="p-8">Price per Unit</th>
-                    <th className="p-8">Best For</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-50 font-bold text-navy text-xs">
-                  {[
-                    { q: "1-5 pieces (sample)", p: formatPrice(300), b: "Quality testing" },
-                    { q: "10-25 pieces", p: `${formatPrice(150)}-${formatPrice(200)}`, b: "Small designers" },
-                    { q: "50-100 pieces", p: `${formatPrice(85)}-${formatPrice(100)}`, b: "Standard orders" },
-                    { q: "100-500 pieces", p: `${formatPrice(70)}-${formatPrice(85)}`, b: "Growing brands" },
-                    { q: "500+ pieces", p: `${formatPrice(60)}-${formatPrice(80)}`, b: "Bulk export" }
-                  ].map((tier, i) => (
-                    <tr key={i} className="hover:bg-gray-50 transition-colors">
-                      <td className="p-8">{tier.q}</td>
-                      <td className="p-8 text-gold text-lg font-black">{tier.p}</td>
-                      <td className="p-8 text-gray-500 uppercase tracking-widest text-[10px] font-black">{tier.b}</td>
-                    </tr>
-                  ))}
-                </tbody>
-             </table>
-          </div>
-          <p className="text-center text-[11px] text-gray-500 font-bold uppercase mt-8 italic">"Prices vary based on customization, binding type, and swatch count. Request a detailed quote for your specific requirements."</p>
-          <div className="flex justify-center mt-10">
-            <button onClick={() => onNavigate('contact-page')} className="bg-navy text-white px-12 py-5 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-gold transition-all">Get My Custom Pricing</button>
-          </div>
-        </div>
-      </section>
-
-      {/* Manufacturing Process */}
-      <section className="py-24 px-4 bg-white overflow-hidden">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl font-black text-navy text-center mb-16 uppercase tracking-tighter">Manufacturing Timeline</h2>
-          <div className="relative">
-             <div className="hidden lg:block absolute top-1/2 left-0 w-full h-0.5 bg-gray-100 -translate-y-1/2"></div>
-             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8 relative z-10">
-               {[
-                 { s: "Step 1", t: "Fabric Receipt", d: "Day 0" },
-                 { s: "Step 2", t: "Design Approval", d: "Days 1-3" },
-                 { s: "Step 3", t: "Fabric Cutting", d: "Days 4-7" },
-                 { s: "Step 4", t: "Assembly", d: "Days 8-18" },
-                 { s: "Step 5", t: "Quality Control", d: "Days 19-21" },
-                 { s: "Step 6", t: "Dispatch", d: "Day 21-28" }
-               ].map((step, i) => (
-                 <div key={i} className="bg-white p-6 rounded-3xl border border-gray-100 text-center shadow-sm hover:scale-105 transition-transform group">
-                   <p className="text-gold font-black text-[9px] uppercase tracking-widest mb-1 group-hover:text-teal transition-colors">{step.s}</p>
-                   <h3 className="font-bold text-navy text-sm mb-1 leading-tight">{step.t}</h3>
-                   <p className="text-gray-500 font-bold text-[10px] uppercase">{step.d}</p>
-                 </div>
-               ))}
-             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="py-24 px-4 bg-gray-50 border-y border-gray-100">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl font-black text-navy text-center mb-16 uppercase tracking-tighter">What Our Clients Say</h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              { q: "SamplingHub's upholstery books transformed our sales presentations. The quality is exceptional and delivery was exactly on schedule.", n: "Rajesh Kapoor", c: "Premium Furniture Co., Delhi" },
-              { q: "We export to Europe and needed export-grade presentation. SamplingHub delivered perfectly—our buyers were impressed.", n: "Maria Santos", c: "Textile Exporter, Mumbai" },
-              { q: "Fast turnaround, excellent customization, and great pricing. We've reordered 3 times already.", n: "Interior Designer", c: "Design Studio, Bangalore" }
-            ].map((test, i) => (
-              <div key={i} className="bg-white p-10 rounded-[3rem] border border-gray-100 flex flex-col h-full shadow-sm">
-                <div className="flex text-gold mb-6">{[...Array(5)].map((_, j) => <Star key={j} className="w-4 h-4 fill-current" />)}</div>
-                <p className="text-gray-600 text-sm italic font-medium leading-relaxed mb-8 flex-grow">"{test.q}"</p>
+              { name: 'Waterfall Swatch Hangers', view: 'product-waterfall' as ViewState, desc: 'Cascading showroom hangers for multi-colourway fabric lines.' },
+              { name: 'Portable Ring Swatch Sets', view: 'product-ring-swatch' as ViewState, desc: 'Snap-lock metal feeler rings for field sales representatives.' },
+              { name: 'Curtain & Drapery Albums', view: 'product-curtain' as ViewState, desc: 'Large-drop sample albums for drapery and sheer collections.' },
+            ].map((rel, i) => (
+              <div key={i} className="p-6 bg-softgray rounded-xl border border-gray-200 flex flex-col justify-between">
                 <div>
-                  <h3 className="font-black text-navy text-sm uppercase mb-1">{test.n}</h3>
-                  <p className="text-gold font-black text-[9px] uppercase tracking-widest">{test.c}</p>
+                  <h3 className="text-lg font-bold text-navy mb-2">{rel.name}</h3>
+                  <p className="text-xs text-charcoal/75 mb-4">{rel.desc}</p>
                 </div>
+                <button
+                  onClick={() => onNavigate(rel.view)}
+                  className="text-xs font-bold text-gold hover:text-navy uppercase tracking-wider text-left"
+                >
+                  Explore Format →
+                </button>
               </div>
             ))}
           </div>
         </div>
       </section>
-
-      {/* Related Products */}
-      <section className="py-24 px-4 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl font-black text-navy text-center mb-16 uppercase tracking-tighter">Complete Your Fabric Presentation</h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              { t: "Wallpaper Catalog Books", p: "120", target: 'product-wallpaper-catalog', img: LOCAL_IMAGES.wallpaperBook },
-              { t: "Curtain Fabric Albums", p: "100", target: 'product-curtain', img: LOCAL_IMAGES.curtainAlbum },
-              { t: "Fabric Hanger Swatches", p: "18", target: 'product-hanger', img: LOCAL_IMAGES.waterfallHanger }
-            ].map((prod, i) => (
-              <div key={i} className="bg-gray-50 p-8 rounded-[2.5rem] border border-gray-100 group">
-                <div className="aspect-video bg-white rounded-2xl mb-6 overflow-hidden">
-                  <img src={prod.img} alt={prod.t} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy" />
-                </div>
-                <h3 className="text-lg font-black text-navy mb-4 uppercase tracking-tight group-hover:text-gold transition-colors">{prod.t}</h3>
-                <div className="flex justify-between items-center pt-4 border-t border-gray-200">
-                   <span className="text-[10px] font-black text-gray-500 uppercase">From {formatPrice(Number(prod.p))}</span>
-                   <button onClick={() => onNavigate(prod.target as ViewState)} className="text-teal font-black text-[10px] uppercase tracking-widest hover:underline">View Details →</button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Final CTA Section */}
-      <section className="bg-navy py-24 px-4 text-center text-white relative overflow-hidden">
-        <div className="max-w-4xl mx-auto relative z-10">
-          <h2 className="text-3xl md:text-6xl font-black mb-6 uppercase tracking-tighter leading-tight">Ready to Order Premium Upholstery Swatch Books?</h2>
-          <p className="text-gray-300 text-lg mb-12 font-medium">Get your custom quote within 24 hours. Export-ready direct from Thane-Bhiwandi, Maharashtra.</p>
-          <div className="flex flex-col sm:flex-row justify-center gap-6">
-            <button onClick={() => onNavigate('contact-page')} className="bg-teal text-white px-12 py-5 rounded-2xl font-black shadow-2xl hover:bg-gold transition-all uppercase tracking-widest text-xs">Request Technical Quote</button>
-            <button onClick={() => onDownload('Full Upholstery Guide')} className="bg-white/10 text-white border border-white/20 px-12 py-5 rounded-2xl font-black hover:bg-white/20 transition-all uppercase tracking-widest text-xs">Download Catalog (PDF)</button>
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing Modal */}
-      {showPricingModal && (
-        <div className="fixed inset-0 bg-navy/90 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-          <div className="bg-white rounded-[2.5rem] w-full max-w-lg p-10 relative animate-fadeIn shadow-2xl">
-            <button onClick={() => setShowPricingModal(false)} className="absolute top-6 right-6 text-gray-400 hover:text-navy"><X className="w-6 h-6" /></button>
-            <h3 className="text-2xl font-black text-navy uppercase tracking-tighter mb-6">Upholstery Book Pricing</h3>
-            <div className="divide-y divide-gray-100 text-sm font-bold text-navy mb-8">
-              <div className="py-3 flex justify-between"><span>50-100 units</span> <span className="text-gold">{formatPrice(85)} - {formatPrice(100)} / pc</span></div>
-              <div className="py-3 flex justify-between"><span>100-250 units</span> <span className="text-gold">{formatPrice(75)} - {formatPrice(85)} / pc</span></div>
-              <div className="py-3 flex justify-between"><span>250-500 units</span> <span className="text-gold">{formatPrice(70)} - {formatPrice(75)} / pc</span></div>
-              <div className="py-3 flex justify-between"><span>500+ units (Export Tier)</span> <span className="text-teal font-black">{formatPrice(60)} - {formatPrice(70)} / pc</span></div>
-            </div>
-            <button onClick={() => { setShowPricingModal(false); onNavigate('contact-page'); }} className="w-full bg-navy text-white font-black py-4 rounded-xl uppercase tracking-widest text-xs hover:bg-gold transition-colors">Request Written Quote</button>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
