@@ -153,7 +153,7 @@ const ProductsOverview: React.FC<Props> = ({ onNavigate, onQuoteClick, onSampleP
       {/* Hero Banner */}
       <section className="bg-navy text-white py-20 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <span className="text-gold font-bold text-xs uppercase tracking-widest block mb-3">
+          <span className="text-gold-light font-bold text-xs uppercase tracking-widest block mb-3">
             OEM Fabric Sampling Solutions • Thane-Bhiwandi, India
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold mb-6 max-w-3xl leading-tight">
@@ -196,7 +196,7 @@ const ProductsOverview: React.FC<Props> = ({ onNavigate, onQuoteClick, onSampleP
                   onClick={() => setFilter(tab.key as typeof filter)}
                   className={`px-4 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
                     filter === tab.key
-                      ? 'bg-navy text-gold shadow-sm'
+                      ? 'bg-navy text-gold-light shadow-sm'
                       : 'bg-white text-charcoal hover:bg-gray-100 border border-gray-200'
                   }`}
                 >
@@ -241,7 +241,7 @@ const ProductsOverview: React.FC<Props> = ({ onNavigate, onQuoteClick, onSampleP
                         decoding="async"
                       />
                     </picture>
-                    <span className="absolute top-3 left-3 bg-navy/90 text-gold text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                    <span className="absolute top-3 left-3 bg-navy/90 text-gold-light text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
                       {p.tag}
                     </span>
                   </div>

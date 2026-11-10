@@ -83,7 +83,7 @@ const PricingPage: React.FC<Props> = ({ onQuoteClick, onDownloadSpec }) => {
       {/* Hero */}
       <section className="bg-navy text-white py-20 text-center">
         <div className="max-w-4xl mx-auto px-4">
-          <span className="text-gold font-bold text-xs uppercase tracking-[0.25em] block mb-3">
+          <span className="text-gold-light font-bold text-xs uppercase tracking-[0.25em] block mb-3">
             Quotation-Based B2B Pricing
           </span>
           <h1 className="text-4xl md:text-5xl font-extrabold mb-6">

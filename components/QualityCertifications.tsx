@@ -28,7 +28,7 @@ const QualityCertifications: React.FC = () => {
     <section className="py-16 bg-navy text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <span className="text-gold font-bold text-xs uppercase tracking-widest block mb-2">
+          <span className="text-gold-light font-bold text-xs uppercase tracking-widest block mb-2">
             Compliance &amp; Quality Assurance
           </span>
           <h2 className="text-2xl sm:text-3xl font-extrabold">
@@ -39,7 +39,7 @@ const QualityCertifications: React.FC = () => {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {credentials.map((c, idx) => (
             <div key={idx} className="bg-white/5 border border-white/10 rounded-xl p-6 hover:border-gold/50 transition-colors">
-              <span className="inline-block bg-gold/20 text-gold text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-4">
+              <span className="inline-block bg-gold/20 text-gold-light text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-4">
                 {c.badge}
               </span>
               <h3 className="text-base font-bold text-white mb-2">{c.title}</h3>

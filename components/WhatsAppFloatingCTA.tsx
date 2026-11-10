@@ -35,7 +35,7 @@ const WhatsAppFloatingCTA: React.FC = () => {
               href={`https://wa.me/${phoneNumber}?text=${defaultMessage}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-3 bg-[#25D366] text-white font-black rounded-xl text-center text-xs uppercase tracking-widest flex items-center justify-center space-x-2 shadow-lg hover:brightness-105 transition-all"
+              className="w-full py-3 bg-[#25D366] text-navy font-black rounded-xl text-center text-xs uppercase tracking-widest flex items-center justify-center space-x-2 shadow-lg hover:brightness-105 transition-all"
             >
               <span>Start WhatsApp Chat</span>
               <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -49,7 +49,7 @@ const WhatsAppFloatingCTA: React.FC = () => {
       <button
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Contact on WhatsApp"
-        className="w-16 h-16 bg-[#25D366] text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 transition-transform active:scale-95 group relative"
+        className="w-16 h-16 bg-[#25D366] text-navy rounded-full shadow-2xl flex items-center justify-center hover:scale-110 transition-transform active:scale-95 group relative"
       >
         <span className="absolute -top-2 -left-2 bg-red-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full animate-bounce shadow-md">
           1

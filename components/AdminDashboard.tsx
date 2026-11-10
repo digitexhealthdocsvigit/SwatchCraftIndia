@@ -672,7 +672,7 @@ const AdminDashboard: React.FC<Props> = ({ onLogout, onNavigate }) => {
                         )}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="flex-1 bg-[#25D366] hover:bg-[#20ba59] text-white py-2 rounded-lg text-center text-xs font-bold transition flex items-center justify-center gap-1.5"
+                        className="flex-1 bg-[#25D366] hover:bg-[#20ba59] text-navy py-2 rounded-lg text-center text-xs font-bold transition flex items-center justify-center gap-1.5"
                       >
                         <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
                       </a>
@@ -1244,7 +1244,7 @@ const AdminDashboard: React.FC<Props> = ({ onLogout, onNavigate }) => {
                 )},%20regarding%20your%20SamplingHub%20RFQ%20${selectedRfq.id}`}
                 target="_blank"
                 rel="noreferrer"
-                className="flex-1 bg-[#25D366] hover:bg-[#20ba59] text-white py-3 rounded-xl text-center font-bold uppercase tracking-wider text-xs transition flex items-center justify-center gap-2"
+                className="flex-1 bg-[#25D366] hover:bg-[#20ba59] text-navy py-3 rounded-xl text-center font-bold uppercase tracking-wider text-xs transition flex items-center justify-center gap-2"
               >
                 <MessageCircle className="w-4 h-4" /> Message on WhatsApp
               </a>

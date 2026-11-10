@@ -1,0 +1,94 @@
+{
+  "$schema": "https://agenticresource.org/schemas/ard-v1.json",
+  "id": "https://www.samplinghub.world",
+  "name": "SamplingHub",
+  "alternateName": "Digitex Studio",
+  "description": "India-based OEM fabric sampling solutions provider specialising in customised fabric sample books, swatch cards, waterfall hangers, sample headers, and textile presentation systems. Established in 2011 in Thane-Bhiwandi, Maharashtra, India.",
+  "url": "https://www.samplinghub.world",
+  "version": "1.0.0",
+  "contact": {
+    "organization": "Digitex Studio (SamplingHub)",
+    "email": "digitex.studio@gmail.com",
+    "phone": "+919004962871",
+    "address": {
+      "streetAddress": "402, 4th Floor, Swojas House, Near Rambaug Lane No. 4, Kalyan Road",
+      "addressLocality": "Bhiwandi",
+      "addressRegion": "Maharashtra",
+      "postalCode": "421302",
+      "addressCountry": "IN"
+    }
+  },
+  "resources": [
+    {
+      "name": "LLM Context File",
+      "type": "text/markdown",
+      "url": "https://www.samplinghub.world/llms.txt",
+      "description": "Structured Markdown overview for AI agents and LLMs"
+    },
+    {
+      "name": "Sitemap",
+      "type": "application/xml",
+      "url": "https://www.samplinghub.world/sitemap.xml",
+      "description": "XML sitemap containing all 18 public canonical routes"
+    },
+    {
+      "name": "Product Formats Overview",
+      "type": "text/html",
+      "url": "https://www.samplinghub.world/products",
+      "description": "Catalog of 7 custom OEM fabric presentation formats"
+    },
+    {
+      "name": "Quotation & Specification Guide",
+      "type": "text/html",
+      "url": "https://www.samplinghub.world/pricing",
+      "description": "B2B specification factors and custom quotation parameters"
+    },
+    {
+      "name": "Production Process",
+      "type": "text/html",
+      "url": "https://www.samplinghub.world/manufacturing-process",
+      "description": "5-stage sampling coordination and QC workflow"
+    },
+    {
+      "name": "Portfolio Showcase",
+      "type": "text/html",
+      "url": "https://www.samplinghub.world/portfolio",
+      "description": "Visual portfolio of custom fabric swatch presentations"
+    },
+    {
+      "name": "Export Markets",
+      "type": "text/html",
+      "url": "https://www.samplinghub.world/export-markets",
+      "description": "Export coordination and international logistics support"
+    },
+    {
+      "name": "About SamplingHub",
+      "type": "text/html",
+      "url": "https://www.samplinghub.world/about",
+      "description": "Company history and Thane-Bhiwandi coordination infrastructure"
+    },
+    {
+      "name": "Industry Blog",
+      "type": "text/html",
+      "url": "https://www.samplinghub.world/blog",
+      "description": "Technical sampling and swatch design articles"
+    },
+    {
+      "name": "Contact & RFQ",
+      "type": "text/html",
+      "url": "https://www.samplinghub.world/contact",
+      "description": "Technical RFQ submission and direct coordination desk"
+    }
+  ],
+  "endpoints": [
+    {
+      "name": "Submit RFQ",
+      "method": "POST",
+      "path": "/api/rfq",
+      "description": "Submit a custom B2B quotation request with textile specifications",
+      "contentType": "application/json"
+    }
+  ],
+  "privacyPolicy": "https://www.samplinghub.world/privacy",
+  "termsOfService": "https://www.samplinghub.world/terms"
+}

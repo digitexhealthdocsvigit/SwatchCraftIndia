@@ -53,26 +53,26 @@ const AboutPage: React.FC<Props> = ({ onQuoteClick }) => {
       <section className="bg-navy text-white py-24 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="max-w-3xl">
-            <span className="text-gold font-bold text-xs uppercase tracking-[0.3em] mb-4 block">
+            <span className="text-gold-light font-bold text-xs uppercase tracking-[0.3em] mb-4 block">
               Established in 2011 • Thane-Bhiwandi, Maharashtra
             </span>
             <h1 className="text-4xl md:text-6xl font-extrabold mb-6 leading-tight">
-              OEM Fabric Sampling &amp; <span className="text-gold">Presentation Solutions</span>
+              OEM Fabric Sampling &amp; <span className="text-gold-light">Presentation Solutions</span>
             </h1>
             <p className="text-lg text-gray-300 mb-8 leading-relaxed font-normal">
               {APPROVED_BUSINESS_POSITIONING}
             </p>
             <div className="flex flex-wrap gap-8 pt-6 border-t border-white/10">
               <div>
-                <p className="text-2xl font-black text-gold">Est. 2011</p>
+                <p className="text-2xl font-black text-gold-light">Est. 2011</p>
                 <p className="text-xs uppercase tracking-widest text-gray-400">Digitex Studio Foundation</p>
               </div>
               <div>
-                <p className="text-2xl font-black text-gold">7 Core Formats</p>
+                <p className="text-2xl font-black text-gold-light">7 Core Formats</p>
                 <p className="text-xs uppercase tracking-widest text-gray-400">Books, Hangers, Rings &amp; Cards</p>
               </div>
               <div>
-                <p className="text-2xl font-black text-gold">Thane-Bhiwandi</p>
+                <p className="text-2xl font-black text-gold-light">Thane-Bhiwandi</p>
                 <p className="text-xs uppercase tracking-widest text-gray-400">Coordination &amp; QC Office</p>
               </div>
             </div>
@@ -101,7 +101,7 @@ const AboutPage: React.FC<Props> = ({ onQuoteClick }) => {
           </div>
 
           <div className="bg-softgray p-8 sm:p-10 rounded-2xl border border-gray-200 space-y-6">
-            <span className="inline-block bg-navy text-gold text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full">
+            <span className="inline-block bg-navy text-gold-light text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full">
               Verified Company Profile
             </span>
             <h3 className="text-2xl font-extrabold text-navy">
@@ -194,7 +194,7 @@ const AboutPage: React.FC<Props> = ({ onQuoteClick }) => {
                       decoding="async"
                     />
                   </picture>
-                  <span className="absolute top-3 left-3 bg-navy/90 text-gold text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+                  <span className="absolute top-3 left-3 bg-navy/90 text-gold-light text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
                     {cap.label}
                   </span>
                 </div>

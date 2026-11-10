@@ -234,7 +234,7 @@ QUOTATION & ORDER COORDINATION
                 <button
                   type="button"
                   onClick={handleWhatsAppDirect}
-                  className="w-full bg-[#25D366] text-white font-bold py-3 px-4 rounded-lg text-xs uppercase tracking-wider"
+                  className="w-full bg-[#25D366] text-navy font-bold py-3 px-4 rounded-lg text-xs uppercase tracking-wider"
                 >
                   Contact Export Desk on WhatsApp (+91 90049 62871)
                 </button>
@@ -389,7 +389,7 @@ QUOTATION & ORDER COORDINATION
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-6 py-3 bg-[#25D366] text-white font-bold rounded-lg text-xs uppercase tracking-wider"
+                className="px-6 py-3 bg-[#25D366] text-navy font-bold rounded-lg text-xs uppercase tracking-wider"
               >
                 Message on WhatsApp
               </a>

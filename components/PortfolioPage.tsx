@@ -119,7 +119,7 @@ const PortfolioPage: React.FC<Props> = ({ onQuoteClick }) => {
     <div className="pt-24 bg-white">
       <section className="bg-navy text-white py-20 text-center">
         <div className="max-w-5xl mx-auto px-4">
-          <span className="text-gold font-bold text-xs uppercase tracking-[0.25em] block mb-3">
+          <span className="text-gold-light font-bold text-xs uppercase tracking-[0.25em] block mb-3">
             OEM Presentation Format Portfolio
           </span>
           <h1 className="text-4xl md:text-5xl font-extrabold mb-4">
@@ -179,7 +179,7 @@ const PortfolioPage: React.FC<Props> = ({ onQuoteClick }) => {
                       decoding="async"
                     />
                   </picture>
-                  <div className="absolute top-3 left-3 bg-navy/90 backdrop-blur-sm text-gold text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+                  <div className="absolute top-3 left-3 bg-navy/90 backdrop-blur-sm text-gold-light text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
                     {item.imageLabel}
                   </div>
                 </div>

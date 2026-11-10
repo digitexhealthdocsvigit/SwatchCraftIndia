@@ -54,7 +54,7 @@ const Contact: React.FC<ContactProps> = ({ isCompact = false }) => {
         )}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-block bg-[#25D366] text-white px-4 py-2 rounded-lg font-bold text-[11px] uppercase tracking-wider"
+        className="inline-block bg-[#25D366] text-navy px-4 py-2 rounded-lg font-bold text-[11px] uppercase tracking-wider"
       >
         Contact Export Desk on WhatsApp
       </a>
@@ -80,7 +80,7 @@ const Contact: React.FC<ContactProps> = ({ isCompact = false }) => {
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-[#25D366] text-white px-6 py-3 rounded-lg font-bold text-xs uppercase tracking-wider"
+            className="bg-[#25D366] text-navy px-6 py-3 rounded-lg font-bold text-xs uppercase tracking-wider"
           >
             Connect on WhatsApp
           </a>
@@ -234,7 +234,7 @@ const Contact: React.FC<ContactProps> = ({ isCompact = false }) => {
           {/* Left Column: Direct Coordination Info */}
           <div className="lg:col-span-5 bg-navy p-8 sm:p-12 text-white flex flex-col justify-between">
             <div>
-              <span className="text-gold font-bold text-xs uppercase tracking-widest block mb-3">
+              <span className="text-gold-light font-bold text-xs uppercase tracking-widest block mb-3">
                 Thane-Bhiwandi Coordination Office
               </span>
               <h1 className="text-3xl font-extrabold mb-4 leading-tight">
@@ -246,7 +246,7 @@ const Contact: React.FC<ContactProps> = ({ isCompact = false }) => {
 
               <div className="space-y-6">
                 <div>
-                  <h4 className="text-xs font-bold text-gold uppercase tracking-wider mb-1">
+                  <h4 className="text-xs font-bold text-gold-light uppercase tracking-wider mb-1">
                     Registered Office Address
                   </h4>
                   <p className="text-sm text-gray-200 leading-relaxed">
@@ -259,7 +259,7 @@ const Contact: React.FC<ContactProps> = ({ isCompact = false }) => {
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-bold text-gold uppercase tracking-wider mb-1">
+                  <h4 className="text-xs font-bold text-gold-light uppercase tracking-wider mb-1">
                     Direct B2B Desk
                   </h4>
                   <p className="text-sm text-gray-200">Phone / WhatsApp: +91 9004962871</p>
@@ -267,7 +267,7 @@ const Contact: React.FC<ContactProps> = ({ isCompact = false }) => {
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-bold text-gold uppercase tracking-wider mb-1">
+                  <h4 className="text-xs font-bold text-gold-light uppercase tracking-wider mb-1">
                     Operating Hours
                   </h4>
                   <p className="text-sm text-gray-200">Monday – Saturday: 9:30 AM – 6:30 PM IST</p>

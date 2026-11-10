@@ -158,7 +158,7 @@ const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
                     />
                   </picture>
                   {item.badge && (
-                    <span className="absolute top-3 left-3 bg-navy text-gold text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow">
+                    <span className="absolute top-3 left-3 bg-navy text-gold-light text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow">
                       {item.badge}
                     </span>
                   )}

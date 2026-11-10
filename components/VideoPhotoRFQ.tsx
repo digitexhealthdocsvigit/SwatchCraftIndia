@@ -310,7 +310,7 @@ const VideoPhotoRFQ: React.FC<Props> = ({ attachments, onChange, maxFiles = 5 })
                 <button
                   type="button"
                   onClick={keepRecordedVideo}
-                  className="bg-[#25D366] hover:bg-[#20ba59] text-white font-black px-6 py-2.5 rounded-xl text-xs uppercase tracking-widest flex items-center gap-2 shadow-lg transition-transform active:scale-95"
+                  className="bg-[#25D366] hover:bg-[#20ba59] text-navy font-black px-6 py-2.5 rounded-xl text-xs uppercase tracking-widest flex items-center gap-2 shadow-lg transition-transform active:scale-95"
                 >
                   <CheckCircle className="w-4 h-4" /> Attach Clip to RFQ
                 </button>

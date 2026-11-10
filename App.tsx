@@ -311,7 +311,7 @@ const App: React.FC = () => {
         return (
           <div className="pt-32 pb-24 min-h-[70vh] bg-softgray flex items-center justify-center px-4">
             <div className="max-w-xl w-full bg-white rounded-2xl shadow-lg border border-gray-200 p-8 md:p-12 text-center">
-              <span className="inline-block bg-navy text-gold font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full mb-4">
+              <span className="inline-block bg-navy text-gold-light font-bold text-xs uppercase tracking-widest px-3 py-1 rounded-full mb-4">
                 HTTP 404 • Page Not Found
               </span>
               <h1 className="text-3xl md:text-4xl font-extrabold text-navy mb-4">
@@ -385,7 +385,7 @@ const App: React.FC = () => {
                       <div className="flex items-start space-x-4">
                         <div className="bg-gold/10 p-3 rounded-lg text-gold">
                           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z" />
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                           </svg>
                         </div>
@@ -401,7 +401,7 @@ const App: React.FC = () => {
                       <div className="flex items-start space-x-4">
                         <div className="bg-teal/10 p-3 rounded-lg text-teal">
                           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 0 0 2.22 0L21 8M5 19h14a2 2 0 0 0 2 -2V7a2 2 0 0 0 -2 -2H5a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2z" />
                           </svg>
                         </div>
                         <div>

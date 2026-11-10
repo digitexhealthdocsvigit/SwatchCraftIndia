@@ -70,7 +70,7 @@ const BlogPost: React.FC<BlogPostProps> = ({ post, onBack, onQuoteClick }) => {
         {/* Article Body */}
         <article className="lg:col-span-8 prose prose-slate max-w-none">
           <div className="bg-navy rounded-2xl p-8 mb-10 text-white border border-white/10">
-            <p className="text-xs font-bold text-gold uppercase tracking-widest mb-2">
+            <p className="text-xs font-bold text-gold-light uppercase tracking-widest mb-2">
               B2B Specification Reference
             </p>
             <p className="text-sm text-gray-200 leading-relaxed m-0">{post.excerpt}</p>
@@ -81,7 +81,7 @@ const BlogPost: React.FC<BlogPostProps> = ({ post, onBack, onQuoteClick }) => {
           {/* Bottom Callout */}
           <div className="mt-14 p-8 sm:p-10 bg-navy rounded-2xl text-white relative overflow-hidden shadow-xl">
             <div className="relative z-10">
-              <span className="text-gold font-bold text-xs uppercase tracking-widest mb-2 block">
+              <span className="text-gold-light font-bold text-xs uppercase tracking-widest mb-2 block">
                 Project-Specific Consultation
               </span>
               <h3 className="text-2xl font-extrabold mb-3">

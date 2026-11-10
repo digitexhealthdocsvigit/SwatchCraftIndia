@@ -6,8 +6,8 @@ const TrustBar: React.FC = () => {
       label: 'Established in 2011',
       sub: 'Thane-Bhiwandi, Maharashtra',
       icon: (
-        <svg className="w-6 h-6 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <svg className="w-6 h-6 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6 -3a9 9 0 1 1 -18 0 9 9 0 0 1 18 0z" />
         </svg>
       ),
     },
@@ -15,8 +15,8 @@ const TrustBar: React.FC = () => {
       label: 'Managed OEM Partner Network',
       sub: 'Specialised Production Coordination',
       icon: (
-        <svg className="w-6 h-6 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <svg className="w-6 h-6 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3.055 11H5a2 2 0 0 1 2 2v1a2 2 0 0 0 2 2 2 2 0 0 1 2 2v2.945M8 3.935V5.5A2.5 2.5 0 0 0 10.5 8h.5a2 2 0 0 1 2 2 2 2 0 1 0 4 0 2 2 0 0 1 2 -2h1.064M15 20.488V18a2 2 0 0 1 2 -2h3.064M21 12a9 9 0 1 1 -18 0 9 9 0 0 1 18 0z" />
         </svg>
       ),
     },
@@ -24,8 +24,8 @@ const TrustBar: React.FC = () => {
       label: 'Centralised Quality Inspection',
       sub: 'Shade, Cutting & Binding Verification',
       icon: (
-        <svg className="w-6 h-6 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+        <svg className="w-6 h-6 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4 -4M7.835 4.697a3.42 3.42 0 0 0 1.946 -.806 3.42 3.42 0 0 1 4.438 0 3.42 3.42 0 0 0 1.946 .806 3.42 3.42 0 0 1 3.138 3.138 3.42 3.42 0 0 0 .806 1.946 3.42 3.42 0 0 1 0 4.438 3.42 3.42 0 0 0 -.806 1.946 3.42 3.42 0 0 1 -3.138 3.138 3.42 3.42 0 0 0 -1.946 .806 3.42 3.42 0 0 1 -4.438 0 3.42 3.42 0 0 0 -1.946 -.806 3.42 3.42 0 0 1 -3.138 -3.138 3.42 3.42 0 0 0 -.806 -1.946 3.42 3.42 0 0 1 0 -4.438 3.42 3.42 0 0 0 .806 -1.946 3.42 3.42 0 0 1 3.138 -3.138z" />
         </svg>
       ),
     },
@@ -33,7 +33,7 @@ const TrustBar: React.FC = () => {
       label: 'Custom B2B Specifications',
       sub: 'Project-Specific Quotations',
       icon: (
-        <svg className="w-6 h-6 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-6 h-6 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
         </svg>
       ),

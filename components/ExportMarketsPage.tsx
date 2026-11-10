@@ -73,7 +73,7 @@ const ExportMarketsPage: React.FC<Props> = ({ onQuoteClick }) => {
       <section className="bg-navy text-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <span className="text-gold font-bold text-xs uppercase tracking-[0.25em] block mb-3">
+            <span className="text-gold-light font-bold text-xs uppercase tracking-[0.25em] block mb-3">
               Domestic &amp; International B2B Supply
             </span>
             <h1 className="text-4xl md:text-5xl font-extrabold mb-6 leading-tight">

@@ -199,7 +199,7 @@ const BlogHub: React.FC<BlogHubProps> = ({ onSelectPost, onQuoteClick }) => {
       {/* Bottom CTA */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-navy rounded-2xl p-8 sm:p-12 text-white text-center shadow-xl">
-          <span className="text-gold font-bold text-xs uppercase tracking-widest mb-2 block">
+          <span className="text-gold-light font-bold text-xs uppercase tracking-widest mb-2 block">
             Custom Project Scoping
           </span>
           <h2 className="text-2xl sm:text-3xl font-extrabold mb-4">

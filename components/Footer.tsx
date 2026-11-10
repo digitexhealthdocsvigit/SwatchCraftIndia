@@ -19,10 +19,10 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, onDownloadClick }) => {
                   S
                 </div>
                 <span className="text-2xl font-extrabold tracking-tight text-white">
-                  SAMPLING<span className="text-gold">HUB</span>
+                  SAMPLING<span className="text-gold-light">HUB</span>
                 </span>
               </div>
-              <span className="text-[10px] tracking-[0.18em] text-gold font-semibold uppercase mt-1">
+              <span className="text-[10px] tracking-[0.18em] text-gold-light font-semibold uppercase mt-1">
                 OEM Fabric Sampling Solutions
               </span>
             </button>
@@ -33,13 +33,13 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, onDownloadClick }) => {
               <p className="text-white font-semibold">Digitex Studio (SamplingHub)</p>
               <p>402, 4th Floor, Swojas House, Near Rambaug Lane No. 4,</p>
               <p>Kalyan Road, Bhiwandi - 421302, Dist. Thane, MH, India</p>
-              <p className="pt-1 text-gold font-medium">+91 9004962871 | digitex.studio@gmail.com</p>
+              <p className="pt-1 text-gold-light font-medium">+91 9004962871 | digitex.studio@gmail.com</p>
             </div>
           </div>
 
           {/* Column 2: Product Lines */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-widest text-gold mb-5">Product Formats</h4>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-gold-light mb-5">Product Formats</h4>
             <ul className="space-y-2.5 text-sm text-gray-400">
               <li><button onClick={() => onNavigate('product-wallpaper')} className="hover:text-white transition-colors text-left">Wallpaper Sample Books</button></li>
               <li><button onClick={() => onNavigate('product-upholstery')} className="hover:text-white transition-colors text-left">Upholstery Swatch Books</button></li>
@@ -53,7 +53,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, onDownloadClick }) => {
 
           {/* Column 3: Company & Capabilities */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-widest text-gold mb-5">Company & Operations</h4>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-gold-light mb-5">Company & Operations</h4>
             <ul className="space-y-2.5 text-sm text-gray-400">
               <li><button onClick={() => onNavigate('about')} className="hover:text-white transition-colors text-left">About SamplingHub</button></li>
               <li><button onClick={() => onNavigate('manufacturing')} className="hover:text-white transition-colors text-left">Production Process</button></li>
@@ -67,7 +67,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, onDownloadClick }) => {
 
           {/* Column 4: Export & Buyer Resources */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-widest text-gold mb-5">Buyer Resources</h4>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-gold-light mb-5">Buyer Resources</h4>
             <p className="text-gray-400 text-xs leading-relaxed mb-4">
               Download our B2B Technical Specification Guide covering board options, binding hardware, swatch layouts, and quotation parameters.
             </p>
@@ -77,13 +77,13 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, onDownloadClick }) => {
                 className="w-full bg-white/10 hover:bg-gold hover:text-navy text-white border border-white/15 font-bold py-3 px-4 rounded-lg text-xs uppercase tracking-wider transition-all mb-6 flex items-center justify-center gap-2"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3 -3v-1m-4 -4l-4 4m0 0l-4 -4m4 4V4" />
                 </svg>
                 Download Spec Sheet
               </button>
             )}
             <div className="bg-white/5 rounded-lg p-4 border border-white/10">
-              <p className="text-[11px] font-bold text-gold uppercase tracking-wider mb-1">Business Hours (IST)</p>
+              <p className="text-[11px] font-bold text-gold-light uppercase tracking-wider mb-1">Business Hours (IST)</p>
               <p className="text-xs text-gray-300">Mon – Sat: 9:30 AM – 6:30 PM IST</p>
               <p className="text-[11px] text-gray-400 mt-1">Export & Domestic B2B Desk</p>
             </div>
