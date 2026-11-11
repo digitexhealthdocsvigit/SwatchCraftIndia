@@ -13,9 +13,12 @@ import Contact from './components/Contact.tsx';
 import Footer from './components/Footer.tsx';
 import LeadCaptureModal from './components/LeadCaptureModal.tsx';
 import WhatsAppFloatingCTA from './components/WhatsAppFloatingCTA.tsx';
-import LegalPage from './components/LegalPage.tsx';
-import BlogHub from './components/BlogHub.tsx';
-import BlogPost, { BlogPostData } from './components/BlogPost.tsx';
+import type { BlogPostData } from './components/BlogPost.tsx';
+
+// Content-only routes are split into their own chunks so the homepage entry bundle stays lean.
+const LegalPage = lazy(() => import('./components/LegalPage.tsx'));
+const BlogHub = lazy(() => import('./components/BlogHub.tsx'));
+const BlogPost = lazy(() => import('./components/BlogPost.tsx'));
 
 import ProductsOverview from './components/ProductsOverview.tsx';
 import ProductWallpaperCatalog from './components/ProductWallpaperCatalog.tsx';
@@ -329,7 +332,7 @@ const App: React.FC = () => {
                 </button>
                 <button
                   onClick={() => navigateToView('products-overview')}
-                  className="bg-gold text-navy px-6 py-3 rounded-lg font-bold text-sm hover:bg-gold/90 transition-all"
+                  className="bg-gold text-white px-6 py-3 rounded-lg font-bold text-sm hover:bg-gold/90 transition-all"
                 >
                   Browse Product Formats
                 </button>
@@ -390,9 +393,9 @@ const App: React.FC = () => {
                           </svg>
                         </div>
                         <div>
-                          <h4 className="font-bold text-navy text-sm uppercase tracking-wider">
+                          <h3 className="font-bold text-navy text-sm uppercase tracking-wider">
                             Thane-Bhiwandi Coordination Office
-                          </h4>
+                          </h3>
                           <p className="text-gray-500 text-sm mt-1">
                             402, 4th Floor, Swojas House, Near Rambaug Lane No. 4, Kalyan Road, Bhiwandi - 421302, Dist. Thane, MH, India
                           </p>
@@ -405,9 +408,9 @@ const App: React.FC = () => {
                           </svg>
                         </div>
                         <div>
-                          <h4 className="font-bold text-navy text-sm uppercase tracking-wider">
+                          <h3 className="font-bold text-navy text-sm uppercase tracking-wider">
                             Direct B2B Inquiry Desk
-                          </h4>
+                          </h3>
                           <p className="text-gray-500 text-sm mt-1">
                             digitex.studio@gmail.com | +91 9004962871
                           </p>
@@ -427,7 +430,7 @@ const App: React.FC = () => {
   const isAdminRoute = currentView === 'admin' || currentView === 'admin-login';
 
   return (
-    <div className="min-h-screen flex flex-col selection:bg-gold selection:text-navy">
+    <div className="min-h-screen flex flex-col selection:bg-gold selection:text-white">
       {!isAdminRoute && (
         <Header
           onNavigate={navigateToView}
@@ -436,7 +439,9 @@ const App: React.FC = () => {
           onDownloadClick={() => openModal('download')}
         />
       )}
-      <main className="flex-grow">{renderContent()}</main>
+      <main className="flex-grow">
+        <Suspense fallback={null}>{renderContent()}</Suspense>
+      </main>
       {!isAdminRoute && (
         <Footer onNavigate={navigateToView} onDownloadClick={() => openModal('download')} />
       )}

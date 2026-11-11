@@ -84,7 +84,7 @@ const ExportMarketsPage: React.FC<Props> = ({ onQuoteClick }) => {
             </p>
             <button
               onClick={onQuoteClick}
-              className="bg-gold hover:bg-gold/90 text-navy font-bold px-8 py-4 rounded-lg text-xs uppercase tracking-wider shadow-lg transition-all"
+              className="bg-gold hover:bg-gold/90 text-white font-bold px-8 py-4 rounded-lg text-xs uppercase tracking-wider shadow-lg transition-all"
             >
               Request an Export / B2B Quotation
             </button>
@@ -181,7 +181,7 @@ const ExportMarketsPage: React.FC<Props> = ({ onQuoteClick }) => {
             <div className="md:col-span-4 text-center md:text-right">
               <button
                 onClick={onQuoteClick}
-                className="w-full md:w-auto bg-gold hover:bg-gold/90 text-navy font-bold px-8 py-4 rounded-xl text-xs uppercase tracking-wider shadow-lg transition-all"
+                className="w-full md:w-auto bg-gold hover:bg-gold/90 text-white font-bold px-8 py-4 rounded-xl text-xs uppercase tracking-wider shadow-lg transition-all"
               >
                 Request Project Quote
               </button>

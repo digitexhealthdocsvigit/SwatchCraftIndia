@@ -12,7 +12,7 @@ const NotFound: React.FC<Props> = ({ onNavigate }) => {
         <div className="mb-12 relative">
           <h1 className="text-[150px] font-black text-gray-50 leading-none select-none">404</h1>
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="bg-gold text-navy text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-[0.3em] shadow-xl">Resource Not Found</span>
+            <span className="bg-gold text-white text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-[0.3em] shadow-xl">Resource Not Found</span>
           </div>
         </div>
         <h2 className="text-3xl font-black text-navy uppercase tracking-tighter mb-6">Missing Specification</h2>

@@ -13,7 +13,7 @@ const WhatsAppFloatingCTA: React.FC = () => {
         <div className="mb-4 w-72 bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden animate-in slide-in-from-bottom-5 duration-300">
           <div className="bg-[#075E54] p-6 text-white">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gold rounded-full flex items-center justify-center font-black text-navy text-xs">
+              <div className="w-10 h-10 bg-gold rounded-full flex items-center justify-center font-black text-white text-xs">
                 SH
               </div>
               <div>
@@ -51,9 +51,6 @@ const WhatsAppFloatingCTA: React.FC = () => {
         aria-label="Contact on WhatsApp"
         className="w-16 h-16 bg-[#25D366] text-navy rounded-full shadow-2xl flex items-center justify-center hover:scale-110 transition-transform active:scale-95 group relative"
       >
-        <span className="absolute -top-2 -left-2 bg-red-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full animate-bounce shadow-md">
-          1
-        </span>
         {isOpen ? (
           <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />

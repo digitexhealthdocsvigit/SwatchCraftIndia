@@ -50,7 +50,7 @@ const TrustBar: React.FC = () => {
                 {item.icon}
               </div>
               <div>
-                <h3 className="font-bold text-white text-sm sm:text-base leading-tight">{item.label}</h3>
+                <p className="font-bold text-white text-sm sm:text-base leading-tight">{item.label}</p>
                 <p className="text-xs text-gray-400 mt-0.5">{item.sub}</p>
               </div>
             </div>

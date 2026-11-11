@@ -35,7 +35,7 @@ const Hero: React.FC<HeroProps> = ({ onQuoteClick, onSampleClick, onDownloadClic
             <div className="flex flex-col sm:flex-row gap-3.5 mb-8">
               <button
                 onClick={onQuoteClick}
-                className="bg-gold hover:bg-gold/90 text-navy font-bold px-7 py-4 rounded-lg text-sm uppercase tracking-wider transition-all shadow-md hover:shadow-lg text-center"
+                className="bg-gold hover:bg-gold/90 text-white font-bold px-7 py-4 rounded-lg text-sm uppercase tracking-wider transition-all shadow-md hover:shadow-lg text-center"
               >
                 Request Custom Quote
               </button>

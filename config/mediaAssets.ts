@@ -1,3 +1,14 @@
+export const RESPONSIVE_IMAGE_WIDTHS = [480, 960, 1440] as const;
+
+/**
+ * Responsive WebP candidates generated from the master JPEGs. Widths that do not
+ * exist for an asset fall back to the nearest generated size at build time.
+ */
+export function responsiveSrcSet(src: string): string {
+  const base = src.replace(/\.(jpe?g|webp)$/i, '');
+  return RESPONSIVE_IMAGE_WIDTHS.map((width) => `${base}-${width}.webp ${width}w`).join(', ');
+}
+
 export interface MediaItem {
   type: 'image' | 'video';
   src: string;

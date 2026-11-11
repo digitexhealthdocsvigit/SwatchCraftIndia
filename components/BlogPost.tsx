@@ -93,7 +93,7 @@ const BlogPost: React.FC<BlogPostProps> = ({ post, onBack, onQuoteClick }) => {
               <div className="flex flex-wrap gap-4">
                 <button
                   onClick={onQuoteClick}
-                  className="px-7 py-3.5 bg-gold text-navy font-bold rounded-lg uppercase tracking-wider text-xs hover:bg-gold/90 transition-all shadow-md"
+                  className="px-7 py-3.5 bg-gold text-white font-bold rounded-lg uppercase tracking-wider text-xs hover:bg-gold/90 transition-all shadow-md"
                 >
                   Request Custom Quotation
                 </button>

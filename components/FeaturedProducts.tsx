@@ -1,6 +1,6 @@
 import React from 'react';
 import { ViewState } from '../App.tsx';
-import { STUDIO_MEDIA, createStudioPlaceholderSvg } from '../config/mediaAssets.ts';
+import { STUDIO_MEDIA, createStudioPlaceholderSvg, responsiveSrcSet } from '../config/mediaAssets.ts';
 
 interface FeaturedProductsProps {
   onSelectProduct: (view: ViewState) => void;
@@ -138,7 +138,7 @@ const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
                   className="relative aspect-[4/3] bg-navy/5 overflow-hidden cursor-pointer border-b border-gray-100"
                 >
                   <picture className="w-full h-full block">
-                    <source srcSet={item.media.src.replace(/\.jpg$/, '.webp')} type="image/webp" />
+                    <source srcSet={responsiveSrcSet(item.media.src)} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px" type="image/webp" />
                     <img
                       src={item.media.src}
                       alt={item.media.alt}
@@ -204,7 +204,7 @@ const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
                   </button>
                   <button
                     onClick={() => onSelectProduct(item.id)}
-                    className="bg-navy hover:bg-gold text-white hover:text-navy text-xs font-bold px-3.5 py-2 rounded-lg transition-colors"
+                    className="bg-navy hover:bg-gold text-white hover:text-white text-xs font-bold px-3.5 py-2 rounded-lg transition-colors"
                   >
                     Specs →
                   </button>

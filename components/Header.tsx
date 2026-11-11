@@ -44,7 +44,7 @@ const Header: React.FC<HeaderProps> = ({ onNavigate, currentView, onQuoteClick, 
           <div className="flex items-center">
             <button onClick={() => handleNav('home')} className="flex flex-col text-left focus:outline-none group">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-navy rounded flex items-center justify-center text-gold font-bold text-lg group-hover:bg-gold group-hover:text-navy transition-colors">
+                <div className="w-8 h-8 bg-navy rounded flex items-center justify-center text-gold-light font-bold text-lg group-hover:bg-gold group-hover:text-white transition-colors">
                   S
                 </div>
                 <span className="text-xl md:text-2xl font-extrabold tracking-tight text-navy">
@@ -149,7 +149,7 @@ const Header: React.FC<HeaderProps> = ({ onNavigate, currentView, onQuoteClick, 
             </button>
             <button
               onClick={onQuoteClick}
-              className="bg-gold hover:bg-gold/90 text-navy font-bold px-5 py-2.5 rounded-lg text-xs uppercase tracking-wider transition-all shadow-sm hover:shadow"
+              className="bg-gold hover:bg-gold/90 text-white font-bold px-5 py-2.5 rounded-lg text-xs uppercase tracking-wider transition-all shadow-sm hover:shadow"
             >
               Request Quote
             </button>
@@ -205,7 +205,7 @@ const Header: React.FC<HeaderProps> = ({ onNavigate, currentView, onQuoteClick, 
           <div className="pt-4 space-y-2 border-t border-gray-100">
             <button
               onClick={() => { setIsOpen(false); onQuoteClick(); }}
-              className="block w-full text-center bg-gold text-navy font-bold py-3 rounded-lg text-xs uppercase tracking-wider shadow-md"
+              className="block w-full text-center bg-gold text-white font-bold py-3 rounded-lg text-xs uppercase tracking-wider shadow-md"
             >
               Request Custom Quote
             </button>

@@ -80,7 +80,7 @@ const AdminLaunchCenter: React.FC = () => {
                 key={tab}
                 onClick={() => setActiveTab(tab as TabType)}
                 className={`px-4 py-2 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${
-                  activeTab === tab ? 'bg-gold text-navy shadow-lg' : 'bg-white/10 hover:bg-white/20 text-white'
+                  activeTab === tab ? 'bg-gold text-white shadow-lg' : 'bg-white/10 hover:bg-white/20 text-white'
                 }`}
               >
                 {tab}
@@ -139,7 +139,7 @@ const AdminLaunchCenter: React.FC = () => {
                           className={`flex-grow py-2 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${
                             generatedImages[shot.id] 
                               ? 'bg-navy text-white hover:bg-teal' 
-                              : 'bg-gold text-navy hover:shadow-md'
+                              : 'bg-gold text-white hover:shadow-md'
                           } disabled:opacity-50`}
                         >
                           {generatedImages[shot.id] ? 'Regenerate' : 'Generate Visual'}

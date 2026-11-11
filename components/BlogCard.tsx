@@ -14,7 +14,7 @@ const BlogCard: React.FC<BlogCardProps> = ({ post, onSelect }) => {
     >
       <div className="h-44 bg-navy relative overflow-hidden flex flex-col justify-between p-6">
         <div className="flex justify-between items-center relative z-10">
-          <span className="bg-gold text-navy text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest">
+          <span className="bg-gold text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest">
             {post.tag}
           </span>
           <span className="text-[11px] font-semibold text-gray-300">{post.readTime}</span>

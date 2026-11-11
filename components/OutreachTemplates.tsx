@@ -85,7 +85,7 @@ ${APPROVED_BUSINESS_POSITIONING}`,
                 </div>
                 <button
                   onClick={() => copyToClipboard(`Subject: ${tpl.subject}\n\n${tpl.body}`)}
-                  className="bg-navy text-white text-xs font-bold px-5 py-2.5 rounded-lg uppercase tracking-wider hover:bg-gold hover:text-navy transition-colors"
+                  className="bg-navy text-white text-xs font-bold px-5 py-2.5 rounded-lg uppercase tracking-wider hover:bg-gold hover:text-white transition-colors"
                 >
                   Copy Template
                 </button>

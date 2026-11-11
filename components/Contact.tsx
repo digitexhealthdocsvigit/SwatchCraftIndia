@@ -171,6 +171,7 @@ const Contact: React.FC<ContactProps> = ({ isCompact = false }) => {
                 Product Format
               </label>
               <select
+                aria-label="Product Format"
                 value={productCategory}
                 onChange={(e) => setProductCategory(e.target.value)}
                 className="w-full px-3.5 py-2.5 bg-softgray border border-gray-200 rounded-lg focus:outline-none focus:border-gold text-sm"
@@ -189,6 +190,7 @@ const Contact: React.FC<ContactProps> = ({ isCompact = false }) => {
                 Batch Requirement
               </label>
               <select
+                aria-label="Batch Requirement"
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
                 className="w-full px-3.5 py-2.5 bg-softgray border border-gray-200 rounded-lg focus:outline-none focus:border-gold text-sm"
@@ -218,7 +220,7 @@ const Contact: React.FC<ContactProps> = ({ isCompact = false }) => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 bg-gold hover:bg-gold/90 text-navy font-bold rounded-lg shadow transition-all uppercase tracking-wider text-xs"
+            className="w-full py-3.5 bg-gold hover:bg-gold/90 text-white font-bold rounded-lg shadow transition-all uppercase tracking-wider text-xs"
           >
             {loading ? 'Submitting RFQ...' : 'Submit Custom Quote Request'}
           </button>
@@ -356,6 +358,7 @@ const Contact: React.FC<ContactProps> = ({ isCompact = false }) => {
                     Product Format
                   </label>
                   <select
+                aria-label="Product Format"
                     value={productCategory}
                     onChange={(e) => setProductCategory(e.target.value)}
                     className="w-full px-4 py-3 bg-softgray border border-gray-200 rounded-lg focus:outline-none focus:border-gold text-sm"
@@ -374,6 +377,7 @@ const Contact: React.FC<ContactProps> = ({ isCompact = false }) => {
                     Batch Requirement
                   </label>
                   <select
+                aria-label="Batch Requirement"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
                     className="w-full px-4 py-3 bg-softgray border border-gray-200 rounded-lg focus:outline-none focus:border-gold text-sm"
@@ -389,6 +393,7 @@ const Contact: React.FC<ContactProps> = ({ isCompact = false }) => {
                     Destination Country
                   </label>
                   <select
+                aria-label="Destination Country"
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
                     className="w-full px-4 py-3 bg-softgray border border-gray-200 rounded-lg focus:outline-none focus:border-gold text-sm"
@@ -429,7 +434,7 @@ const Contact: React.FC<ContactProps> = ({ isCompact = false }) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-4 bg-gold hover:bg-gold/90 text-navy font-bold rounded-lg shadow-md transition-all uppercase tracking-wider text-xs"
+                className="w-full py-4 bg-gold hover:bg-gold/90 text-white font-bold rounded-lg shadow-md transition-all uppercase tracking-wider text-xs"
               >
                 {loading ? 'Submitting RFQ...' : 'Send Custom Quotation Request'}
               </button>

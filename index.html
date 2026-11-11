@@ -15,6 +15,7 @@
     <meta name="ICBM" content="19.2813, 73.0483" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href="https://www.samplinghub.world/" />
+    <link rel="ard" href="/.well-known/ard.json" />
 
     <!-- Open Graph / Social Sharing -->
     <meta property="og:type" content="website" />
@@ -82,24 +83,33 @@
       }
     </script>
 
-    <!-- LCP Asset Preload -->
-    <link rel="preload" as="image" href="/images/wallpaper-catalog-book.webp" type="image/webp" fetchpriority="high" />
+    <!-- LCP asset: responsive WebP matching the hero <picture> source set -->
+    <link
+      rel="preload"
+      as="image"
+      href="/images/wallpaper-catalog-book-960.webp"
+      type="image/webp"
+      imagesrcset="/images/wallpaper-catalog-book-480.webp 480w, /images/wallpaper-catalog-book-960.webp 960w, /images/wallpaper-catalog-book-1440.webp 1440w"
+      imagesizes="(max-width: 1024px) 100vw, 460px"
+      fetchpriority="high"
+    />
 
-    <!-- Fonts -->
+    <!-- Fonts: single stylesheet link (no inline handlers, so the enforced CSP can keep script-src 'self') -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'" />
-    <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
-    </noscript>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    />
   </head>
   <body class="bg-white text-charcoal antialiased">
-    <div id="root">
-      <!-- Static Semantic Content for Search Crawlers & Non-JS Agents -->
+    <div id="root"></div>
+    <noscript>
+      <!-- Static semantic content for non-JS crawlers and agents. Kept out of #root so React's
+           first render cannot replace (and visibly shift) already-painted content. -->
       <main style="max-width: 1120px; margin: 0 auto; padding: 2.5rem 1.25rem; font-family: Inter, system-ui, sans-serif; color: #1A1A1A; line-height: 1.65;">
         <header style="border-bottom: 1px solid #E5E7EB; padding-bottom: 1.5rem; margin-bottom: 2rem;">
-          <p style="font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #C9A96E; margin: 0 0 0.5rem;">
+          <p style="font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #6E5533; margin: 0 0 0.5rem;">
             SamplingHub • Digitex Studio • Thane-Bhiwandi, Maharashtra, India • Established 2011
           </p>
           <h1 style="font-size: 2.25rem; font-weight: 800; color: #0F172A; margin: 0 0 0.75rem;">
@@ -137,7 +147,7 @@
           </p>
         </section>
       </main>
-    </div>
+    </noscript>
     <script type="module" src="/index.tsx"></script>
   </body>
 </html>

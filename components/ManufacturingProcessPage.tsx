@@ -1,5 +1,5 @@
 import React from 'react';
-import { STUDIO_MEDIA, createStudioPlaceholderSvg } from '../config/mediaAssets.ts';
+import { STUDIO_MEDIA, createStudioPlaceholderSvg, responsiveSrcSet } from '../config/mediaAssets.ts';
 
 interface Props {
   onQuoteClick: () => void;
@@ -137,7 +137,7 @@ const ManufacturingProcessPage: React.FC<Props> = ({ onQuoteClick }) => {
           </div>
           <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
             <picture className="w-full h-80 block">
-              <source srcSet={STUDIO_MEDIA.upholsteryBookSecondary.src.replace(/\.jpg$/, '.webp')} type="image/webp" />
+              <source srcSet={responsiveSrcSet(STUDIO_MEDIA.upholsteryBookSecondary.src)} sizes="(max-width: 1024px) 100vw, 800px" type="image/webp" />
               <img
                 src={STUDIO_MEDIA.upholsteryBookSecondary.src}
                 alt={STUDIO_MEDIA.upholsteryBookSecondary.alt}
@@ -176,7 +176,7 @@ const ManufacturingProcessPage: React.FC<Props> = ({ onQuoteClick }) => {
         </h2>
         <button
           onClick={onQuoteClick}
-          className="px-10 py-5 bg-gold text-navy font-black rounded-lg text-lg shadow-xl hover:scale-105 transition-transform uppercase tracking-wider"
+          className="px-10 py-5 bg-gold text-white font-black rounded-lg text-lg shadow-xl hover:scale-105 transition-transform uppercase tracking-wider"
         >
           Request a Project Quotation
         </button>

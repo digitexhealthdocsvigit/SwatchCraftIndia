@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { STUDIO_MEDIA, createStudioPlaceholderSvg, MediaItem } from '../config/mediaAssets.ts';
+import { STUDIO_MEDIA, createStudioPlaceholderSvg, MediaItem, responsiveSrcSet } from '../config/mediaAssets.ts';
 
 interface Props {
   onQuoteClick: () => void;
@@ -140,7 +140,7 @@ const PortfolioPage: React.FC<Props> = ({ onQuoteClick }) => {
               onClick={() => setFilter(c.key)}
               className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest transition-all ${
                 filter === c.key
-                  ? 'bg-gold text-navy shadow-md'
+                  ? 'bg-gold text-white shadow-md'
                   : 'bg-softgray text-gray-500 hover:bg-gray-200'
               }`}
             >
@@ -159,7 +159,7 @@ const PortfolioPage: React.FC<Props> = ({ onQuoteClick }) => {
               <div>
                 <div className="aspect-[4/3] bg-navy/10 relative overflow-hidden border-b border-gray-200">
                   <picture className="w-full h-full block">
-                    <source srcSet={item.media.src.replace(/\.jpg$/, '.webp')} type="image/webp" />
+                    <source srcSet={responsiveSrcSet(item.media.src)} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px" type="image/webp" />
                     <img
                       src={item.media.src}
                       alt={item.media.alt}
@@ -197,7 +197,7 @@ const PortfolioPage: React.FC<Props> = ({ onQuoteClick }) => {
               <div className="px-7 pb-7">
                 <button
                   onClick={onQuoteClick}
-                  className="w-full py-3 bg-navy text-white text-xs font-bold uppercase rounded-lg hover:bg-gold hover:text-navy transition-colors"
+                  className="w-full py-3 bg-navy text-white text-xs font-bold uppercase rounded-lg hover:bg-gold hover:text-white transition-colors"
                 >
                   Request Quote for This Format
                 </button>

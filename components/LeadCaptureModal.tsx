@@ -359,7 +359,7 @@ QUOTATION & ORDER COORDINATION
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3.5 bg-gold hover:bg-gold/90 disabled:opacity-60 text-navy font-bold rounded-lg shadow-md transition-all uppercase tracking-wider text-xs mt-2"
+                className="w-full py-3.5 bg-gold hover:bg-gold/90 disabled:opacity-60 text-white font-bold rounded-lg shadow-md transition-all uppercase tracking-wider text-xs mt-2"
               >
                 {isSubmitting && 'Submitting Request...'}
                 {!isSubmitting && formType === 'quote' && 'Submit RFQ Inquiry'}

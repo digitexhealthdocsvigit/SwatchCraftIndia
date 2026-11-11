@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ViewState } from '../App.tsx';
-import { STUDIO_MEDIA, createStudioPlaceholderSvg, MediaItem } from '../config/mediaAssets.ts';
+import { STUDIO_MEDIA, createStudioPlaceholderSvg, MediaItem, responsiveSrcSet } from '../config/mediaAssets.ts';
 
 interface Props {
   onNavigate: (view: ViewState) => void;
@@ -165,7 +165,7 @@ const ProductsOverview: React.FC<Props> = ({ onNavigate, onQuoteClick, onSampleP
           <div className="flex flex-wrap gap-4">
             <button
               onClick={onQuoteClick}
-              className="px-7 py-3.5 bg-gold hover:bg-gold/90 text-navy font-bold rounded-lg uppercase tracking-wider text-xs transition-all"
+              className="px-7 py-3.5 bg-gold hover:bg-gold/90 text-white font-bold rounded-lg uppercase tracking-wider text-xs transition-all"
             >
               Request Custom Quote
             </button>
@@ -221,7 +221,7 @@ const ProductsOverview: React.FC<Props> = ({ onNavigate, onQuoteClick, onSampleP
                     className="aspect-[4/3] bg-navy/5 relative overflow-hidden cursor-pointer border-b border-gray-100"
                   >
                     <picture className="w-full h-full block">
-                      <source srcSet={p.media.src.replace(/\.jpg$/, '.webp')} type="image/webp" />
+                      <source srcSet={responsiveSrcSet(p.media.src)} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px" type="image/webp" />
                       <img
                         src={p.media.src}
                         alt={p.media.alt}
@@ -286,7 +286,7 @@ const ProductsOverview: React.FC<Props> = ({ onNavigate, onQuoteClick, onSampleP
                   </button>
                   <button
                     onClick={onQuoteClick}
-                    className="px-4 py-3 bg-gold hover:bg-gold/90 text-navy text-xs font-bold uppercase tracking-wider rounded-lg transition-colors"
+                    className="px-4 py-3 bg-gold hover:bg-gold/90 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors"
                   >
                     Quote
                   </button>

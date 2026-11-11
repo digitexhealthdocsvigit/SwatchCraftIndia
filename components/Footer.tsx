@@ -15,7 +15,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, onDownloadClick }) => {
           <div>
             <button onClick={() => onNavigate('home')} className="flex flex-col text-left mb-5 focus:outline-none">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 bg-gold rounded flex items-center justify-center text-navy font-bold text-base">
+                <div className="w-7 h-7 bg-gold rounded flex items-center justify-center text-white font-bold text-base">
                   S
                 </div>
                 <span className="text-2xl font-extrabold tracking-tight text-white">
@@ -74,7 +74,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, onDownloadClick }) => {
             {onDownloadClick && (
               <button
                 onClick={onDownloadClick}
-                className="w-full bg-white/10 hover:bg-gold hover:text-navy text-white border border-white/15 font-bold py-3 px-4 rounded-lg text-xs uppercase tracking-wider transition-all mb-6 flex items-center justify-center gap-2"
+                className="w-full bg-white/10 hover:bg-gold hover:text-white text-white border border-white/15 font-bold py-3 px-4 rounded-lg text-xs uppercase tracking-wider transition-all mb-6 flex items-center justify-center gap-2"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3 -3v-1m-4 -4l-4 4m0 0l-4 -4m4 4V4" />
@@ -85,12 +85,12 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, onDownloadClick }) => {
             <div className="bg-white/5 rounded-lg p-4 border border-white/10">
               <p className="text-[11px] font-bold text-gold-light uppercase tracking-wider mb-1">Business Hours (IST)</p>
               <p className="text-xs text-gray-300">Mon – Sat: 9:30 AM – 6:30 PM IST</p>
-              <p className="text-[11px] text-gray-400 mt-1">Export & Domestic B2B Desk</p>
+              <p className="text-[11px] text-gray-300 mt-1">Export & Domestic B2B Desk</p>
             </div>
           </div>
         </div>
 
-        <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center text-gray-500 text-xs gap-4">
+        <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center text-gray-400 text-xs gap-4">
           <p>© {new Date().getFullYear()} SamplingHub (Digitex Studio). All Rights Reserved.</p>
           <div className="flex flex-wrap items-center gap-6">
             <button onClick={() => onNavigate('privacy')} className="hover:text-white transition-colors">Privacy Policy</button>

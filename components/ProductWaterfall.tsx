@@ -103,7 +103,7 @@ const ProductWaterfall: React.FC<Props> = ({ onNavigate, onQuoteClick }) => {
             <div className="flex flex-col sm:flex-row gap-4 mb-8">
               <button
                 onClick={onQuoteClick}
-                className="flex-1 bg-gold hover:bg-gold/90 text-navy font-bold py-4 px-6 rounded-lg text-xs uppercase tracking-wider shadow-md transition-all text-center"
+                className="flex-1 bg-gold hover:bg-gold/90 text-white font-bold py-4 px-6 rounded-lg text-xs uppercase tracking-wider shadow-md transition-all text-center"
               >
                 Request Custom Waterfall Card Quote
               </button>

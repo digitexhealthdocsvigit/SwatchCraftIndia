@@ -1,5 +1,5 @@
 import React from 'react';
-import { STUDIO_MEDIA, createStudioPlaceholderSvg } from '../config/mediaAssets.ts';
+import { STUDIO_MEDIA, createStudioPlaceholderSvg, responsiveSrcSet } from '../config/mediaAssets.ts';
 
 interface GalleryProps {
   onFullPortfolio?: () => void;
@@ -75,7 +75,7 @@ const Gallery: React.FC<GalleryProps> = ({ onFullPortfolio }) => {
               className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-gray-200 bg-navy/5 cursor-pointer shadow-sm hover:shadow-lg transition-all"
             >
               <picture className="w-full h-full block">
-                <source srcSet={item.media.src.replace(/\.jpg$/, '.webp')} type="image/webp" />
+                <source srcSet={responsiveSrcSet(item.media.src)} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px" type="image/webp" />
                 <img
                   src={item.media.src}
                   alt={item.media.alt}
@@ -95,7 +95,7 @@ const Gallery: React.FC<GalleryProps> = ({ onFullPortfolio }) => {
                 />
               </picture>
               <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/35 to-transparent flex flex-col justify-end p-5">
-                <span className="text-[11px] font-bold text-gold uppercase tracking-wider">
+                <span className="text-[11px] font-bold text-gold-light uppercase tracking-wider">
                   {item.category}
                 </span>
                 <h3 className="text-base font-bold text-white mt-0.5">{item.title}</h3>

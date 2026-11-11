@@ -210,7 +210,7 @@ const BlogHub: React.FC<BlogHubProps> = ({ onSelectPost, onQuoteClick }) => {
           </p>
           <button
             onClick={onQuoteClick}
-            className="bg-gold hover:bg-gold/90 text-navy font-bold px-8 py-4 rounded-lg text-xs uppercase tracking-wider shadow-md transition-all"
+            className="bg-gold hover:bg-gold/90 text-white font-bold px-8 py-4 rounded-lg text-xs uppercase tracking-wider shadow-md transition-all"
           >
             Request Custom Quotation
           </button>

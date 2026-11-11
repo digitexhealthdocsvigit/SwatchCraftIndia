@@ -1,5 +1,5 @@
 import React from 'react';
-import { STUDIO_MEDIA, createStudioPlaceholderSvg } from '../config/mediaAssets.ts';
+import { STUDIO_MEDIA, createStudioPlaceholderSvg, responsiveSrcSet } from '../config/mediaAssets.ts';
 import { APPROVED_BUSINESS_POSITIONING } from '../utils/seoMetadata.ts';
 
 interface Props {
@@ -178,7 +178,7 @@ const AboutPage: React.FC<Props> = ({ onQuoteClick }) => {
               <div key={idx} className="rounded-xl overflow-hidden border border-gray-200 bg-softgray flex flex-col">
                 <div className="aspect-[4/3] bg-navy/5 relative overflow-hidden">
                   <picture className="w-full h-full block">
-                    <source srcSet={cap.media.src.replace(/\.jpg$/, '.webp')} type="image/webp" />
+                    <source srcSet={responsiveSrcSet(cap.media.src)} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px" type="image/webp" />
                     <img
                       src={cap.media.src}
                       alt={cap.media.alt}
@@ -219,7 +219,7 @@ const AboutPage: React.FC<Props> = ({ onQuoteClick }) => {
           </p>
           <button
             onClick={onQuoteClick}
-            className="px-10 py-5 bg-gold text-navy font-black rounded-xl text-lg shadow-2xl hover:scale-105 transition-transform uppercase tracking-widest"
+            className="px-10 py-5 bg-gold text-white font-black rounded-xl text-lg shadow-2xl hover:scale-105 transition-transform uppercase tracking-widest"
           >
             Request Custom Quotation
           </button>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, ZoomIn, Film, Image as ImageIcon } from 'lucide-react';
-import { MediaItem, createStudioPlaceholderSvg } from '../config/mediaAssets';
+import { MediaItem, createStudioPlaceholderSvg, responsiveSrcSet } from '../config/mediaAssets';
 
 interface ProductMediaCarouselProps {
   items: MediaItem[];
@@ -76,7 +76,13 @@ export const ProductMediaCarousel: React.FC<ProductMediaCarouselProps> = ({
           />
         ) : (
           <picture className="w-full h-full block">
-            <source srcSet={resolveWebpSrc(currentItem)} type="image/webp" />
+            {resolveWebpSrc(currentItem) && (
+              <source
+                srcSet={responsiveSrcSet(currentItem.src)}
+                sizes="(max-width: 1024px) 100vw, 460px"
+                type="image/webp"
+              />
+            )}
             <img
               src={resolveImageSrc(currentItem)}
               alt={currentItem.alt}
@@ -172,7 +178,7 @@ export const ProductMediaCarousel: React.FC<ProductMediaCarouselProps> = ({
                   </div>
                 ) : (
                   <picture className="w-full h-full block">
-                    <source srcSet={item.src.replace(/\.jpg$/, '.webp')} type="image/webp" />
+                    <source srcSet={responsiveSrcSet(item.src)} sizes="120px" type="image/webp" />
                     <img
                       src={resolveImageSrc(item)}
                       alt={item.alt}

@@ -1,93 +1,51 @@
 {
-  "id": "https://www.samplinghub.world",
-  "name": "SamplingHub",
-  "alternateName": "Digitex Studio",
-  "description": "India-based OEM fabric sampling solutions provider specialising in customised fabric sample books, swatch cards, waterfall hangers, sample headers, and textile presentation systems. Established in 2011 in Thane-Bhiwandi, Maharashtra, India.",
-  "url": "https://www.samplinghub.world",
-  "version": "1.0.0",
-  "contact": {
-    "organization": "Digitex Studio (SamplingHub)",
-    "email": "digitex.studio@gmail.com",
-    "phone": "+919004962871",
-    "address": {
-      "streetAddress": "402, 4th Floor, Swojas House, Near Rambaug Lane No. 4, Kalyan Road",
-      "addressLocality": "Bhiwandi",
-      "addressRegion": "Maharashtra",
-      "postalCode": "421302",
-      "addressCountry": "IN"
-    }
-  },
-  "resources": [
+  "specVersion": "0.91",
+  "entries": [
     {
-      "name": "LLM Context File",
+      "identifier": "urn:air:samplinghub:site:llms-txt",
+      "displayName": "SamplingHub Site Summary (llms.txt)",
       "type": "text/markdown",
       "url": "https://www.samplinghub.world/llms.txt",
-      "description": "Structured Markdown overview for AI agents and LLMs"
+      "description": "Machine-readable summary of SamplingHub's OEM fabric sampling formats, buyer resources and contact routes.",
+      "representativeQueries": [
+        "What does SamplingHub manufacture?",
+        "Custom fabric sample book supplier in India",
+        "OEM swatch book formats and specifications"
+      ]
     },
     {
-      "name": "Sitemap",
-      "type": "application/xml",
-      "url": "https://www.samplinghub.world/sitemap.xml",
-      "description": "XML sitemap containing all 18 public canonical routes"
-    },
-    {
-      "name": "Product Formats Overview",
+      "identifier": "urn:air:samplinghub:catalog:product-formats",
+      "displayName": "SamplingHub Product Format Catalogue",
       "type": "text/html",
       "url": "https://www.samplinghub.world/products",
-      "description": "Catalog of 7 custom OEM fabric presentation formats"
+      "description": "Catalogue of the seven core OEM textile and wallcovering presentation formats.",
+      "representativeQueries": [
+        "Wallpaper sample book formats",
+        "Upholstery swatch book specifications",
+        "Waterfall swatch hanger formats"
+      ]
     },
     {
-      "name": "Quotation & Specification Guide",
+      "identifier": "urn:air:samplinghub:guide:quotation-specification",
+      "displayName": "Quotation & Specification Guide",
       "type": "text/html",
       "url": "https://www.samplinghub.world/pricing",
-      "description": "B2B specification factors and custom quotation parameters"
+      "description": "Structural quotation factors and specification parameters for custom sampling projects.",
+      "representativeQueries": [
+        "Fabric sample book quotation factors",
+        "How is a custom swatch book priced?"
+      ]
     },
     {
-      "name": "Production Process",
-      "type": "text/html",
-      "url": "https://www.samplinghub.world/manufacturing-process",
-      "description": "5-stage sampling coordination and QC workflow"
-    },
-    {
-      "name": "Portfolio Showcase",
-      "type": "text/html",
-      "url": "https://www.samplinghub.world/portfolio",
-      "description": "Visual portfolio of custom fabric swatch presentations"
-    },
-    {
-      "name": "Export Markets",
-      "type": "text/html",
-      "url": "https://www.samplinghub.world/export-markets",
-      "description": "Export coordination and international logistics support"
-    },
-    {
-      "name": "About SamplingHub",
-      "type": "text/html",
-      "url": "https://www.samplinghub.world/about",
-      "description": "Company history and Thane-Bhiwandi coordination infrastructure"
-    },
-    {
-      "name": "Industry Blog",
-      "type": "text/html",
-      "url": "https://www.samplinghub.world/blog",
-      "description": "Technical sampling and swatch design articles"
-    },
-    {
-      "name": "Contact & RFQ",
+      "identifier": "urn:air:samplinghub:contact:rfq",
+      "displayName": "SamplingHub RFQ & Contact Desk",
       "type": "text/html",
       "url": "https://www.samplinghub.world/contact",
-      "description": "Technical RFQ submission and direct coordination desk"
+      "description": "Technical RFQ submission form and Thane-Bhiwandi coordination office details.",
+      "representativeQueries": [
+        "Request a fabric sample book quotation",
+        "SamplingHub contact details"
+      ]
     }
-  ],
-  "endpoints": [
-    {
-      "name": "Submit RFQ",
-      "method": "POST",
-      "path": "/api/rfq/submit",
-      "description": "Submit a custom B2B quotation request with textile specifications",
-      "contentType": "application/json"
-    }
-  ],
-  "privacyPolicy": "https://www.samplinghub.world/privacy",
-  "termsOfService": "https://www.samplinghub.world/terms"
+  ]
 }
