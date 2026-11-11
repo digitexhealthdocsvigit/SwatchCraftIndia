@@ -1,5 +1,4 @@
 {
-  "$schema": "https://agenticresource.org/schemas/ard-v1.json",
   "id": "https://www.samplinghub.world",
   "name": "SamplingHub",
   "alternateName": "Digitex Studio",
@@ -84,7 +83,7 @@
     {
       "name": "Submit RFQ",
       "method": "POST",
-      "path": "/api/rfq",
+      "path": "/api/rfq/submit",
       "description": "Submit a custom B2B quotation request with textile specifications",
       "contentType": "application/json"
     }
