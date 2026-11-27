@@ -23,6 +23,9 @@ import redactHandler from '../api/admin/events/redact.ts';
 import cleanupHandler from '../api/admin/events/cleanup.ts';
 import qualifyHandler from '../api/admin/qualify.ts';
 import attachmentsHandler from '../api/admin/attachments.ts';
+import uploadHandler from '../api/rfq/upload.ts';
+import uploadUrlHandler from '../api/rfq/upload-url.ts';
+import submitHandler from '../api/rfq/submit.ts';
 import { generateSessionToken } from '../api/_lib/auth.ts';
 import {
   addRFQ,
@@ -42,6 +45,9 @@ import {
   releaseRFQClaim,
   completeRFQClaim,
   __setTestAttachmentFailureHook,
+  isValidAttachmentStoragePath,
+  resetUploadRateLimit,
+  MAX_ATTACHMENT_SIZE_BYTES,
 } from '../api/_lib/store.ts';
 import {
   getPendingErasureRFQs,
@@ -2934,7 +2940,420 @@ async function run() {
   assert(secondPassRes.processed === 2 && secondPassRes.succeeded === 2, 'P2-2: Second pass clears final 2 RFQs');
   assert(secondPassRes.remaining === 0, 'P2-2: Accurately reports remaining=0 once backlog is drained');
 
-  console.log(`\n--- PROMPT 56 TEST RESULTS: ${passed} PASSED, ${failed} FAILED ---`);
+  // =========================================================================
+  // SECTION F.8: PROMPT 57 — P0-3 DIRECT-TO-STORAGE UPLOADS, PATH SECURITY & MEDIA HYGIENE
+  // =========================================================================
+  console.log('\n--- Section F.8: Prompt 57 P0-3 Signed Direct-to-Storage Uploads & Media Hygiene ---');
+  resetStore();
+  resetDealEventsForTests();
+  resetUploadRateLimit();
+
+  // F.8.1 Storage path validator unit checks
+  assert(
+    isValidAttachmentStoragePath('attachments/att-1700000000000-abc123.jpg') === true &&
+      isValidAttachmentStoragePath('attachments/att-1700000000000-xyz789.mp4') === true,
+    'P0-3: isValidAttachmentStoragePath accepts canonical scoped attachment paths'
+  );
+  assert(
+    isValidAttachmentStoragePath('../attachments/att-1700000000000-abc123.jpg') === false &&
+      isValidAttachmentStoragePath('attachments/../secret.jpg') === false &&
+      isValidAttachmentStoragePath('/attachments/att-1700000000000-abc123.jpg') === false &&
+      isValidAttachmentStoragePath('other-bucket/att-1700000000000-abc123.jpg') === false &&
+      isValidAttachmentStoragePath('attachments/att-1700000000000-abc123.svg') === false &&
+      isValidAttachmentStoragePath('attachments/att-1700000000000-abc123.exe') === false &&
+      isValidAttachmentStoragePath('attachments\\att-1700000000000-abc123.jpg') === false,
+    'P0-3: isValidAttachmentStoragePath rejects traversal, leading slash, wrong prefix, backslashes, and dangerous extensions'
+  );
+
+  // F.8.2 Upload intent validation (blocked extensions, MIME types, sizes, file counts, traversal)
+  for (const badExt of ['.exe', '.sh', '.php', '.svg', '.js', '.html']) {
+    const extRes = await invoke(uploadUrlHandler, {
+      method: 'POST',
+      url: '/api/rfq/upload-url',
+      body: {
+        fileName: `payload${badExt}`,
+        mimeType: 'image/jpeg',
+        fileSize: 102400,
+      },
+    });
+    assert(extRes.status === 400, `P0-3: Upload intent rejects disallowed extension ${badExt} with HTTP 400`);
+  }
+
+  const traversalNameRes = await invoke(uploadUrlHandler, {
+    method: 'POST',
+    url: '/api/rfq/upload-url',
+    body: {
+      fileName: '../../etc/passwd.jpg',
+      mimeType: 'image/jpeg',
+      fileSize: 10240,
+    },
+  });
+  assert(
+    traversalNameRes.status === 400 && traversalNameRes.json?.code === 'INVALID_FILENAME',
+    'P0-3: Upload intent rejects path traversal in fileName with HTTP 400'
+  );
+
+  const badMimeRes = await invoke(uploadUrlHandler, {
+    method: 'POST',
+    url: '/api/rfq/upload-url',
+    body: {
+      fileName: 'swatch.pdf',
+      mimeType: 'application/pdf',
+      fileSize: 50000,
+    },
+  });
+  assert(
+    badMimeRes.status === 400 && badMimeRes.json?.code === 'UNSUPPORTED_MIME_TYPE',
+    'P0-3: Upload intent rejects unsupported MIME type with HTTP 400'
+  );
+
+  const oversizedRes = await invoke(uploadUrlHandler, {
+    method: 'POST',
+    url: '/api/rfq/upload-url',
+    body: {
+      fileName: '4k-walkthrough.mp4',
+      mimeType: 'video/mp4',
+      fileSize: MAX_ATTACHMENT_SIZE_BYTES + 1,
+    },
+  });
+  assert(
+    oversizedRes.status === 400 && oversizedRes.json?.code === 'FILE_TOO_LARGE',
+    'P0-3: Upload intent rejects files > 25 MB with HTTP 400'
+  );
+
+  const zeroSizeRes = await invoke(uploadUrlHandler, {
+    method: 'POST',
+    url: '/api/rfq/upload-url',
+    body: {
+      fileName: 'empty.jpg',
+      mimeType: 'image/jpeg',
+      fileSize: 0,
+    },
+  });
+  assert(
+    zeroSizeRes.status === 400 && zeroSizeRes.json?.code === 'INVALID_FILE_SIZE',
+    'P0-3: Upload intent rejects zero/negative fileSize with HTTP 400'
+  );
+
+  const tooManyFilesRes = await invoke(uploadUrlHandler, {
+    method: 'POST',
+    url: '/api/rfq/upload-url',
+    body: {
+      fileName: 'photo6.jpg',
+      mimeType: 'image/jpeg',
+      fileSize: 102400,
+      fileCount: 6,
+    },
+  });
+  assert(
+    tooManyFilesRes.status === 400 && tooManyFilesRes.json?.code === 'MAX_FILES_EXCEEDED',
+    'P0-3: Upload intent rejects fileCount > 5 with HTTP 400'
+  );
+
+  const badBucketRes = await invoke(uploadUrlHandler, {
+    method: 'POST',
+    url: '/api/rfq/upload-url',
+    body: {
+      fileName: 'photo.jpg',
+      mimeType: 'image/jpeg',
+      fileSize: 102400,
+      bucket: 'public-assets',
+    },
+  });
+  assert(
+    badBucketRes.status === 400 && badBucketRes.json?.code === 'INVALID_BUCKET',
+    'P0-3: Upload intent rejects non-rfq-attachments bucket override with HTTP 400'
+  );
+
+  resetUploadRateLimit();
+
+  // F.8.3 Production fail-closed gate when Supabase is unconfigured
+  const prevNodeEnv = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'production';
+  delete process.env.SUPABASE_URL;
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  try {
+    const prodUnconfigRes = await invoke(uploadUrlHandler, {
+      method: 'POST',
+      url: '/api/rfq/upload-url',
+      body: {
+        fileName: 'swatch-hd.mp4',
+        mimeType: 'video/mp4',
+        fileSize: 12 * 1024 * 1024, // 12 MB
+      },
+    });
+    assert(
+      prodUnconfigRes.status === 503 && prodUnconfigRes.json?.code === 'STORAGE_UNCONFIGURED',
+      'P0-3: Upload intent fails closed (HTTP 503 STORAGE_UNCONFIGURED) in production without Supabase'
+    );
+  } finally {
+    process.env.NODE_ENV = prevNodeEnv;
+  }
+
+  // F.8.4 Signed direct-to-storage upload URL creation for 12 MB video (> 4.5 MB Vercel limit)
+  const origFetchP57 = global.fetch;
+  process.env.SUPABASE_URL = 'https://mock-p57.supabase.co';
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'mock-service-role-key-p57';
+  let presignRequestUrl = '';
+  try {
+    global.fetch = async (url, options = {}) => {
+      const urlStr = String(url);
+      if (urlStr.includes('/storage/v1/object/upload/sign/rfq-attachments/attachments/')) {
+        presignRequestUrl = urlStr;
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            url: `/object/upload/sign/rfq-attachments/${urlStr.split('/rfq-attachments/')[1]}?token=signed-jwt-tok-123`,
+            token: 'signed-jwt-tok-123',
+          }),
+        };
+      }
+      return { ok: true, status: 200, json: async () => [] };
+    };
+
+    const twelveMbBytes = 12 * 1024 * 1024; // 12 MB (> 4.5 MB Vercel body limit)
+    const signedRes = await invoke(uploadUrlHandler, {
+      method: 'POST',
+      url: '/api/rfq/upload-url',
+      body: {
+        fileName: 'Upholstery-Waterfall-Reference-12MB.mp4',
+        mimeType: 'video/mp4',
+        fileSize: twelveMbBytes,
+        fileCount: 1,
+      },
+    });
+
+    assert(signedRes.status === 200 && signedRes.json?.success === true, 'P0-3: 12 MB video presign request succeeds (HTTP 200)');
+    assert(signedRes.json?.mode === 'signed', 'P0-3: Presign returns mode="signed" when Supabase is configured');
+    assert(
+      signedRes.json?.bucket === 'rfq-attachments' &&
+        isValidAttachmentStoragePath(signedRes.json?.storagePath) &&
+        signedRes.json?.storagePath.endsWith('.mp4'),
+      'P0-3: Presign generates strictly scoped storagePath in rfq-attachments bucket'
+    );
+    assert(
+      typeof signedRes.json?.uploadUrl === 'string' &&
+        signedRes.json.uploadUrl.startsWith('https://mock-p57.supabase.co/storage/v1/object/upload/sign/rfq-attachments/attachments/') &&
+        signedRes.json.token === 'signed-jwt-tok-123',
+      'P0-3: Presign returns full signed Supabase Storage uploadUrl and token without transferring binary through Vercel function'
+    );
+    assert(
+      signedRes.json?.attachment?.sizeBytes === twelveMbBytes &&
+        signedRes.json?.attachment?.sizeFormatted === '12.0 MB' &&
+        presignRequestUrl.includes(signedRes.json.storagePath),
+      'P0-3: Presign returns complete 12.0 MB attachment metadata descriptor'
+    );
+
+    // Also verify action: 'presign' works on /api/rfq/upload directly
+    const legacyPresignRes = await invoke(uploadHandler, {
+      method: 'POST',
+      url: '/api/rfq/upload',
+      body: {
+        action: 'presign',
+        fileName: 'High-Res-Swatch-8MB.webp',
+        mimeType: 'image/webp',
+        fileSize: 8 * 1024 * 1024,
+      },
+    });
+    assert(
+      legacyPresignRes.status === 200 &&
+        legacyPresignRes.json?.mode === 'signed' &&
+        isValidAttachmentStoragePath(legacyPresignRes.json?.storagePath),
+      'P0-3: /api/rfq/upload with action="presign" also issues signed direct-to-storage upload target'
+    );
+  } finally {
+    global.fetch = origFetchP57;
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  }
+
+  // F.8.5 Upload IP Rate Limiting (20 requests per 15m per IP -> 21st rejected with 429)
+  resetUploadRateLimit();
+  let lastAllowedStatus = 0;
+  for (let i = 1; i <= 20; i++) {
+    const r = await invoke(uploadUrlHandler, {
+      method: 'POST',
+      url: '/api/rfq/upload-url',
+      headers: { 'x-forwarded-for': '203.0.113.77' },
+      body: {
+        fileName: `batch-${i}.jpg`,
+        mimeType: 'image/jpeg',
+        fileSize: 102400,
+      },
+    });
+    lastAllowedStatus = r.status;
+  }
+  const rateLimitedRes = await invoke(uploadUrlHandler, {
+    method: 'POST',
+    url: '/api/rfq/upload-url',
+    headers: { 'x-forwarded-for': '203.0.113.77' },
+    body: {
+      fileName: 'batch-21.jpg',
+      mimeType: 'image/jpeg',
+      fileSize: 102400,
+    },
+  });
+  assert(
+    lastAllowedStatus === 200 &&
+      rateLimitedRes.status === 429 &&
+      rateLimitedRes.json?.code === 'RATE_LIMITED' &&
+      Boolean(rateLimitedRes.headers['retry-after']),
+    'P0-3: Upload endpoint enforces per-IP rate limiting (HTTP 429 + Retry-After on 21st request)'
+  );
+  resetUploadRateLimit();
+
+  // F.8.6 POST /api/rfq/submit attachment security validation & direct-upload lifecycle
+  const traversalSubmitRes = await invoke(submitHandler, {
+    method: 'POST',
+    url: '/api/rfq/submit',
+    body: {
+      fullName: 'Security Buyer',
+      companyName: 'Traversal Test Co',
+      email: 'sec@example.com',
+      productType: 'Upholstery Swatch Books',
+      quantity: '250 Units',
+      attachments: [
+        {
+          id: 'att-traversal-1',
+          name: 'swatch.jpg',
+          type: 'image',
+          mimeType: 'image/jpeg',
+          sizeBytes: 204800,
+          sizeFormatted: '200.0 KB',
+          storagePath: '../../other-bucket/secret.jpg',
+        },
+      ],
+    },
+  });
+  assert(
+    traversalSubmitRes.status === 400 && traversalSubmitRes.json?.code === 'INVALID_STORAGE_PATH',
+    'P0-3: POST /api/rfq/submit rejects path traversal in attachment storagePath with HTTP 400'
+  );
+
+  const sixAttachmentsSubmitRes = await invoke(submitHandler, {
+    method: 'POST',
+    url: '/api/rfq/submit',
+    body: {
+      fullName: 'Security Buyer',
+      companyName: 'Too Many Files Co',
+      email: 'sec@example.com',
+      productType: 'Upholstery Swatch Books',
+      quantity: '250 Units',
+      attachments: Array.from({ length: 6 }, (_, i) => ({
+        id: `att-extra-${i}`,
+        name: `photo-${i}.jpg`,
+        type: 'image',
+        mimeType: 'image/jpeg',
+        sizeBytes: 10240,
+        sizeFormatted: '10.0 KB',
+        storagePath: `attachments/att-1700000000000-extra${i}.jpg`,
+      })),
+    },
+  });
+  assert(
+    sixAttachmentsSubmitRes.status === 400 && sixAttachmentsSubmitRes.json?.code === 'MAX_ATTACHMENTS_EXCEEDED',
+    'P0-3: POST /api/rfq/submit rejects > 5 attachments with HTTP 400'
+  );
+
+  // Full end-to-end direct upload -> RFQ submit -> Admin attachment access -> Erasure cleanup
+  const directIntentRes = await invoke(uploadUrlHandler, {
+    method: 'POST',
+    url: '/api/rfq/upload-url',
+    body: {
+      fileName: 'Waterfall-Showroom-Clip-15MB.mp4',
+      mimeType: 'video/mp4',
+      fileSize: 15 * 1024 * 1024,
+    },
+  });
+  assert(directIntentRes.status === 200 && directIntentRes.json?.attachment?.id, 'P0-3: Direct upload intent registers attachment metadata');
+  const directAtt = directIntentRes.json.attachment;
+
+  // Before RFQ submission, attachment is an orphan and cannot be fetched via admin endpoint
+  const orphanGetRes = await invoke(attachmentsHandler, {
+    method: 'GET',
+    url: `/api/admin/attachments?id=${encodeURIComponent(directAtt.id)}`,
+    headers: authHeaders,
+  });
+  assert(
+    orphanGetRes.status === 404 && orphanGetRes.json?.code === 'ORPHAN_ATTACHMENT',
+    'P0-3: Direct-uploaded attachment before RFQ association returns 404 ORPHAN_ATTACHMENT'
+  );
+
+  const validDirectSubmitRes = await invoke(submitHandler, {
+    method: 'POST',
+    url: '/api/rfq/submit',
+    body: {
+      fullName: 'Milan Textile Director',
+      companyName: 'Tessuti Milano S.r.l.',
+      email: 'director@tessutimilano.it',
+      productType: 'Waterfall Swatch Book',
+      quantity: '500 Books',
+      exportMarket: 'Italy (EU)',
+      specifications: 'Large 15MB video reference uploaded via signed direct-to-storage flow',
+      attachments: [directAtt],
+    },
+  });
+  assert(
+    validDirectSubmitRes.status === 201 && validDirectSubmitRes.json?.rfq?.id,
+    'P0-3: POST /api/rfq/submit succeeds (HTTP 201) with 15 MB direct-uploaded attachment metadata'
+  );
+  const directRfqId = validDirectSubmitRes.json.rfq.id;
+
+  // Unauthenticated access to direct-uploaded attachment is blocked (HTTP 401)
+  const unauthDirectAttRes = await invoke(attachmentsHandler, {
+    method: 'GET',
+    url: `/api/admin/attachments?id=${encodeURIComponent(directAtt.id)}`,
+  });
+  assert(unauthDirectAttRes.status === 401, 'P0-3: Unauthenticated GET /api/admin/attachments is rejected with HTTP 401');
+
+  // Authenticated admin access succeeds (HTTP 200)
+  const authDirectAttRes = await invoke(attachmentsHandler, {
+    method: 'GET',
+    url: `/api/admin/attachments?id=${encodeURIComponent(directAtt.id)}`,
+    headers: authHeaders,
+  });
+  assert(
+    authDirectAttRes.status === 200 && authDirectAttRes.json?.attachment?.storagePath === directAtt.storagePath,
+    'P0-3: Authenticated admin can retrieve linked direct-uploaded attachment'
+  );
+
+  // Erasing the parent RFQ cleans up the direct-uploaded attachment and blocks subsequent access (404)
+  await persistRFQErasure(directRfqId, 'RIGHT_TO_ERASURE');
+  const erasedCleanupRes = await eraseRFQAttachments(directRfqId);
+  assert(erasedCleanupRes.removedCount === 1 && erasedCleanupRes.failures.length === 0, 'P0-3: eraseRFQAttachments removes direct-uploaded attachment cleanly');
+  const postEraseDirectAttRes = await invoke(attachmentsHandler, {
+    method: 'GET',
+    url: `/api/admin/attachments?id=${encodeURIComponent(directAtt.id)}`,
+    headers: authHeaders,
+  });
+  assert(postEraseDirectAttRes.status === 404, 'P0-3: Direct-uploaded attachment returns 404 after parent RFQ erasure');
+
+  // F.8.7 Below-fold lazy loading & @google/genai removal verification
+  const gallerySource = fs.readFileSync(path.resolve('components/Gallery.tsx'), 'utf8');
+  const featuredProductsSource = fs.readFileSync(path.resolve('components/FeaturedProducts.tsx'), 'utf8');
+  const carouselSource = fs.readFileSync(path.resolve('components/ProductMediaCarousel.tsx'), 'utf8');
+  const pkgJson = JSON.parse(fs.readFileSync(path.resolve('package.json'), 'utf8'));
+
+  assert(
+    gallerySource.includes('loading="lazy"'),
+    'Media Hygiene: components/Gallery.tsx below-fold showcase images have loading="lazy"'
+  );
+  assert(
+    featuredProductsSource.includes('loading="lazy"'),
+    'Media Hygiene: components/FeaturedProducts.tsx below-fold product grid images have loading="lazy"'
+  );
+  assert(
+    carouselSource.includes("loading={safeIndex === 0 ? 'eager' : 'lazy'}") &&
+      carouselSource.includes("fetchPriority={safeIndex === 0 ? 'high' : 'auto'}"),
+    'Media Hygiene: Hero/above-the-fold slide 0 image remains loading="eager" and fetchPriority="high"'
+  );
+  assert(
+    !pkgJson.dependencies?.['@google/genai'] && !pkgJson.devDependencies?.['@google/genai'],
+    'Dependency Hygiene: unused @google/genai dependency is removed from package.json'
+  );
+
+  console.log(`\n--- PROMPT 57 TEST RESULTS: ${passed} PASSED, ${failed} FAILED ---`);
   if (failed > 0) process.exit(1);
 }
 

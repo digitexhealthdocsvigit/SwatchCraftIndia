@@ -117,6 +117,97 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+export const MAX_ATTACHMENT_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB
+export const MAX_ATTACHMENTS_PER_RFQ = 5;
+export const RFQ_ATTACHMENTS_BUCKET = 'rfq-attachments';
+
+export const ALLOWED_ATTACHMENT_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'video/mp4',
+  'video/webm',
+  'video/quicktime',
+]);
+
+export const DISALLOWED_ATTACHMENT_EXTENSIONS = [
+  '.exe',
+  '.sh',
+  '.php',
+  '.svg',
+  '.bat',
+  '.cmd',
+  '.js',
+  '.py',
+  '.html',
+  '.htm',
+  '.jar',
+  '.vbs',
+];
+
+const SAFE_STORAGE_PATH_REGEX =
+  /^attachments\/[a-zA-Z0-9][a-zA-Z0-9_-]*\.(jpg|jpeg|png|webp|mp4|webm|mov|pdf|bin)$/;
+
+/**
+ * Validates that an attachment storagePath is strictly scoped to the `attachments/`
+ * prefix inside the private `rfq-attachments` bucket and contains no path traversal,
+ * directory escapes, or unexpected extensions.
+ */
+export function isValidAttachmentStoragePath(storagePath: unknown): storagePath is string {
+  if (typeof storagePath !== 'string') return false;
+  const trimmed = storagePath.trim();
+  if (!trimmed || trimmed !== storagePath) return false;
+  if (trimmed.length < 14 || trimmed.length > 200) return false;
+  if (
+    trimmed.includes('..') ||
+    trimmed.includes('\\') ||
+    trimmed.includes('//') ||
+    trimmed.includes('\0') ||
+    trimmed.startsWith('/')
+  ) {
+    return false;
+  }
+  return SAFE_STORAGE_PATH_REGEX.test(trimmed);
+}
+
+// -----------------------------------------------------------------------------
+// UPLOAD RATE LIMITING (P0-3 Abuse Protection)
+// -----------------------------------------------------------------------------
+const UPLOAD_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+const UPLOAD_RATE_LIMIT_MAX_REQUESTS = 20; // 20 upload intents/uploads per 15 min per IP
+const uploadAttemptsByIp = new Map<string, { count: number; firstAttemptAt: number }>();
+
+export function checkUploadRateLimit(ip: string): {
+  allowed: boolean;
+  retryAfterSeconds?: number;
+  remaining: number;
+} {
+  const now = Date.now();
+  const key = (ip || 'unknown').trim() || 'unknown';
+  const record = uploadAttemptsByIp.get(key);
+
+  if (!record || now - record.firstAttemptAt > UPLOAD_RATE_LIMIT_WINDOW_MS) {
+    uploadAttemptsByIp.set(key, { count: 1, firstAttemptAt: now });
+    return { allowed: true, remaining: UPLOAD_RATE_LIMIT_MAX_REQUESTS - 1 };
+  }
+
+  if (record.count >= UPLOAD_RATE_LIMIT_MAX_REQUESTS) {
+    const retryAfterSeconds = Math.max(
+      1,
+      Math.ceil((UPLOAD_RATE_LIMIT_WINDOW_MS - (now - record.firstAttemptAt)) / 1000)
+    );
+    return { allowed: false, retryAfterSeconds, remaining: 0 };
+  }
+
+  record.count += 1;
+  uploadAttemptsByIp.set(key, record);
+  return { allowed: true, remaining: UPLOAD_RATE_LIMIT_MAX_REQUESTS - record.count };
+}
+
+export function resetUploadRateLimit(): void {
+  uploadAttemptsByIp.clear();
+}
+
 export function isProductionEnvironment(): boolean {
   return (
     process.env.NODE_ENV === 'production' ||
@@ -642,6 +733,18 @@ export function addRFQ(
         const found = attachmentStore.find((a) => a.id === att.id);
         if (found) {
           found.rfqId = id;
+        } else if (!att.storagePath || isValidAttachmentStoragePath(att.storagePath)) {
+          attachmentStore.push({
+            id: att.id,
+            rfqId: id,
+            name: att.name || 'attachment',
+            type: att.type === 'video' ? 'video' : 'image',
+            mimeType: att.mimeType || (att.type === 'video' ? 'video/mp4' : 'image/jpeg'),
+            sizeBytes: typeof att.sizeBytes === 'number' ? att.sizeBytes : 1024,
+            sizeFormatted: att.sizeFormatted || formatBytes(typeof att.sizeBytes === 'number' ? att.sizeBytes : 1024),
+            storagePath: att.storagePath,
+            createdAt: new Date().toISOString(),
+          });
         }
       }
     });
@@ -1264,6 +1367,7 @@ export async function completeRFQClaim(
 export function resetStore(): void {
   memoryStore = [...SEED_RFQS];
   attachmentStore = [];
+  resetUploadRateLimit();
   saveToFile();
   saveAttachmentsToFile();
 }

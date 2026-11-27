@@ -68,14 +68,86 @@ export const useRFQ = () => {
       if (Array.isArray(data.attachments) && data.attachments.length > 0) {
         for (const att of data.attachments) {
           if (att.file) {
+            const resolvedMime =
+              att.mimeType ||
+              att.file.type ||
+              (att.type === 'video' ? 'video/mp4' : 'image/jpeg');
+            const resolvedSize =
+              typeof att.sizeBytes === 'number' && att.sizeBytes > 0
+                ? att.sizeBytes
+                : att.file.size;
+
             try {
+              // Step 2a (P0-3): Request a short-lived signed direct-to-storage upload target
+              // so files >3.3 MB up to 25 MB upload directly to object storage without hitting
+              // Vercel's 4.5 MB serverless function payload limit.
+              let usedDirectUpload = false;
+              try {
+                const presignRes = await fetch('/api/rfq/upload-url', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    fileName: att.name,
+                    mimeType: resolvedMime,
+                    fileSize: resolvedSize,
+                    fileCount: data.attachments.length,
+                  }),
+                });
+
+                if (presignRes.ok) {
+                  const presignJson = await presignRes.json();
+                  if (presignJson?.mode === 'signed' && presignJson?.uploadUrl) {
+                    const putRes = await fetch(presignJson.uploadUrl, {
+                      method: presignJson.method || 'PUT',
+                      headers: {
+                        'Content-Type': resolvedMime,
+                        ...(presignJson.token ? { 'x-upsert': 'false' } : {}),
+                      },
+                      body: att.file,
+                    });
+
+                    if (!putRes.ok) {
+                      setError(
+                        `Attachment "${att.name}" could not be uploaded to storage (HTTP ${putRes.status}). Please remove it or contact our export desk on WhatsApp at +91 90049 62871.`
+                      );
+                      return null;
+                    }
+
+                    if (presignJson.attachment) {
+                      processedAttachments.push(presignJson.attachment);
+                      usedDirectUpload = true;
+                    }
+                  }
+                } else if (
+                  presignRes.status === 400 ||
+                  presignRes.status === 429 ||
+                  presignRes.status === 503
+                ) {
+                  const errJson = await presignRes.json().catch(() => ({}));
+                  setError(
+                    (typeof errJson?.error === 'string' && errJson.error
+                      ? `Attachment "${att.name}" could not be uploaded: ${errJson.error}`
+                      : `Attachment "${att.name}" could not be uploaded.`) +
+                      ' Please remove it or contact our export desk on WhatsApp at +91 90049 62871.'
+                  );
+                  return null;
+                }
+              } catch {
+                // Fall through to legacy /api/rfq/upload if /api/rfq/upload-url is unreachable in local/offline test harnesses
+              }
+
+              if (usedDirectUpload) {
+                continue;
+              }
+
+              // Step 2b: Local/fallback Base64 upload when Supabase signed storage is unconfigured
               const base64Data = await fileToBase64(att.file);
               const uploadRes = await fetch('/api/rfq/upload', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                   fileName: att.name,
-                  mimeType: att.file.type || (att.type === 'video' ? 'video/mp4' : 'image/jpeg'),
+                  mimeType: resolvedMime,
                   dataBase64: base64Data,
                 }),
               });

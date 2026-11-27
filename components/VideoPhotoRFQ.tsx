@@ -17,10 +17,23 @@ export interface RFQAttachment {
   id: string;
   name: string;
   type: 'image' | 'video';
+  mimeType?: string;
+  sizeBytes?: number;
   sizeFormatted: string;
+  storagePath?: string;
   previewUrl: string;
   file?: File | Blob;
 }
+
+const MAX_ATTACHMENT_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB
+const ALLOWED_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'video/mp4',
+  'video/webm',
+  'video/quicktime',
+]);
 
 interface Props {
   attachments: RFQAttachment[];
@@ -57,22 +70,41 @@ const VideoPhotoRFQ: React.FC<Props> = ({ attachments, onChange, maxFiles = 5 })
   };
 
   const handleFiles = (incomingFiles: FileList | File[]) => {
+    setCameraError(null);
     const list = Array.from(incomingFiles);
     const newItems: RFQAttachment[] = [];
 
     list.forEach((file) => {
-      if (attachments.length + newItems.length >= maxFiles) return;
+      if (attachments.length + newItems.length >= maxFiles) {
+        setCameraError(`Maximum ${maxFiles} files can be attached to an inquiry.`);
+        return;
+      }
 
-      const isVideo = file.type.startsWith('video/');
-      const isImage = file.type.startsWith('image/');
+      const normalizedMime = (file.type || '').trim().toLowerCase();
+      const isVideo = normalizedMime.startsWith('video/');
+      const isImage = normalizedMime.startsWith('image/');
 
-      if (!isVideo && !isImage) return;
+      if ((!isVideo && !isImage) || (normalizedMime && !ALLOWED_MIME_TYPES.has(normalizedMime))) {
+        setCameraError(
+          `Unsupported file format for "${file.name}". Allowed formats: JPG, PNG, WEBP, MP4, WEBM, MOV.`
+        );
+        return;
+      }
+
+      if (file.size > MAX_ATTACHMENT_SIZE_BYTES) {
+        setCameraError(
+          `File "${file.name}" (${formatFileSize(file.size)}) exceeds the 25 MB maximum size limit.`
+        );
+        return;
+      }
 
       const previewUrl = URL.createObjectURL(file);
       newItems.push({
         id: `att-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
         name: file.name,
         type: isVideo ? 'video' : 'image',
+        mimeType: normalizedMime || (isVideo ? 'video/mp4' : 'image/jpeg'),
+        sizeBytes: file.size,
         sizeFormatted: formatFileSize(file.size),
         previewUrl,
         file
@@ -190,10 +222,16 @@ const VideoPhotoRFQ: React.FC<Props> = ({ attachments, onChange, maxFiles = 5 })
   const keepRecordedVideo = () => {
     if (!recordedVideoUrl) return;
     const blob = new Blob(recordedChunksRef.current, { type: 'video/webm' });
+    if (blob.size > MAX_ATTACHMENT_SIZE_BYTES) {
+      setCameraError('Recorded video exceeds the 25 MB limit. Please record a shorter clip.');
+      return;
+    }
     const newAttachment: RFQAttachment = {
       id: `att-rec-${Date.now()}`,
       name: `Sample-Reference-Clip-${new Date().toISOString().slice(0, 10)}.webm`,
       type: 'video',
+      mimeType: 'video/webm',
+      sizeBytes: blob.size,
       sizeFormatted: formatFileSize(blob.size),
       previewUrl: recordedVideoUrl,
       file: blob

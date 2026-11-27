@@ -1,6 +1,14 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { applyCors } from '../_lib/auth.js';
-import { persistRFQ } from '../_lib/store.js';
+import {
+  ALLOWED_ATTACHMENT_MIME_TYPES,
+  DISALLOWED_ATTACHMENT_EXTENSIONS,
+  isValidAttachmentStoragePath,
+  MAX_ATTACHMENT_SIZE_BYTES,
+  MAX_ATTACHMENTS_PER_RFQ,
+  persistRFQ,
+  RFQ_ATTACHMENTS_BUCKET,
+} from '../_lib/store.js';
 import { sendRfqNotification } from '../_lib/notifications.js';
 import { qualifyDeal, type DealQualification } from '../_lib/dealAgent.js';
 import { appendDealEvent } from '../_lib/events.js';
@@ -60,16 +68,116 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
   const exportMarket = sanitize(payload.exportMarket);
   const specifications = sanitize(payload.specifications);
   const source = sanitize(payload.source) || 'Website RFQ Form';
-  const rawAttachments = Array.isArray(payload.attachments) ? payload.attachments.slice(0, 5) : [];
+
+  if (Array.isArray(payload.attachments) && payload.attachments.length > MAX_ATTACHMENTS_PER_RFQ) {
+    res.statusCode = 400;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(
+      JSON.stringify({
+        error: `Maximum ${MAX_ATTACHMENTS_PER_RFQ} attachments are permitted per RFQ submission.`,
+        code: 'MAX_ATTACHMENTS_EXCEEDED',
+      })
+    );
+    return;
+  }
+
+  const rawAttachments = Array.isArray(payload.attachments)
+    ? payload.attachments.slice(0, MAX_ATTACHMENTS_PER_RFQ)
+    : [];
+
+  for (const att of rawAttachments) {
+    if (!att || typeof att !== 'object') {
+      res.statusCode = 400;
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({ error: 'Invalid attachment metadata entry.' }));
+      return;
+    }
+
+    if (att.bucket !== undefined && att.bucket !== RFQ_ATTACHMENTS_BUCKET) {
+      res.statusCode = 400;
+      res.setHeader('Content-Type', 'application/json');
+      res.end(
+        JSON.stringify({
+          error: `Invalid attachment bucket: must be '${RFQ_ATTACHMENTS_BUCKET}'.`,
+          code: 'INVALID_ATTACHMENT_BUCKET',
+        })
+      );
+      return;
+    }
+
+    if (att.storagePath !== undefined && att.storagePath !== null && att.storagePath !== '') {
+      if (!isValidAttachmentStoragePath(att.storagePath)) {
+        res.statusCode = 400;
+        res.setHeader('Content-Type', 'application/json');
+        res.end(
+          JSON.stringify({
+            error:
+              'Invalid attachment storagePath: must be a scoped path under attachments/ in rfq-attachments.',
+            code: 'INVALID_STORAGE_PATH',
+          })
+        );
+        return;
+      }
+    }
+
+    if (att.sizeBytes !== undefined && att.sizeBytes !== null) {
+      if (
+        typeof att.sizeBytes !== 'number' ||
+        !Number.isFinite(att.sizeBytes) ||
+        att.sizeBytes <= 0 ||
+        att.sizeBytes > MAX_ATTACHMENT_SIZE_BYTES
+      ) {
+        res.statusCode = 400;
+        res.setHeader('Content-Type', 'application/json');
+        res.end(
+          JSON.stringify({
+            error: 'Invalid attachment sizeBytes: must be positive and at most 25 MB.',
+            code: 'INVALID_ATTACHMENT_SIZE',
+          })
+        );
+        return;
+      }
+    }
+
+    if (att.mimeType !== undefined && att.mimeType !== null && att.mimeType !== '') {
+      const normalizedMime = String(att.mimeType).trim().toLowerCase();
+      if (!ALLOWED_ATTACHMENT_MIME_TYPES.has(normalizedMime)) {
+        res.statusCode = 400;
+        res.setHeader('Content-Type', 'application/json');
+        res.end(
+          JSON.stringify({
+            error: `Unsupported attachment mimeType: '${normalizedMime}'.`,
+            code: 'UNSUPPORTED_ATTACHMENT_MIME',
+          })
+        );
+        return;
+      }
+    }
+
+    if (typeof att.name === 'string' && att.name.trim()) {
+      const lowerAttName = att.name.trim().toLowerCase();
+      if (DISALLOWED_ATTACHMENT_EXTENSIONS.some((ext) => lowerAttName.endsWith(ext))) {
+        res.statusCode = 400;
+        res.setHeader('Content-Type', 'application/json');
+        res.end(
+          JSON.stringify({
+            error: 'Attachment filename uses a disallowed extension.',
+            code: 'DISALLOWED_ATTACHMENT_EXTENSION',
+          })
+        );
+        return;
+      }
+    }
+  }
 
   const attachments = rawAttachments.map((att: any) => ({
-    id: att.id ? String(att.id) : undefined,
-    name: sanitize(att.name || 'attachment'),
+    id: att.id ? sanitize(String(att.id)) : undefined,
+    name: sanitize(att.name || 'attachment').replace(/[^\w.-]/g, '_'),
     type: att.type === 'video' ? 'video' : 'image',
-    mimeType: att.mimeType ? sanitize(att.mimeType) : undefined,
+    mimeType: att.mimeType ? sanitize(att.mimeType).toLowerCase() : undefined,
     sizeBytes: typeof att.sizeBytes === 'number' ? att.sizeBytes : undefined,
     sizeFormatted: sanitize(att.sizeFormatted || 'Unknown size'),
-    storagePath: att.storagePath ? sanitize(att.storagePath) : undefined,
+    storagePath: att.storagePath ? String(att.storagePath).trim() : undefined,
   }));
 
   // Mandatory Validation

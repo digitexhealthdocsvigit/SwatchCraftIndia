@@ -211,13 +211,16 @@ function runSuite() {
     'Approved business positioning statement is present verbatim in source'
   );
 
-  // Check 10 (Image Integrity): Verify zero lazy-loading on FeaturedProducts/Gallery and all referenced images exist
+  // Check 10 (Image Integrity): Verify below-fold lazy-loading on FeaturedProducts/Gallery, eager Hero slide 0, and all referenced images exist
   console.log('\n6. Checking Image & Asset Integrity...');
   const featuredProductsSource = readUtf8('components/FeaturedProducts.tsx');
   const gallerySource = readUtf8('components/Gallery.tsx');
+  const carouselSource = readUtf8('components/ProductMediaCarousel.tsx');
   assert(
-    !featuredProductsSource.includes('loading="lazy"') && !gallerySource.includes('loading="lazy"'),
-    'Homepage FeaturedProducts and Gallery images load eagerly (no loading="lazy" deferral)'
+    featuredProductsSource.includes('loading="lazy"') &&
+      gallerySource.includes('loading="lazy"') &&
+      carouselSource.includes("loading={safeIndex === 0 ? 'eager' : 'lazy'}"),
+    'Homepage below-fold FeaturedProducts and Gallery images use loading="lazy" while Hero slide 0 loads eagerly'
   );
 
   const mediaAssetsSource = readUtf8('config/mediaAssets.ts');

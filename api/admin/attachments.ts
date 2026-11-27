@@ -1,6 +1,11 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { getSessionFromRequest, applyCors } from '../_lib/auth.js';
-import { retrieveAttachmentById, getAttachmentById, isSupabaseConfigured } from '../_lib/store.js';
+import {
+  retrieveAttachmentById,
+  getAttachmentById,
+  isSupabaseConfigured,
+  isValidAttachmentStoragePath,
+} from '../_lib/store.js';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   applyCors(req, res, 'GET, OPTIONS', 'Content-Type');
@@ -93,6 +98,20 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
   const download = parsedUrl.searchParams.get('download') === 'true';
   const disposition = download ? 'attachment' : 'inline';
+  const safeFileName = String(attachment.name || 'attachment').replace(/["\\\r\n]/g, '_');
+
+  if (attachment.storagePath && !isValidAttachmentStoragePath(attachment.storagePath)) {
+    res.statusCode = 400;
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(
+      JSON.stringify({
+        error: 'Invalid attachment storage path',
+        code: 'INVALID_STORAGE_PATH',
+      })
+    );
+    return;
+  }
 
   // 4. If Supabase is configured and file is in Supabase Storage, fetch authenticated stream
   if (isSupabaseConfigured() && attachment.storagePath) {
@@ -117,7 +136,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         res.setHeader('Content-Type', attachment.mimeType);
         res.setHeader('Content-Length', buffer.length);
         res.setHeader('Cache-Control', 'private, no-cache, no-store, must-revalidate');
-        res.setHeader('Content-Disposition', `${disposition}; filename="${attachment.name}"`);
+        res.setHeader('Content-Disposition', `${disposition}; filename="${safeFileName}"`);
         res.end(buffer);
         return;
       }
@@ -167,7 +186,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     res.setHeader('Content-Type', attachment.mimeType);
     res.setHeader('Content-Length', fileBuffer.length);
     res.setHeader('Cache-Control', 'private, no-cache, no-store, must-revalidate');
-    res.setHeader('Content-Disposition', `${disposition}; filename="${attachment.name}"`);
+    res.setHeader('Content-Disposition', `${disposition}; filename="${safeFileName}"`);
     res.end(fileBuffer);
     return;
   }

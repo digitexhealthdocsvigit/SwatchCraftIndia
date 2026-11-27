@@ -81,6 +81,7 @@ const Gallery: React.FC<GalleryProps> = ({ onFullPortfolio }) => {
                   alt={item.media.alt}
                   width={600}
                   height={450}
+                  loading="lazy"
                   onError={(e) => {
                     const target = e.currentTarget;
                     target.onerror = null;
