@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/prerender_routes.js",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test_server_security_acceptance.js && node scripts/test_deals_slice.js && node --experimental-loader ./scripts/_ts_loader.mjs scripts/test_deals_handlers.js && node --experimental-loader ./scripts/_ts_loader.mjs scripts/test_deals_remediation.js && node --experimental-loader ./scripts/_ts_loader.mjs scripts/test_deals_security.js"
   },
   "dependencies": {
     "@google/genai": "latest",

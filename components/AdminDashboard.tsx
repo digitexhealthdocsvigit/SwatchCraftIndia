@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { ViewState } from '../App.tsx';
 import AdminLaunchCenter from './AdminLaunchCenter.tsx';
 import OutreachTemplates from './OutreachTemplates.tsx';
+import DealsActivityFeed from './DealsActivityFeed.tsx';
 import { useGlobalSettings } from './GlobalSettingsContext.tsx';
 import {
   FileText,
@@ -56,7 +57,16 @@ interface RFQItem {
   quantity: string;
   exportMarket?: string;
   specifications?: string;
-  attachments?: Array<{ name: string; type: string; sizeFormatted: string }>;
+  attachments?: Array<{
+    id?: string;
+    name: string;
+    type: string;
+    mimeType?: string;
+    sizeBytes?: number;
+    sizeFormatted: string;
+    downloadUrl?: string;
+  }>;
+  qualification?: DealQualificationView;
   submittedAt: string;
   status: 'New' | 'Under Review' | 'Qualified' | 'Quotation Sent' | 'Won' | 'Lost';
   estimatedValueUsd?: number;
@@ -67,6 +77,23 @@ interface RFQItem {
 // No demo records are shipped in the client bundle. All RFQ data is loaded from the authenticated server API.
 
 // Partner registry and buyer directory are intentionally empty until populated from verified server-side records.
+interface DealQualificationView {
+  score: number;
+  tier: 'A' | 'B' | 'C';
+  reasons: string[];
+  recommendedAction: string;
+  model?: string;
+  qualifiedBy?: string;
+  qualifiedAt: string;
+}
+
+const tierBadgeClass = (tier: string): string =>
+  tier === 'A'
+    ? 'bg-emerald-100 text-emerald-700'
+    : tier === 'B'
+      ? 'bg-amber-100 text-amber-700'
+      : 'bg-gray-100 text-gray-600';
+
 const OEM_PARTNERS: Array<{
   id: string;
   name: string;
@@ -95,6 +122,9 @@ const AdminDashboard: React.FC<Props> = ({ onLogout, onNavigate }) => {
   const [statusFilter, setStatusFilter] = useState<string>('All');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [newNote, setNewNote] = useState('');
+  const [isQualifying, setIsQualifying] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [feedRefreshToken, setFeedRefreshToken] = useState(0);
   const { currency, setCurrency, formatPrice } = useGlobalSettings();
 
   // Quote Calculator State
@@ -189,6 +219,8 @@ const AdminDashboard: React.FC<Props> = ({ onLogout, onNavigate }) => {
       if (!patchRes.ok) {
         await loadData();
         setLoadError('The update was not saved on the server. Data has been reloaded.');
+      } else {
+        setFeedRefreshToken((token) => token + 1);
       }
     } catch {
       // Continue locally
@@ -230,6 +262,8 @@ const AdminDashboard: React.FC<Props> = ({ onLogout, onNavigate }) => {
       if (!patchRes.ok) {
         await loadData();
         setLoadError('The update was not saved on the server. Data has been reloaded.');
+      } else {
+        setFeedRefreshToken((token) => token + 1);
       }
     } catch {
       // Continue
@@ -259,9 +293,47 @@ const AdminDashboard: React.FC<Props> = ({ onLogout, onNavigate }) => {
       if (!patchRes.ok) {
         await loadData();
         setLoadError('The update was not saved on the server. Data has been reloaded.');
+      } else {
+        setFeedRefreshToken((token) => token + 1);
       }
     } catch {
       // Continue
+    }
+  };
+
+  // Run the server-side qualification agent and record it in the deal event log.
+  const handleQualify = async (id: string) => {
+    setIsQualifying(true);
+    setActionError(null);
+
+    try {
+      const res = await fetch('/api/admin/qualify', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      });
+
+      if (res.status === 401) {
+        onLogout();
+        return;
+      }
+
+      const json = await res.json().catch(() => ({}));
+      const qualification: DealQualificationView | undefined = json?.qualification;
+
+      if (!res.ok || !qualification) {
+        setActionError(json?.error || 'The qualification agent could not score this deal.');
+        return;
+      }
+
+      setRfqs((prev) => prev.map((item) => (item.id === id ? { ...item, qualification } : item)));
+      setSelectedRfq((prev) => (prev && prev.id === id ? { ...prev, qualification } : prev));
+      setFeedRefreshToken((token) => token + 1);
+    } catch {
+      setActionError('Network error: the qualification agent could not be reached.');
+    } finally {
+      setIsQualifying(false);
     }
   };
 
@@ -486,6 +558,9 @@ const AdminDashboard: React.FC<Props> = ({ onLogout, onNavigate }) => {
               </div>
             </div>
 
+            {/* Live Deal Activity Feed */}
+            <DealsActivityFeed refreshToken={feedRefreshToken} onUnauthorized={onLogout} />
+
             {/* Filter & Search Bar */}
             <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
               <div className="relative w-full md:w-96">
@@ -588,6 +663,15 @@ const AdminDashboard: React.FC<Props> = ({ onLogout, onNavigate }) => {
                             >
                               {rfq.status}
                             </span>
+                            {rfq.qualification && (
+                              <span
+                                className={`mt-1.5 inline-block px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${tierBadgeClass(
+                                  rfq.qualification.tier
+                                )}`}
+                              >
+                                Tier {rfq.qualification.tier} · {rfq.qualification.score}
+                              </span>
+                            )}
                           </td>
                           <td className="p-4 text-right">
                             <button
@@ -1100,6 +1184,69 @@ const AdminDashboard: React.FC<Props> = ({ onLogout, onNavigate }) => {
                     </button>
                   ))}
                 </div>
+              </div>
+
+              {/* Agent Qualification */}
+              <div className="p-4 bg-[#f8fafc] rounded-xl border border-gray-200 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-teal-600" />
+                    <span className="font-black text-gray-600 uppercase text-[10px]">
+                      Deal Qualification Agent
+                    </span>
+                    <span className="text-[9px] font-bold text-gray-400 uppercase">rules-v1</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleQualify(selectedRfq.id)}
+                    disabled={isQualifying}
+                    className="bg-[#1e3a5f] hover:bg-[#8B6F47] disabled:opacity-50 text-white px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition"
+                  >
+                    {isQualifying
+                      ? 'Scoring…'
+                      : selectedRfq.qualification
+                        ? 'Re-run agent'
+                        : 'Run agent'}
+                  </button>
+                </div>
+
+                {actionError && <p className="text-[11px] font-bold text-red-600">{actionError}</p>}
+
+                {selectedRfq.qualification ? (
+                  <>
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <span
+                        className={`px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider ${tierBadgeClass(
+                          selectedRfq.qualification.tier
+                        )}`}
+                      >
+                        Tier {selectedRfq.qualification.tier}
+                      </span>
+                      <span className="text-2xl font-black text-[#1e3a5f]">
+                        {selectedRfq.qualification.score}
+                        <span className="text-xs text-gray-400 font-bold">/100</span>
+                      </span>
+                      <span className="text-[10px] text-gray-400 font-medium">
+                        scored {new Date(selectedRfq.qualification.qualifiedAt).toLocaleString()}
+                      </span>
+                    </div>
+                    <p className="text-xs font-bold text-[#8B6F47]">
+                      {selectedRfq.qualification.recommendedAction}
+                    </p>
+                    <ul className="space-y-1">
+                      {selectedRfq.qualification.reasons.map((reason, idx) => (
+                        <li key={idx} className="text-[11px] text-gray-600 font-medium">
+                          {reason}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : (
+                  <p className="text-[11px] text-gray-500">
+                    Not scored yet. New inquiries are scored automatically on submission; use the
+                    button above to re-run the agent at any time.
+                  </p>
+                )}
               </div>
 
               {/* Inquiry Details */}

@@ -2,6 +2,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { applyCors } from '../_lib/auth.js';
 import { persistRFQ } from '../_lib/store.js';
 import { sendRfqNotification } from '../_lib/notifications.js';
+import { qualifyDeal, type DealQualification } from '../_lib/dealAgent.js';
+import { appendDealEvent } from '../_lib/events.js';
 
 interface RequestWithBody extends IncomingMessage {
   body?: any;
@@ -105,7 +107,50 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
       attachments,
     });
 
-    // 2. Dispatch Server-Side Transactional Email (Decoupled & Isolated)
+    // 2. Record the deal in the append-only activity log and run the qualification agent.
+    // Best-effort: the RFQ is already durably persisted, so an event-log outage must not
+    // turn a successful lead capture into a failure response.
+    let qualification: DealQualification | undefined;
+    try {
+      const company = rfqRecord.companyName || rfqRecord.fullName;
+      await appendDealEvent({
+        rfqReference: rfqRecord.id,
+        type: 'deal.created',
+        actor: 'system:intake',
+        summary: `New inquiry from ${company} — ${rfqRecord.productType} (${rfqRecord.quantity})`,
+        metadata: {
+          productType: rfqRecord.productType,
+          quantity: rfqRecord.quantity,
+          exportMarket: rfqRecord.exportMarket,
+          source: rfqRecord.source,
+          attachmentCount: rfqRecord.attachments?.length || 0,
+        },
+      });
+
+      qualification = qualifyDeal({
+        fullName: rfqRecord.fullName,
+        companyName: rfqRecord.companyName,
+        email: rfqRecord.email,
+        phone: rfqRecord.phone,
+        productType: rfqRecord.productType,
+        quantity: rfqRecord.quantity,
+        exportMarket: rfqRecord.exportMarket,
+        specifications: rfqRecord.specifications,
+        attachments: rfqRecord.attachments,
+      });
+
+      await appendDealEvent({
+        rfqReference: rfqRecord.id,
+        type: 'deal.qualified',
+        actor: 'agent:rules-v1',
+        summary: `${company} auto-qualified as Tier ${qualification.tier} (${qualification.score}/100)`,
+        metadata: { ...qualification },
+      });
+    } catch (eventError: any) {
+      console.warn('[RFQ Submit] Deal event log unavailable:', eventError?.message || eventError);
+    }
+
+    // 3. Dispatch Server-Side Transactional Email (Decoupled & Isolated)
     try {
       await sendRfqNotification({
         id: rfqRecord.id,
@@ -132,6 +177,7 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
         success: true,
         message: 'RFQ received and logged with export engineering team.',
         rfq: rfqRecord,
+        qualification,
       })
     );
     return;

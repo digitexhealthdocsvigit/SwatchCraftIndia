@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { getSessionFromRequest, applyCors } from '../_lib/auth.js';
-import { getAttachmentById, isSupabaseConfigured } from '../_lib/store.js';
+import { retrieveAttachmentById, getAttachmentById, isSupabaseConfigured } from '../_lib/store.js';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   applyCors(req, res, 'GET, OPTIONS', 'Content-Type');
@@ -39,12 +39,55 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     return;
   }
 
-  // 3. Find attachment record
-  const attachment = getAttachmentById(attachmentId);
+  // 3. Find attachment record (checking record existence, parent existence, and parent erasure state)
+  let attachment;
+  try {
+    attachment = await retrieveAttachmentById(attachmentId);
+  } catch (err: any) {
+    console.error('[GET /api/admin/attachments] Storage lookup failure:', err?.message || err);
+    res.statusCode = 503;
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(
+      JSON.stringify({
+        error: 'Service Unavailable: Storage lookup failed',
+        code: 'STORAGE_UNAVAILABLE',
+      })
+    );
+    return;
+  }
+
   if (!attachment) {
     res.statusCode = 404;
     res.setHeader('Content-Type', 'application/json');
-    res.end(JSON.stringify({ error: 'Attachment not found' }));
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(JSON.stringify({ error: 'Attachment not found', code: 'ATTACHMENT_NOT_FOUND' }));
+    return;
+  }
+
+  if (attachment.isParentErased) {
+    res.statusCode = 404;
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(
+      JSON.stringify({
+        error: 'Attachment not found: parent RFQ has been erased',
+        code: 'PARENT_ERASED',
+      })
+    );
+    return;
+  }
+
+  if (attachment.isOrphan || !attachment.rfqId) {
+    res.statusCode = 404;
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(
+      JSON.stringify({
+        error: 'Attachment not found: missing parent RFQ association',
+        code: 'ORPHAN_ATTACHMENT',
+      })
+    );
     return;
   }
 
@@ -73,13 +116,47 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         res.statusCode = 200;
         res.setHeader('Content-Type', attachment.mimeType);
         res.setHeader('Content-Length', buffer.length);
-        res.setHeader('Cache-Control', 'private, max-age=3600');
+        res.setHeader('Cache-Control', 'private, no-cache, no-store, must-revalidate');
         res.setHeader('Content-Disposition', `${disposition}; filename="${attachment.name}"`);
         res.end(buffer);
         return;
       }
+
+      if (storageRes.status === 404) {
+        res.statusCode = 404;
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(
+          JSON.stringify({
+            error: 'Attachment file not found in storage',
+            code: 'STORAGE_OBJECT_NOT_FOUND',
+          })
+        );
+        return;
+      }
+
+      res.statusCode = 503;
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Cache-Control', 'no-store');
+      res.end(
+        JSON.stringify({
+          error: 'Failed to stream storage object',
+          code: 'STORAGE_STREAM_ERROR',
+        })
+      );
+      return;
     } catch (err: any) {
-      console.warn('[Supabase Storage] Stream fetch error, falling back to local store:', err?.message || err);
+      console.warn('[Supabase Storage] Stream fetch error:', err?.message || err);
+      res.statusCode = 503;
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Cache-Control', 'no-store');
+      res.end(
+        JSON.stringify({
+          error: 'Storage stream connection failed',
+          code: 'STORAGE_STREAM_TIMEOUT',
+        })
+      );
+      return;
     }
   }
 
@@ -89,7 +166,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     res.statusCode = 200;
     res.setHeader('Content-Type', attachment.mimeType);
     res.setHeader('Content-Length', fileBuffer.length);
-    res.setHeader('Cache-Control', 'private, max-age=3600');
+    res.setHeader('Cache-Control', 'private, no-cache, no-store, must-revalidate');
     res.setHeader('Content-Disposition', `${disposition}; filename="${attachment.name}"`);
     res.end(fileBuffer);
     return;
@@ -98,6 +175,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   // If no buffer found, return metadata
   res.statusCode = 200;
   res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Cache-Control', 'no-store');
   res.end(
     JSON.stringify({
       success: true,

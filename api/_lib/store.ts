@@ -41,6 +41,14 @@ export interface StoredRFQ {
   estimatedValueUsd?: number;
   internalNotes?: string[];
   partnerAssigned?: string;
+  closedAt?: string;
+  legalHold?: boolean;
+  isErased?: boolean;
+  erasedAt?: string;
+  erasureStatus?: 'pending_cleanup' | 'complete' | 'failed' | null;
+  erasureReason?: string | null;
+  cleanupClaimedAt?: string | null;
+  cleanupOwner?: string | null;
 }
 
 const SEED_RFQS: StoredRFQ[] = [
@@ -259,6 +267,46 @@ async function supabaseInsertRFQ(
   };
 }
 
+function mapRFQRow(row: any): StoredRFQ {
+  const isErased = Boolean(row.is_erased);
+  return {
+    id: row.reference_id,
+    fullName: row.full_name,
+    companyName: row.company_name,
+    email: row.email,
+    phone: row.phone || undefined,
+    productType: row.product_category,
+    quantity: row.quantity,
+    exportMarket: row.destination_country,
+    specifications: row.specifications || undefined,
+    source: row.source,
+    status: row.status,
+    submittedAt: row.created_at,
+    estimatedValueUsd: row.estimated_value_usd ? Number(row.estimated_value_usd) : undefined,
+    internalNotes: row.internal_notes || [],
+    partnerAssigned: row.partner_assigned || undefined,
+    closedAt: row.closed_at || undefined,
+    legalHold: Boolean(row.legal_hold),
+    isErased,
+    erasedAt: row.erased_at || undefined,
+    erasureStatus: row.erasure_status || undefined,
+    erasureReason: row.erasure_reason || undefined,
+    cleanupClaimedAt: row.cleanup_claimed_at || undefined,
+    cleanupOwner: row.cleanup_owner || undefined,
+    attachments: isErased
+      ? []
+      : (row.rfq_attachments || []).map((att: any) => ({
+          id: att.id,
+          name: att.file_name,
+          type: att.file_type,
+          mimeType: att.mime_type,
+          sizeBytes: Number(att.file_size_bytes),
+          sizeFormatted: formatBytes(Number(att.file_size_bytes)),
+          storagePath: att.storage_path,
+        })),
+  };
+}
+
 async function supabaseFetchAllRFQs(): Promise<StoredRFQ[]> {
   const url = process.env.SUPABASE_URL;
   if (!url) throw new Error('Missing SUPABASE_URL');
@@ -278,32 +326,134 @@ async function supabaseFetchAllRFQs(): Promise<StoredRFQ[]> {
   }
 
   const rows = await res.json();
-  return (rows || []).map((row: any) => ({
-    id: row.reference_id,
-    fullName: row.full_name,
-    companyName: row.company_name,
-    email: row.email,
-    phone: row.phone || undefined,
-    productType: row.product_category,
-    quantity: row.quantity,
-    exportMarket: row.destination_country,
-    specifications: row.specifications || undefined,
-    source: row.source,
-    status: row.status,
-    submittedAt: row.created_at,
-    estimatedValueUsd: row.estimated_value_usd ? Number(row.estimated_value_usd) : undefined,
-    internalNotes: row.internal_notes || [],
-    partnerAssigned: row.partner_assigned || undefined,
-    attachments: (row.rfq_attachments || []).map((att: any) => ({
-      id: att.id,
-      name: att.file_name,
-      type: att.file_type,
-      mimeType: att.mime_type,
-      sizeBytes: Number(att.file_size_bytes),
-      sizeFormatted: formatBytes(Number(att.file_size_bytes)),
-      storagePath: att.storage_path,
-    })),
-  }));
+  return (rows || []).map(mapRFQRow);
+}
+
+export interface RFQUpdateFields {
+  status?: StoredRFQ['status'];
+  internalNotes?: string[];
+  estimatedValueUsd?: number;
+  partnerAssigned?: string;
+  closedAt?: string;
+  legalHold?: boolean;
+  isErased?: boolean;
+  erasedAt?: string;
+  erasureStatus?: 'pending_cleanup' | 'complete' | 'failed' | null;
+  erasureReason?: string | null;
+  cleanupClaimedAt?: string | null;
+  cleanupOwner?: string | null;
+  fullName?: string;
+  companyName?: string;
+  email?: string;
+  phone?: string | null;
+  specifications?: string;
+}
+
+async function supabasePatchRFQ(
+  id: string,
+  updates: RFQUpdateFields
+): Promise<StoredRFQ | null> {
+  const url = process.env.SUPABASE_URL;
+  if (!url) throw new Error('Missing SUPABASE_URL');
+
+  const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
+  if (updates.status !== undefined) patch.status = updates.status;
+  if (updates.internalNotes !== undefined) patch.internal_notes = updates.internalNotes;
+  if (updates.estimatedValueUsd !== undefined) patch.estimated_value_usd = updates.estimatedValueUsd;
+  if (updates.partnerAssigned !== undefined) patch.partner_assigned = updates.partnerAssigned;
+  if (updates.closedAt !== undefined) patch.closed_at = updates.closedAt;
+  if (updates.legalHold !== undefined) patch.legal_hold = updates.legalHold;
+  if (updates.isErased !== undefined) patch.is_erased = updates.isErased;
+  if (updates.erasedAt !== undefined) patch.erased_at = updates.erasedAt;
+  if (updates.erasureStatus !== undefined) patch.erasure_status = updates.erasureStatus;
+  if (updates.erasureReason !== undefined) patch.erasure_reason = updates.erasureReason;
+  if (updates.cleanupClaimedAt !== undefined) patch.cleanup_claimed_at = updates.cleanupClaimedAt;
+  if (updates.cleanupOwner !== undefined) patch.cleanup_owner = updates.cleanupOwner;
+  if (updates.fullName !== undefined) patch.full_name = updates.fullName;
+  if (updates.companyName !== undefined) patch.company_name = updates.companyName;
+  if (updates.email !== undefined) patch.email = updates.email;
+  if (updates.phone !== undefined) patch.phone = updates.phone;
+  if (updates.specifications !== undefined) patch.specifications = updates.specifications;
+
+  let res = await fetch(
+    `${url}/rest/v1/rfqs?reference_id=eq.${encodeURIComponent(id)}&select=*,rfq_attachments(*)`,
+    {
+      method: 'PATCH',
+      headers: getSupabaseHeaders(),
+      body: JSON.stringify(patch),
+    }
+  );
+
+  if (!res.ok) {
+    const errorText = await res.text().catch(() => 'Unknown PostgREST error');
+    const hasUnmigratedCol =
+      patch.closed_at !== undefined ||
+      patch.legal_hold !== undefined ||
+      patch.is_erased !== undefined ||
+      patch.erased_at !== undefined ||
+      patch.erasure_status !== undefined;
+    const isColumnError =
+      res.status === 400 &&
+      (errorText.includes('Could not find') ||
+        errorText.includes('column') ||
+        errorText.includes('PGRST204'));
+
+    if (hasUnmigratedCol && isColumnError) {
+      if (patch.is_erased !== undefined) {
+        console.error(
+          `[Supabase Store] RFQ erasure failed: missing schema columns from migration 202611120002.`
+        );
+        throw new Error(
+          `SCHEMA_PREREQUISITE_MISSING: Column 'is_erased' is missing. Please apply migration 202611120002_rfqs_erasure_and_closure.sql.`
+        );
+      }
+      console.warn(
+        `[Supabase Store] PostgREST schema cache missing closed_at/legal_hold columns; retrying patch without unmigrated columns.`
+      );
+      delete patch.closed_at;
+      delete patch.legal_hold;
+      res = await fetch(
+        `${url}/rest/v1/rfqs?reference_id=eq.${encodeURIComponent(id)}&select=*,rfq_attachments(*)`,
+        {
+          method: 'PATCH',
+          headers: getSupabaseHeaders(),
+          body: JSON.stringify(patch),
+        }
+      );
+    }
+
+    if (!res.ok) {
+      const finalError = await res.text().catch(() => 'Unknown PostgREST error');
+      console.error(`[Supabase Store] RFQ patch failed HTTP ${res.status}: ${finalError}`);
+      throw new Error(`STORAGE_ERROR: Database update failed with status ${res.status}`);
+    }
+  }
+
+  const rows = await res.json();
+  const row = Array.isArray(rows) ? rows[0] : rows;
+  return row ? mapRFQRow(row) : null;
+}
+
+async function supabaseDeleteRFQ(id: string): Promise<boolean> {
+  const url = process.env.SUPABASE_URL;
+  if (!url) throw new Error('Missing SUPABASE_URL');
+
+  const res = await fetch(
+    `${url}/rest/v1/rfqs?reference_id=eq.${encodeURIComponent(id)}&select=reference_id`,
+    {
+      method: 'DELETE',
+      headers: getSupabaseHeaders(),
+    }
+  );
+
+  if (!res.ok) {
+    const errorText = await res.text().catch(() => 'Unknown PostgREST error');
+    console.error(`[Supabase Store] RFQ delete failed HTTP ${res.status}: ${errorText}`);
+    throw new Error(`STORAGE_ERROR: Database delete failed with status ${res.status}`);
+  }
+
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows.length > 0 : Boolean(rows);
 }
 
 // -----------------------------------------------------------------------------
@@ -353,14 +503,122 @@ export async function retrieveAllRFQs(): Promise<StoredRFQ[]> {
   return getAllRFQs();
 }
 
+/**
+ * Persists an admin update. In production this writes to Supabase; the local
+ * memory/`tmpdir` store is used only outside production.
+ */
+export async function persistRFQUpdate(
+  id: string,
+  updates: RFQUpdateFields
+): Promise<StoredRFQ | null> {
+  const inProd = isProductionEnvironment();
+  const configured = isSupabaseConfigured();
+
+  if (inProd && !configured) {
+    throw new Error('STORAGE_UNCONFIGURED: Production database is not configured.');
+  }
+
+  if (configured) {
+    return supabasePatchRFQ(id, updates);
+  }
+
+  return updateRFQStatus(id, updates);
+}
+
+/**
+ * Option A Personal-Data Erasure for the primary RFQ record:
+ * Anonymises all personal information (names, emails, phones, specifications, attachments)
+ * and stamps persistent erasure markers.
+ * Safe to retry; idempotent; cannot restore erased personal data.
+ */
+export async function persistRFQErasure(
+  id: string,
+  reasonCode: string,
+  erasedAt?: string
+): Promise<StoredRFQ | null> {
+  const timestamp = erasedAt || new Date().toISOString();
+  const erasureFields: RFQUpdateFields = {
+    fullName: '[Redacted Individual]',
+    companyName: '[Redacted Company]',
+    email: 'redacted@privacy.internal',
+    phone: null,
+    specifications: '[Redacted on customer erasure request]',
+    isErased: true,
+    erasedAt: timestamp,
+    erasureStatus: 'pending_cleanup',
+    erasureReason: reasonCode,
+    internalNotes: [],
+  };
+
+  const inProd = isProductionEnvironment();
+  const configured = isSupabaseConfigured();
+
+  if (inProd && !configured) {
+    throw new Error('STORAGE_UNCONFIGURED: Production database is not configured.');
+  }
+
+  if (configured) {
+    const rfqs = await retrieveAllRFQs();
+    const existing = rfqs.find((r) => r.id === id);
+    if (!existing) return null;
+    const preservedErasedAt =
+      existing.isErased && existing.erasedAt ? existing.erasedAt : timestamp;
+    return supabasePatchRFQ(id, {
+      ...erasureFields,
+      erasedAt: preservedErasedAt,
+    });
+  }
+
+  loadFromFile();
+  const index = memoryStore.findIndex((r) => r.id === id);
+  if (index === -1) return null;
+  const existing = memoryStore[index];
+  const preservedErasedAt = existing.isErased && existing.erasedAt ? existing.erasedAt : timestamp;
+  memoryStore[index] = {
+    ...existing,
+    ...erasureFields,
+    phone: undefined,
+    erasedAt: preservedErasedAt,
+    attachments: [],
+    internalNotes: [],
+  };
+  delete (memoryStore[index] as any).phone;
+  saveToFile();
+
+  return memoryStore[index];
+}
+
+/**
+ * Persists an admin delete. In production this deletes from Supabase.
+ */
+export async function persistRFQDelete(id: string): Promise<boolean> {
+  const inProd = isProductionEnvironment();
+  const configured = isSupabaseConfigured();
+
+  if (inProd && !configured) {
+    throw new Error('STORAGE_UNCONFIGURED: Production database is not configured.');
+  }
+
+  if (configured) {
+    return supabaseDeleteRFQ(id);
+  }
+
+  return deleteRFQ(id);
+}
+
 export function getAllRFQs(): StoredRFQ[] {
   loadFromFile();
-  return memoryStore;
+  return memoryStore.map((r) => (r.isErased ? { ...r, attachments: [] } : r));
 }
 
 export function getRFQById(id: string): StoredRFQ | undefined {
   loadFromFile();
-  return memoryStore.find((r) => r.id === id);
+  const rfq = memoryStore.find((r) => r.id === id);
+  if (!rfq) return undefined;
+  if (rfq.isErased) {
+    return { ...rfq, attachments: [] };
+  }
+  return rfq;
 }
 
 export function addRFQ(
@@ -397,9 +655,7 @@ export function addRFQ(
 
 export function updateRFQStatus(
   id: string,
-  updates: Partial<
-    Pick<StoredRFQ, 'status' | 'internalNotes' | 'estimatedValueUsd' | 'partnerAssigned'>
-  >
+  updates: RFQUpdateFields
 ): StoredRFQ | null {
   loadFromFile();
   const index = memoryStore.findIndex((r) => r.id === id);
@@ -440,14 +696,503 @@ export function addAttachment(
   return record;
 }
 
-export function getAttachmentById(id: string): StoredAttachment | undefined {
+export interface AttachmentCleanupResult {
+  removedCount: number;
+  storageObjectsRemoved: number;
+  failures: string[];
+}
+
+let _testAttachmentFailureHook: (() => string | null) | null = null;
+export function __setTestAttachmentFailureHook(hook: (() => string | null) | null): void {
+  _testAttachmentFailureHook = hook;
+}
+
+/**
+ * Erases all attachments associated with an RFQ from memory store,
+ * temporary persistence file, relational rfq_attachments table, and Supabase Storage.
+ * Safe to retry; idempotent; safe against missing objects.
+ */
+export async function eraseRFQAttachments(rfqId: string): Promise<AttachmentCleanupResult> {
+  const result: AttachmentCleanupResult = {
+    removedCount: 0,
+    storageObjectsRemoved: 0,
+    failures: [],
+  };
+
+  if (_testAttachmentFailureHook) {
+    const forcedErr = _testAttachmentFailureHook();
+    if (forcedErr) {
+      result.failures.push(forcedErr);
+      return result;
+    }
+  }
+
   loadFromFile();
-  return attachmentStore.find((a) => a.id === id);
+  const initialLen = attachmentStore.length;
+  const toDelete = attachmentStore.filter((a) => a.rfqId === rfqId);
+  attachmentStore = attachmentStore.filter((a) => a.rfqId !== rfqId);
+  result.removedCount += toDelete.length;
+  if (attachmentStore.length !== initialLen) {
+    saveAttachmentsToFile();
+  }
+
+  if (isSupabaseConfigured()) {
+    const url = process.env.SUPABASE_URL;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    try {
+      const rfqRes = await fetch(
+        `${url}/rest/v1/rfqs?reference_id=eq.${encodeURIComponent(rfqId)}&select=id`,
+        { headers: getSupabaseHeaders() }
+      );
+      if (!rfqRes.ok) {
+        result.failures.push(`RFQ lookup returned HTTP ${rfqRes.status}`);
+        return result;
+      }
+
+      const rfqRows = await rfqRes.json();
+      const dbRfqId = rfqRows[0]?.id;
+      if (!dbRfqId) {
+        result.failures.push(`RFQ '${rfqId}' not found in Supabase (missing internal rfq_id)`);
+        return result;
+      }
+
+      const attRes = await fetch(
+        `${url}/rest/v1/rfq_attachments?rfq_id=eq.${encodeURIComponent(dbRfqId)}&select=id,storage_path`,
+        { headers: getSupabaseHeaders() }
+      );
+      if (!attRes.ok) {
+        result.failures.push(`Attachment listing returned HTTP ${attRes.status}`);
+        return result;
+      }
+
+      const attRows = await attRes.json();
+      const storagePaths = (attRows || [])
+        .map((r: any) => r.storage_path)
+        .filter(Boolean);
+
+      let storageDeleteSuccessful = false;
+      if (storagePaths.length > 0 && serviceKey) {
+        try {
+          const storageRes = await fetch(
+            `${url}/storage/v1/object/rfq-attachments`,
+            {
+              method: 'DELETE',
+              headers: {
+                apikey: serviceKey,
+                Authorization: `Bearer ${serviceKey}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ prefixes: storagePaths }),
+            }
+          );
+          if (storageRes.ok) {
+            result.storageObjectsRemoved += storagePaths.length;
+            storageDeleteSuccessful = true;
+          } else if (storageRes.status === 404) {
+            const rawBody = await storageRes.text().catch(() => '');
+            const contentType = (storageRes.headers?.get ? storageRes.headers.get('content-type') || '' : '').toLowerCase();
+            const trimmed = rawBody.trim();
+            
+            // EXHAUSTIVE STRICT CLASSIFICATION:
+            // 1. Empty body -> fail
+            // 2. HTML / proxy error -> fail
+            // 3. Non-JSON / invalid JSON -> fail
+            // 4. JSON null, primitive, or array -> fail
+            // 5. Valid JSON object -> succeed ONLY if message or error equals 'Object not found' or 'NoSuchKey'
+            if (!trimmed) {
+              result.failures.push('Storage deletion returned empty HTTP 404 body');
+            } else if (contentType.includes('text/html') || trimmed.startsWith('<')) {
+              result.failures.push(
+                `Storage deletion returned HTML HTTP 404 (infrastructure/proxy error): ${rawBody.slice(0, 120)}`
+              );
+            } else {
+              let parsed: any;
+              let parseError = false;
+              try {
+                parsed = JSON.parse(rawBody);
+              } catch {
+                parseError = true;
+              }
+
+              if (parseError) {
+                result.failures.push(
+                  `Storage deletion returned non-JSON HTTP 404 (infrastructure/proxy error): ${rawBody.slice(0, 120)}`
+                );
+              } else if (parsed === null) {
+                result.failures.push('Storage deletion returned JSON null HTTP 404 body');
+              } else if (typeof parsed !== 'object' || Array.isArray(parsed)) {
+                result.failures.push(
+                  `Storage deletion returned primitive/array JSON HTTP 404 body (${typeof parsed}): ${rawBody.slice(0, 120)}`
+                );
+              } else {
+                const msg = String(parsed.message || '').trim();
+                const err = String(parsed.error || '').trim();
+                const isGenuineAbsent =
+                  msg === 'Object not found' ||
+                  msg === 'NoSuchKey' ||
+                  err === 'Object not found' ||
+                  err === 'NoSuchKey' ||
+                  msg.toLowerCase() === 'object not found' ||
+                  msg.toLowerCase() === 'nosuchkey' ||
+                  err.toLowerCase() === 'object not found' ||
+                  err.toLowerCase() === 'nosuchkey' ||
+                  (String(parsed.statusCode) === '404' && (msg.toLowerCase() === 'not found' || err.toLowerCase() === 'not found'));
+
+                if (isGenuineAbsent) {
+                  storageDeleteSuccessful = true;
+                } else {
+                  result.failures.push(
+                    `Storage deletion returned unrecognised JSON 404 payload: ${JSON.stringify(parsed)}`
+                  );
+                }
+              }
+            }
+          } else {
+            result.failures.push(`Storage deletion returned HTTP ${storageRes.status}`);
+          }
+        } catch (storageErr: any) {
+          result.failures.push(`Storage deletion failed: ${storageErr?.message || storageErr}`);
+        }
+      } else if (storagePaths.length > 0 && !serviceKey) {
+        result.failures.push('Missing SUPABASE_SERVICE_ROLE_KEY for Storage deletion');
+      } else if (storagePaths.length === 0) {
+        storageDeleteSuccessful = true;
+      }
+
+      // CRITICAL: Only delete database attachment rows IF storage deletion was successful.
+      // If storage deletion failed, preserve rows so that retries can discover and re-delete files.
+      if (storageDeleteSuccessful && (attRows || []).length > 0) {
+        const delRes = await fetch(
+          `${url}/rest/v1/rfq_attachments?rfq_id=eq.${encodeURIComponent(dbRfqId)}`,
+          {
+            method: 'DELETE',
+            headers: getSupabaseHeaders(),
+          }
+        );
+        if (delRes.ok) {
+          result.removedCount += (attRows || []).length;
+        } else {
+          result.failures.push(`Attachment record deletion returned HTTP ${delRes.status}`);
+        }
+      }
+    } catch (err: any) {
+      result.failures.push(`Supabase attachment cleanup error: ${err?.message || err}`);
+    }
+  }
+
+  return result;
+}
+
+export function getAttachmentById(
+  id: string
+): (StoredAttachment & { isParentErased?: boolean; isOrphan?: boolean }) | undefined {
+  loadFromFile();
+  const att = attachmentStore.find((a) => a.id === id);
+  if (!att) return undefined;
+  if (!att.rfqId) {
+    return { ...att, isOrphan: true };
+  }
+  const rfq = memoryStore.find((r) => r.id === att.rfqId);
+  if (!rfq) {
+    return { ...att, isOrphan: true };
+  }
+  if (rfq.isErased) {
+    return { ...att, isParentErased: true };
+  }
+  return att;
+}
+
+export async function retrieveAttachmentById(
+  id: string
+): Promise<(StoredAttachment & { isParentErased?: boolean; isOrphan?: boolean }) | undefined> {
+  if (isSupabaseConfigured()) {
+    const url = process.env.SUPABASE_URL;
+    let res: Response;
+    try {
+      res = await fetch(
+        `${url}/rest/v1/rfq_attachments?id=eq.${encodeURIComponent(id)}&select=*,rfqs(reference_id,is_erased)`,
+        { headers: getSupabaseHeaders() }
+      );
+    } catch (err: any) {
+      console.warn('[Supabase Store] Failed to query rfq_attachments:', err);
+      throw new Error(`STORAGE_UNAVAILABLE: Database connection failed: ${err?.message || err}`);
+    }
+
+    if (!res.ok) {
+      console.warn(`[Supabase Store] Query rfq_attachments returned HTTP ${res.status}`);
+      throw new Error(`STORAGE_UNAVAILABLE: Database returned HTTP ${res.status}`);
+    }
+
+    const rows = await res.json();
+    const row = Array.isArray(rows) ? rows[0] : rows;
+    if (!row) return undefined;
+    const hasParent = Boolean(row.rfqs && row.rfqs.reference_id);
+    const parentErased = Boolean(row.rfqs?.is_erased);
+    return {
+      id: row.id,
+      rfqId: row.rfqs?.reference_id,
+      name: row.file_name,
+      type: row.file_type,
+      mimeType: row.mime_type,
+      sizeBytes: Number(row.file_size_bytes),
+      sizeFormatted: formatBytes(Number(row.file_size_bytes)),
+      storagePath: row.storage_path,
+      createdAt: row.created_at || new Date().toISOString(),
+      isParentErased: parentErased,
+      isOrphan: !hasParent,
+    };
+  }
+
+  return getAttachmentById(id);
 }
 
 export function getAttachmentsByRfq(rfqId: string): StoredAttachment[] {
   loadFromFile();
+  const parent = memoryStore.find((r) => r.id === rfqId);
+  if (parent?.isErased) return [];
   return attachmentStore.filter((a) => a.rfqId === rfqId);
+}
+
+/**
+ * Atomically claims an RFQ in 'pending_cleanup' status for cleanup by a specific worker.
+ * Uses atomic conditional update in Supabase / memory store.
+ * Returns the claimed StoredRFQ, or null if already claimed or not pending.
+ */
+export async function claimRFQForCleanup(
+  rfqReference: string,
+  workerId: string,
+  leaseMs: number = 300000 // 5 minutes default lease
+): Promise<StoredRFQ | null> {
+  const now = new Date();
+  const leaseExpiryThreshold = new Date(now.getTime() - leaseMs).toISOString();
+  const nowIso = now.toISOString();
+
+  if (isSupabaseConfigured()) {
+    const url = process.env.SUPABASE_URL;
+    if (!url) throw new Error('Missing SUPABASE_URL');
+
+    // PostgREST conditional patch:
+    // reference_id=eq.<ref> AND is_erased=eq.true AND erasure_status=eq.pending_cleanup
+    // AND or=(cleanup_claimed_at.is.null,cleanup_claimed_at.lt.<leaseExpiryThreshold>,cleanup_owner.eq.<workerId>)
+    const filter = `reference_id=eq.${encodeURIComponent(rfqReference)}&is_erased=eq.true&erasure_status=eq.pending_cleanup&or=(cleanup_claimed_at.is.null,cleanup_claimed_at.lt.${encodeURIComponent(leaseExpiryThreshold)},cleanup_owner.eq.${encodeURIComponent(workerId)})&select=*,rfq_attachments(*)`;
+
+    const res = await fetch(`${url}/rest/v1/rfqs?${filter}`, {
+      method: 'PATCH',
+      headers: getSupabaseHeaders(),
+      body: JSON.stringify({
+        cleanup_claimed_at: nowIso,
+        cleanup_owner: workerId,
+        updated_at: nowIso,
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => 'Unknown PostgREST error');
+      console.error(`[Supabase Store] claimRFQForCleanup failed HTTP ${res.status}: ${errText}`);
+      throw new Error(`STORAGE_ERROR: Failed to claim RFQ for cleanup (status ${res.status})`);
+    }
+
+    const rows = await res.json();
+    const row = Array.isArray(rows) ? rows[0] : rows;
+    return row ? mapRFQRow(row) : null;
+  }
+
+  loadFromFile();
+  const index = memoryStore.findIndex((r) => r.id === rfqReference);
+  if (index === -1) return null;
+  const rfq = memoryStore[index];
+
+  if (!rfq.isErased || rfq.erasureStatus !== 'pending_cleanup') {
+    return null;
+  }
+
+  const isClaimedByOther =
+    rfq.cleanupClaimedAt &&
+    rfq.cleanupOwner &&
+    rfq.cleanupOwner !== workerId &&
+    new Date(rfq.cleanupClaimedAt).getTime() + leaseMs > now.getTime();
+
+  if (isClaimedByOther) {
+    return null;
+  }
+
+  memoryStore[index] = {
+    ...rfq,
+    cleanupClaimedAt: nowIso,
+    cleanupOwner: workerId,
+  };
+  saveToFile();
+  return memoryStore[index];
+}
+
+/**
+ * Atomically renews an active, unexpired cleanup lease for a specific worker.
+ * Fails (returns null) if the lease has expired or is owned by another worker.
+ */
+export async function renewRFQClaim(
+  rfqReference: string,
+  workerId: string,
+  leaseMs: number = 300000 // 5 minutes default lease
+): Promise<StoredRFQ | null> {
+  const now = new Date();
+  const leaseExpiryThreshold = new Date(now.getTime() - leaseMs).toISOString();
+  const nowIso = now.toISOString();
+
+  if (isSupabaseConfigured()) {
+    const url = process.env.SUPABASE_URL;
+    if (!url) throw new Error('Missing SUPABASE_URL');
+
+    // PostgREST conditional patch:
+    // Must be pending_cleanup, owned by workerId, and lease MUST NOT have expired (cleanup_claimed_at > leaseExpiryThreshold)
+    const filter = `reference_id=eq.${encodeURIComponent(rfqReference)}&is_erased=eq.true&erasure_status=eq.pending_cleanup&cleanup_owner=eq.${encodeURIComponent(workerId)}&cleanup_claimed_at=gt.${encodeURIComponent(leaseExpiryThreshold)}&select=*,rfq_attachments(*)`;
+
+    const res = await fetch(`${url}/rest/v1/rfqs?${filter}`, {
+      method: 'PATCH',
+      headers: getSupabaseHeaders(),
+      body: JSON.stringify({
+        cleanup_claimed_at: nowIso,
+        updated_at: nowIso,
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => 'Unknown PostgREST error');
+      console.error(`[Supabase Store] renewRFQClaim failed HTTP ${res.status}: ${errText}`);
+      throw new Error(`STORAGE_ERROR: Failed to renew RFQ cleanup lease (status ${res.status})`);
+    }
+
+    const rows = await res.json();
+    const row = Array.isArray(rows) ? rows[0] : rows;
+    return row ? mapRFQRow(row) : null;
+  }
+
+  loadFromFile();
+  const index = memoryStore.findIndex((r) => r.id === rfqReference);
+  if (index === -1) return null;
+  const rfq = memoryStore[index];
+
+  if (!rfq.isErased || rfq.erasureStatus !== 'pending_cleanup') {
+    return null;
+  }
+
+  // Renewal requires matching owner AND an unexpired lease
+  if (rfq.cleanupOwner !== workerId) {
+    return null;
+  }
+
+  if (
+    !rfq.cleanupClaimedAt ||
+    new Date(rfq.cleanupClaimedAt).getTime() + leaseMs <= now.getTime()
+  ) {
+    // Lease expired! Cannot renew.
+    return null;
+  }
+
+  memoryStore[index] = {
+    ...rfq,
+    cleanupClaimedAt: nowIso,
+  };
+  saveToFile();
+  return memoryStore[index];
+}
+
+/**
+ * Releases a cleanup claim without completing it (e.g. on partial error).
+ */
+export async function releaseRFQClaim(
+  rfqReference: string,
+  workerId: string
+): Promise<boolean> {
+  const nowIso = new Date().toISOString();
+
+  if (isSupabaseConfigured()) {
+    const url = process.env.SUPABASE_URL;
+    if (!url) throw new Error('Missing SUPABASE_URL');
+
+    const filter = `reference_id=eq.${encodeURIComponent(rfqReference)}&is_erased=eq.true&erasure_status=eq.pending_cleanup&cleanup_owner=eq.${encodeURIComponent(workerId)}&select=reference_id`;
+    const res = await fetch(`${url}/rest/v1/rfqs?${filter}`, {
+      method: 'PATCH',
+      headers: getSupabaseHeaders(),
+      body: JSON.stringify({
+        cleanup_claimed_at: null,
+        cleanup_owner: null,
+        updated_at: nowIso,
+      }),
+    });
+    if (!res.ok) {
+      return false;
+    }
+    const rows = await res.json();
+    return Array.isArray(rows) ? rows.length > 0 : Boolean(rows);
+  }
+
+  loadFromFile();
+  const index = memoryStore.findIndex((r) => r.id === rfqReference);
+  if (index === -1) return false;
+  const rfq = memoryStore[index];
+  if (rfq.isErased && rfq.erasureStatus === 'pending_cleanup' && rfq.cleanupOwner === workerId) {
+    memoryStore[index] = {
+      ...rfq,
+      cleanupClaimedAt: null,
+      cleanupOwner: null,
+    };
+    saveToFile();
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Atomically marks cleanup 'complete' and releases the claim.
+ * Fails if the worker's claim was superseded/expired.
+ */
+export async function completeRFQClaim(
+  rfqReference: string,
+  workerId: string
+): Promise<StoredRFQ | null> {
+  const nowIso = new Date().toISOString();
+
+  if (isSupabaseConfigured()) {
+    const url = process.env.SUPABASE_URL;
+    if (!url) throw new Error('Missing SUPABASE_URL');
+
+    const filter = `reference_id=eq.${encodeURIComponent(rfqReference)}&is_erased=eq.true&erasure_status=eq.pending_cleanup&cleanup_owner=eq.${encodeURIComponent(workerId)}&select=*,rfq_attachments(*)`;
+    const res = await fetch(`${url}/rest/v1/rfqs?${filter}`, {
+      method: 'PATCH',
+      headers: getSupabaseHeaders(),
+      body: JSON.stringify({
+        erasure_status: 'complete',
+        cleanup_claimed_at: null,
+        cleanup_owner: null,
+        updated_at: nowIso,
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => 'Unknown error');
+      throw new Error(`STORAGE_ERROR: Failed to complete RFQ claim: ${errText}`);
+    }
+
+    const rows = await res.json();
+    const row = Array.isArray(rows) ? rows[0] : rows;
+    return row ? mapRFQRow(row) : null;
+  }
+
+  loadFromFile();
+  const index = memoryStore.findIndex((r) => r.id === rfqReference);
+  if (index === -1) return null;
+  const rfq = memoryStore[index];
+  if (rfq.isErased && rfq.erasureStatus === 'pending_cleanup' && rfq.cleanupOwner === workerId) {
+    memoryStore[index] = {
+      ...rfq,
+      erasureStatus: 'complete',
+      cleanupClaimedAt: null,
+      cleanupOwner: null,
+    };
+    saveToFile();
+    return memoryStore[index];
+  }
+  return null;
 }
 
 /**
