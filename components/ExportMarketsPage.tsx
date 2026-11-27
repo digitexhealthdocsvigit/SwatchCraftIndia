@@ -165,7 +165,7 @@ const ExportMarketsPage: React.FC<Props> = ({ onQuoteClick }) => {
         <div className="bg-navy text-white rounded-2xl p-8 sm:p-12 shadow-xl">
           <div className="grid md:grid-cols-12 gap-8 items-center">
             <div className="md:col-span-8">
-              <span className="text-gold font-bold text-xs uppercase tracking-widest block mb-2">
+              <span className="text-gold-light font-bold text-xs uppercase tracking-widest block mb-2">
                 Project-Specific Commercial Terms
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold mb-4">

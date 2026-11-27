@@ -10,13 +10,15 @@ export default {
   theme: {
     extend: {
       colors: {
+        charcoal: '#1A1A1A',
+        softgray: '#F8F9FA',
         navy: {
           DEFAULT: '#1e3a5f',
           light: '#2a4d7d',
           dark: '#142740',
         },
         gold: {
-          DEFAULT: '#8B6F47',
+          DEFAULT: '#846942',
           light: '#E5C98B',
           dark: '#6E5533',
         },

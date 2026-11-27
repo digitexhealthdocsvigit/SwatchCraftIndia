@@ -89,6 +89,7 @@ export const ProductMediaCarousel: React.FC<ProductMediaCarouselProps> = ({
               width={800}
               height={600}
               loading={safeIndex === 0 ? 'eager' : 'lazy'}
+              decoding="async"
               // @ts-ignore
               fetchPriority={safeIndex === 0 ? 'high' : 'auto'}
               onError={() =>
@@ -173,7 +174,7 @@ export const ProductMediaCarousel: React.FC<ProductMediaCarouselProps> = ({
               >
                 {item.type === 'video' ? (
                   <div className="w-full h-full bg-navy flex flex-col items-center justify-center text-white p-1">
-                    <Film className="w-5 h-5 text-gold mb-1" />
+                    <Film className="w-5 h-5 text-gold-light mb-1" />
                     <span className="text-[10px] font-bold uppercase tracking-wider">Video</span>
                   </div>
                 ) : (

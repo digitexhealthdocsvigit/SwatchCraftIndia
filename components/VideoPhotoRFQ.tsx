@@ -289,7 +289,7 @@ const VideoPhotoRFQ: React.FC<Props> = ({ attachments, onChange, maxFiles = 5 })
             </div>
             <button
               onClick={cancelRecordingMode}
-              className="text-gray-400 hover:text-white text-xs font-bold uppercase tracking-widest"
+              className="text-gray-300 hover:text-white text-xs font-bold uppercase tracking-widest"
             >
               Cancel
             </button>
@@ -422,7 +422,7 @@ const VideoPhotoRFQ: React.FC<Props> = ({ attachments, onChange, maxFiles = 5 })
                 <button
                   type="button"
                   onClick={startCameraStream}
-                  className="bg-white border-2 border-[#8B6F47] text-[#8B6F47] hover:bg-[#8B6F47] hover:text-white font-black text-[11px] uppercase tracking-widest px-5 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-2"
+                  className="bg-white border-2 border-gold-dark text-gold-dark hover:bg-gold-dark hover:text-white font-black text-[11px] uppercase tracking-widest px-5 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-2"
                 >
                   <Video className="w-4 h-4" /> Record 30s Video
                 </button>
@@ -442,7 +442,7 @@ const VideoPhotoRFQ: React.FC<Props> = ({ attachments, onChange, maxFiles = 5 })
       {/* Attachment Previews */}
       {attachments.length > 0 && (
         <div className="space-y-3 pt-2">
-          <p className="text-[11px] font-black uppercase tracking-widest text-gray-400">Attached References</p>
+          <p className="text-[11px] font-black uppercase tracking-widest text-gray-600">Attached References</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
             {attachments.map((att) => (
               <div
@@ -454,7 +454,7 @@ const VideoPhotoRFQ: React.FC<Props> = ({ attachments, onChange, maxFiles = 5 })
                     <img src={att.previewUrl} alt={att.name} className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full bg-[#1e3a5f] flex flex-col items-center justify-center text-white">
-                      <Film className="w-5 h-5 text-[#8B6F47]" />
+                      <Film className="w-5 h-5 text-[#E5C98B]" />
                       <span className="text-[8px] font-bold uppercase mt-0.5">Video</span>
                     </div>
                   )}
@@ -462,13 +462,13 @@ const VideoPhotoRFQ: React.FC<Props> = ({ attachments, onChange, maxFiles = 5 })
 
                 <div className="flex-1 min-w-0 pr-6">
                   <p className="text-xs font-bold text-[#1e3a5f] truncate">{att.name}</p>
-                  <p className="text-[10px] text-gray-400 font-semibold">{att.sizeFormatted} • {att.type}</p>
+                  <p className="text-[10px] text-gray-600 font-semibold">{att.sizeFormatted} • {att.type}</p>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => removeAttachment(att.id)}
-                  className="absolute top-2 right-2 w-6 h-6 rounded-full bg-gray-100 hover:bg-red-50 hover:text-red-600 text-gray-400 flex items-center justify-center transition-colors"
+                  className="absolute top-2 right-2 w-6 h-6 rounded-full bg-gray-100 hover:bg-red-50 hover:text-red-600 text-gray-600 flex items-center justify-center transition-colors"
                   aria-label="Remove attachment"
                 >
                   <X className="w-3.5 h-3.5" />

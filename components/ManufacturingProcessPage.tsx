@@ -69,7 +69,7 @@ const ManufacturingProcessPage: React.FC<Props> = ({ onQuoteClick }) => {
       {/* Hero */}
       <section className="bg-navy text-white py-20">
         <div className="max-w-7xl mx-auto px-4 text-center">
-          <span className="text-gold font-bold text-xs uppercase tracking-[0.25em] block mb-3">
+          <span className="text-gold-light font-bold text-xs uppercase tracking-[0.25em] block mb-3">
             Managed OEM Production Workflow
           </span>
           <h1 className="text-4xl md:text-5xl font-extrabold mb-6">
@@ -112,10 +112,10 @@ const ManufacturingProcessPage: React.FC<Props> = ({ onQuoteClick }) => {
       <section className="py-24 bg-navy text-white">
         <div className="max-w-7xl mx-auto px-4 grid lg:grid-cols-2 gap-16 items-center">
           <div>
-            <span className="text-gold font-bold text-xs uppercase tracking-widest block mb-2">
+            <span className="text-gold-light font-bold text-xs uppercase tracking-widest block mb-2">
               Quality Verification
             </span>
-            <h2 className="text-3xl font-extrabold mb-6 text-gold">
+            <h2 className="text-3xl font-extrabold mb-6 text-gold-light">
               Centralised Pre-Dispatch Inspection
             </h2>
             <p className="text-gray-300 mb-8 leading-relaxed">
@@ -158,7 +158,7 @@ const ManufacturingProcessPage: React.FC<Props> = ({ onQuoteClick }) => {
               />
             </picture>
             <div className="p-6 bg-navy/90 border-t border-white/10">
-              <p className="text-xs font-bold text-gold uppercase tracking-wider mb-1">
+              <p className="text-xs font-bold text-gold-light uppercase tracking-wider mb-1">
                 Illustrative Format Mockup • Hardbound Swatch Architecture
               </p>
               <p className="text-sm text-gray-300">

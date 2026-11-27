@@ -26,10 +26,10 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, onDownloadClick }) => {
                 OEM Fabric Sampling Solutions
               </span>
             </button>
-            <p className="text-gray-400 text-sm leading-relaxed mb-5">
+            <p className="text-gray-300 text-sm leading-relaxed mb-5">
               India-based OEM fabric sampling solutions provider specialising in customised fabric sample books, swatch cards, waterfall hangers, sample headers and textile presentation systems. Established in 2011.
             </p>
-            <div className="text-xs text-gray-400 space-y-1.5 border-l-2 border-gold/40 pl-3">
+            <div className="text-xs text-gray-300 space-y-1.5 border-l-2 border-gold/40 pl-3">
               <p className="text-white font-semibold">Digitex Studio (SamplingHub)</p>
               <p>402, 4th Floor, Swojas House, Near Rambaug Lane No. 4,</p>
               <p>Kalyan Road, Bhiwandi - 421302, Dist. Thane, MH, India</p>
@@ -40,7 +40,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, onDownloadClick }) => {
           {/* Column 2: Product Lines */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-widest text-gold-light mb-5">Product Formats</h4>
-            <ul className="space-y-2.5 text-sm text-gray-400">
+            <ul className="space-y-2.5 text-sm text-gray-300">
               <li><button onClick={() => onNavigate('product-wallpaper')} className="hover:text-white transition-colors text-left">Wallpaper Sample Books</button></li>
               <li><button onClick={() => onNavigate('product-upholstery')} className="hover:text-white transition-colors text-left">Upholstery Swatch Books</button></li>
               <li><button onClick={() => onNavigate('product-curtain')} className="hover:text-white transition-colors text-left">Curtain & Drapery Albums</button></li>
@@ -54,7 +54,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, onDownloadClick }) => {
           {/* Column 3: Company & Capabilities */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-widest text-gold-light mb-5">Company & Operations</h4>
-            <ul className="space-y-2.5 text-sm text-gray-400">
+            <ul className="space-y-2.5 text-sm text-gray-300">
               <li><button onClick={() => onNavigate('about')} className="hover:text-white transition-colors text-left">About SamplingHub</button></li>
               <li><button onClick={() => onNavigate('manufacturing')} className="hover:text-white transition-colors text-left">Production Process</button></li>
               <li><button onClick={() => onNavigate('export')} className="hover:text-white transition-colors text-left">Export Markets & Logistics</button></li>
@@ -68,7 +68,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, onDownloadClick }) => {
           {/* Column 4: Export & Buyer Resources */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-widest text-gold-light mb-5">Buyer Resources</h4>
-            <p className="text-gray-400 text-xs leading-relaxed mb-4">
+            <p className="text-gray-300 text-xs leading-relaxed mb-4">
               Download our B2B Technical Specification Guide covering board options, binding hardware, swatch layouts, and quotation parameters.
             </p>
             {onDownloadClick && (
@@ -90,7 +90,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, onDownloadClick }) => {
           </div>
         </div>
 
-        <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center text-gray-400 text-xs gap-4">
+        <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center text-gray-300 text-xs gap-4">
           <p>© {new Date().getFullYear()} SamplingHub (Digitex Studio). All Rights Reserved.</p>
           <div className="flex flex-wrap items-center gap-6">
             <button onClick={() => onNavigate('privacy')} className="hover:text-white transition-colors">Privacy Policy</button>

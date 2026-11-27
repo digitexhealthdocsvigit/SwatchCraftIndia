@@ -65,15 +65,15 @@ const AboutPage: React.FC<Props> = ({ onQuoteClick }) => {
             <div className="flex flex-wrap gap-8 pt-6 border-t border-white/10">
               <div>
                 <p className="text-2xl font-black text-gold-light">Est. 2011</p>
-                <p className="text-xs uppercase tracking-widest text-gray-400">Digitex Studio Foundation</p>
+                <p className="text-xs uppercase tracking-widest text-gray-300">Digitex Studio Foundation</p>
               </div>
               <div>
                 <p className="text-2xl font-black text-gold-light">7 Core Formats</p>
-                <p className="text-xs uppercase tracking-widest text-gray-400">Books, Hangers, Rings &amp; Cards</p>
+                <p className="text-xs uppercase tracking-widest text-gray-300">Books, Hangers, Rings &amp; Cards</p>
               </div>
               <div>
                 <p className="text-2xl font-black text-gold-light">Thane-Bhiwandi</p>
-                <p className="text-xs uppercase tracking-widest text-gray-400">Coordination &amp; QC Office</p>
+                <p className="text-xs uppercase tracking-widest text-gray-300">Coordination &amp; QC Office</p>
               </div>
             </div>
           </div>
@@ -150,7 +150,7 @@ const AboutPage: React.FC<Props> = ({ onQuoteClick }) => {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             {pillars.map((item, idx) => (
               <div key={idx} className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
-                <div className="w-10 h-10 bg-navy text-gold font-extrabold text-sm rounded-lg flex items-center justify-center mb-5">
+                <div className="w-10 h-10 bg-navy text-gold-light font-extrabold text-sm rounded-lg flex items-center justify-center mb-5">
                   0{idx + 1}
                 </div>
                 <h3 className="text-lg font-bold text-navy mb-3">{item.title}</h3>

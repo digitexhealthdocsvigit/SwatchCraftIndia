@@ -20,16 +20,16 @@ const BlogCard: React.FC<BlogCardProps> = ({ post, onSelect }) => {
           <span className="text-[11px] font-semibold text-gray-300">{post.readTime}</span>
         </div>
         <div className="relative z-10">
-          <p className="text-[11px] font-bold text-gold/90 uppercase tracking-wider mb-1">
+          <p className="text-[11px] font-bold text-gold-light uppercase tracking-wider mb-1">
             SamplingHub Technical Guide
           </p>
-          <p className="text-sm font-bold text-white line-clamp-2 group-hover:text-gold transition-colors">
+          <p className="text-sm font-bold text-white line-clamp-2 group-hover:text-gold-light transition-colors">
             {post.title}
           </p>
         </div>
       </div>
       <div className="p-7 flex-grow flex flex-col">
-        <div className="flex items-center space-x-3 text-[11px] text-gray-400 font-bold uppercase tracking-widest mb-3">
+        <div className="flex items-center space-x-3 text-[11px] text-gray-600 font-bold uppercase tracking-widest mb-3">
           <span>{post.date}</span>
           <span>•</span>
           <span>By {post.author}</span>

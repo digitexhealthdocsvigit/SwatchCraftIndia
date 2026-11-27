@@ -177,7 +177,7 @@ const BlogHub: React.FC<BlogHubProps> = ({ onSelectPost, onQuoteClick }) => {
               onClick={() => setSelectedCategory(cat)}
               className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-widest transition-all ${
                 selectedCategory === cat
-                  ? 'bg-navy text-gold shadow'
+                  ? 'bg-navy text-gold-light shadow'
                   : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
               }`}
             >

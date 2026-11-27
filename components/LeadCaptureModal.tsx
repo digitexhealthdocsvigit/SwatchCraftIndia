@@ -171,7 +171,7 @@ QUOTATION & ORDER COORDINATION
         <button
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute top-5 right-5 text-gray-400 hover:text-navy transition-colors p-2 z-10"
+          className="absolute top-5 right-5 text-gray-500 hover:text-navy transition-colors p-2 z-10"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />

@@ -439,8 +439,8 @@ const App: React.FC = () => {
           onDownloadClick={() => openModal('download')}
         />
       )}
-      <main className="flex-grow">
-        <Suspense fallback={null}>{renderContent()}</Suspense>
+      <main className="flex-grow min-h-screen">
+        <Suspense fallback={<div className="min-h-screen" aria-hidden="true" />}>{renderContent()}</Suspense>
       </main>
       {!isAdminRoute && (
         <Footer onNavigate={navigateToView} onDownloadClick={() => openModal('download')} />

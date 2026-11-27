@@ -51,7 +51,7 @@ const TrustBar: React.FC = () => {
               </div>
               <div>
                 <p className="font-bold text-white text-sm sm:text-base leading-tight">{item.label}</p>
-                <p className="text-xs text-gray-400 mt-0.5">{item.sub}</p>
+                <p className="text-xs text-gray-300 mt-0.5">{item.sub}</p>
               </div>
             </div>
           ))}

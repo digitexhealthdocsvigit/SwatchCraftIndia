@@ -26,7 +26,7 @@ const BlogPost: React.FC<BlogPostProps> = ({ post, onBack, onQuoteClick }) => {
     <div className="pt-28 pb-24 bg-white min-h-screen">
       {/* Breadcrumbs */}
       <div className="max-w-4xl mx-auto px-4 mb-8">
-        <nav className="flex items-center space-x-2 text-xs font-bold uppercase tracking-widest text-gray-400">
+        <nav className="flex items-center space-x-2 text-xs font-bold uppercase tracking-widest text-gray-600">
           <button onClick={onBack} className="hover:text-gold transition-colors">
             Resource Hub
           </button>
@@ -47,12 +47,12 @@ const BlogPost: React.FC<BlogPostProps> = ({ post, onBack, onQuoteClick }) => {
         </h1>
         <div className="flex flex-wrap items-center gap-6 text-gray-500 text-xs border-y border-gray-100 py-5">
           <div className="flex items-center space-x-3">
-            <div className="w-9 h-9 bg-navy rounded-full flex items-center justify-center text-gold font-bold text-xs">
+            <div className="w-9 h-9 bg-navy rounded-full flex items-center justify-center text-gold-light font-bold text-xs">
               SH
             </div>
             <div>
               <p className="text-navy font-bold">{post.author}</p>
-              <p className="text-[10px] uppercase tracking-wider text-gray-400">
+              <p className="text-[10px] uppercase tracking-wider text-gray-600">
                 SamplingHub (Digitex Studio)
               </p>
             </div>

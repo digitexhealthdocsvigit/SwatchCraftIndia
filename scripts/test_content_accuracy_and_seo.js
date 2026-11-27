@@ -245,6 +245,69 @@ function runSuite() {
   const secretRegex = /(UPSTASH_REDIS_REST_TOKEN|ADMIN_PASSWORD_HASH|ADMIN_SESSION_SECRET|KV_REST_API_TOKEN|sk_live_|ghp_[A-Za-z0-9]+)/;
   assert(!secretRegex.test(distContent), 'Zero secrets, tokens, or password hashes in dist/ build output');
 
+  // Check 21 (Prompt 58): Lighthouse Audit Part 1 & Part 2 Quality Gates
+  console.log('\n8. Checking Lighthouse Part 1 & Part 2 Quality Gates (CLS, SVG, Contrast, Headers, ARD/llms.txt)...');
+  const whatsappSource = readUtf8('components/WhatsAppFloatingCTA.tsx');
+  assert(
+    !whatsappSource.includes('5.794-5.794zm') &&
+      whatsappSource.includes('.001-3.187-2.575-5.77-5.764-5.771zm'),
+    'WhatsAppFloatingCTA.tsx SVG path has valid 6-argument cubic Bezier coordinates (zero console SVG errors)'
+  );
+  assert(
+    !whatsappSource.includes('bg-[#25D366] text-white'),
+    'WhatsAppFloatingCTA.tsx uses high-contrast text-navy on #25D366 (5.80:1 WCAG AA)'
+  );
+
+  const tailwindConfigSource = readUtf8('tailwind.config.js');
+  assert(
+    tailwindConfigSource.includes('charcoal:') &&
+      tailwindConfigSource.includes('softgray:') &&
+      tailwindConfigSource.includes("DEFAULT: '#846942'"),
+    'tailwind.config.js defines charcoal, softgray, and WCAG AA compliant gold (#846942)'
+  );
+
+  assert(
+    appSource.includes('<main className="flex-grow min-h-screen">'),
+    'App.tsx reserves min-h-screen on <main> to prevent Footer CLS during mount and lazy route resolution'
+  );
+
+  const publicContrastFiles = [
+    'components/Footer.tsx',
+    'components/TrustBar.tsx',
+    'components/AboutPage.tsx',
+    'components/BlogCard.tsx',
+    'components/BlogPost.tsx',
+    'components/VideoPhotoRFQ.tsx',
+    'components/LeadCaptureModal.tsx',
+  ];
+  for (const relFile of publicContrastFiles) {
+    const src = readUtf8(relFile);
+    assert(!src.includes('text-gray-400'), `${relFile} has zero low-contrast text-gray-400 classes`);
+  }
+
+  const ardJson = JSON.parse(readUtf8('public/.well-known/ard.json'));
+  const llmsTxt = readUtf8('public/llms.txt');
+  const vercelCfg = JSON.parse(readUtf8('vercel.json'));
+  const globalHeaders = vercelCfg.headers?.[0]?.headers || [];
+  const hstsHeader = globalHeaders.find((h) => h.key === 'Strict-Transport-Security');
+  const cspHeader = globalHeaders.find((h) => h.key === 'Content-Security-Policy');
+  const xfoHeader = globalHeaders.find((h) => h.key === 'X-Frame-Options');
+
+  assert(
+    ardJson.specVersion === '0.91' && Array.isArray(ardJson.entries) && ardJson.entries.length >= 4,
+    'public/.well-known/ard.json conforms to ARD v0.91 specification'
+  );
+  assert(
+    llmsTxt.includes('# SamplingHub') && llmsTxt.includes('https://www.samplinghub.world/products'),
+    'public/llms.txt provides structured Markdown overview and canonical product links'
+  );
+  assert(
+    Boolean(hstsHeader?.value?.includes('includeSubDomains') && hstsHeader?.value?.includes('preload')) &&
+      Boolean(cspHeader?.value?.includes("frame-ancestors 'none'")) &&
+      xfoHeader?.value === 'DENY',
+    'vercel.json enforces HSTS (includeSubDomains; preload), CSP (frame-ancestors none), and X-Frame-Options: DENY'
+  );
+
   console.log(`\n=== SUMMARY: ${passed} PASSED, ${failed} FAILED ===`);
   if (failed > 0) {
     process.exit(1);
