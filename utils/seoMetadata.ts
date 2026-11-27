@@ -333,10 +333,19 @@ export function normalizeRoutePath(pathname: string): string {
   return clean;
 }
 
+export const LEGACY_SEO_REDIRECT_MAP: Record<string, string> = {
+  '/gallery': '/portfolio',
+  '/products/wallpaper-catalog-manufacturing': '/products/wallpaper-catalogs',
+  '/products/curtain-fabric-albums': '/products/curtain-fabric-books',
+  '/products/waterfall-swatch-cards': '/products/waterfall-cards',
+  '/products/fabric-hanger-swatches': '/products/fabric-hangers',
+};
+
 export function getSeoConfigForPath(pathname: string): RouteSeoConfig {
   const normalized = normalizeRoutePath(pathname);
-  if (normalized === '/gallery') {
-    return ROUTE_SEO_CONFIG['/portfolio'];
+  const mappedLegacy = LEGACY_SEO_REDIRECT_MAP[normalized];
+  if (mappedLegacy && ROUTE_SEO_CONFIG[mappedLegacy]) {
+    return ROUTE_SEO_CONFIG[mappedLegacy];
   }
   return ROUTE_SEO_CONFIG[normalized] || NOT_FOUND_SEO_CONFIG;
 }

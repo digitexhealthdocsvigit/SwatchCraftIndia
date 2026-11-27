@@ -1,5 +1,5 @@
 import React from 'react';
-import { ViewState } from '../App.tsx';
+import { ViewState, handleSpaLinkClick } from '../App.tsx';
 
 interface Props {
   onNavigate: (view: ViewState) => void;
@@ -20,18 +20,20 @@ const NotFound: React.FC<Props> = ({ onNavigate }) => {
           The product catalog or resource you are looking for has been moved or is currently undergoing technical updates. Please return to our primary product range.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <button 
-            onClick={() => onNavigate('home')}
+          <a
+            href="/"
+            onClick={(e) => handleSpaLinkClick(e, 'home', onNavigate)}
             className="bg-navy text-white px-10 py-5 rounded-2xl font-black uppercase tracking-widest text-[10px] hover:bg-gold transition-all shadow-2xl"
           >
             Return Home
-          </button>
-          <button 
-            onClick={() => onNavigate('products-overview')}
+          </a>
+          <a
+            href="/products"
+            onClick={(e) => handleSpaLinkClick(e, 'products-overview', onNavigate)}
             className="border-2 border-navy text-navy px-10 py-5 rounded-2xl font-black uppercase tracking-widest text-[10px] hover:bg-navy hover:text-white transition-all"
           >
             View Products
-          </button>
+          </a>
         </div>
       </div>
     </div>

@@ -51,15 +51,20 @@ const ProcessTimeline: React.FC<ProcessTimelineProps> = ({ onFullView }) => {
             </h2>
           </div>
           {onFullView && (
-            <button
-              onClick={onFullView}
+            <a
+              href="/manufacturing-process"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onFullView();
+              }}
               className="text-navy hover:text-gold font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors"
             >
               Inspect Detailed Process
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
               </svg>
-            </button>
+            </a>
           )}
         </div>
 

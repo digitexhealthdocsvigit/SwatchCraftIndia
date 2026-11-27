@@ -1,5 +1,5 @@
 import React from 'react';
-import { ViewState } from '../App.tsx';
+import { ViewState, VIEW_TO_PATH, handleSpaLinkClick } from '../App.tsx';
 import { STUDIO_MEDIA, createStudioPlaceholderSvg, responsiveSrcSet } from '../config/mediaAssets.ts';
 
 interface FeaturedProductsProps {
@@ -113,15 +113,16 @@ const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
               Custom-coordinated fabric and wallpaper presentation systems tailored for textile mills, furnishing editors, and B2B distributors.
             </p>
           </div>
-          <button
-            onClick={onViewAll}
+          <a
+            href="/products"
+            onClick={(e) => handleSpaLinkClick(e, 'products-overview', () => onViewAll())}
             className="bg-navy hover:bg-navy/90 text-white font-bold px-6 py-3.5 rounded-lg text-xs uppercase tracking-wider transition-all flex items-center gap-2 flex-shrink-0"
           >
             View All 7 Formats
             <svg className="w-4 h-4 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
-          </button>
+          </a>
         </div>
 
         {/* 6-Card Product Grid */}
@@ -173,11 +174,14 @@ const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
                   <p className="text-[11px] font-bold text-teal uppercase tracking-wider mb-1">
                     {item.category}
                   </p>
-                  <h3
-                    onClick={() => onSelectProduct(item.id)}
-                    className="text-xl font-bold text-navy mb-4 cursor-pointer group-hover:text-gold transition-colors"
-                  >
-                    {item.name}
+                  <h3 className="text-xl font-bold text-navy mb-4">
+                    <a
+                      href={VIEW_TO_PATH[item.id]}
+                      onClick={(e) => handleSpaLinkClick(e, item.id, onSelectProduct)}
+                      className="hover:text-gold transition-colors"
+                    >
+                      {item.name}
+                    </a>
                   </h3>
 
                   <ul className="space-y-2 mb-6">
@@ -203,12 +207,13 @@ const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
                   >
                     Get Quote
                   </button>
-                  <button
-                    onClick={() => onSelectProduct(item.id)}
+                  <a
+                    href={VIEW_TO_PATH[item.id]}
+                    onClick={(e) => handleSpaLinkClick(e, item.id, onSelectProduct)}
                     className="bg-navy hover:bg-gold text-white hover:text-white text-xs font-bold px-3.5 py-2 rounded-lg transition-colors"
                   >
                     Specs →
-                  </button>
+                  </a>
                 </div>
               </div>
             </div>

@@ -36,12 +36,17 @@ const ExportMarkets: React.FC<ExportMarketsProps> = ({ onExplore }) => {
             </h2>
           </div>
           {onExplore && (
-            <button
-              onClick={onExplore}
+            <a
+              href="/export-markets"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onExplore();
+              }}
               className="bg-navy hover:bg-navy/90 text-white font-bold px-5 py-3 rounded-lg text-xs uppercase tracking-wider transition-all"
             >
               Export Coordination Details →
-            </button>
+            </a>
           )}
         </div>
 

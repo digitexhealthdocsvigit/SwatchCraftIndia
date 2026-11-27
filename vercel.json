@@ -94,8 +94,34 @@
       "statusCode": 301
     },
     {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "swatch-craft-india.vercel.app" }],
+      "destination": "https://www.samplinghub.world/:path*",
+      "statusCode": 301
+    },
+    {
       "source": "/gallery",
       "destination": "https://www.samplinghub.world/portfolio",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/wallpaper-catalog-manufacturing",
+      "destination": "https://www.samplinghub.world/products/wallpaper-catalogs",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/curtain-fabric-albums",
+      "destination": "https://www.samplinghub.world/products/curtain-fabric-books",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/waterfall-swatch-cards",
+      "destination": "https://www.samplinghub.world/products/waterfall-cards",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/fabric-hanger-swatches",
+      "destination": "https://www.samplinghub.world/products/fabric-hangers",
       "statusCode": 301
     }
   ],

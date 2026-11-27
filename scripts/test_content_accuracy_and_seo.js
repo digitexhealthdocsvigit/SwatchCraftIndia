@@ -308,6 +308,103 @@ function runSuite() {
     'vercel.json enforces HSTS (includeSubDomains; preload), CSP (frame-ancestors none), and X-Frame-Options: DENY'
   );
 
+  // Check 22 (Prompt 59): Crawlable Internal <a href> Links, Per-Route Prerendered H1s, Legacy 301 Slugs & Duplicate Host Redirect
+  console.log('\n9. Checking Prompt 59 Crawlability, Per-Route Prerendered H1s, Internal Link Graph & Legacy 301 Redirects...');
+  const expectedRouteH1s = {
+    '/': 'Custom Fabric Sample Books, Waterfall Hangers &amp; Textile Presentation Systems',
+    '/products': 'Custom Swatch Books, Waterfall Hangers &amp; Presentation Formats',
+    '/products/wallpaper-catalogs': 'Custom Wallpaper Sample Books &amp; Wallcovering Catalogs',
+    '/products/upholstery-swatch-books': 'Custom Hardbound Upholstery Fabric Swatch Books',
+    '/products/curtain-fabric-books': 'Custom Curtain &amp; Drapery Fabric Sample Albums',
+    '/products/waterfall-cards': 'Custom Waterfall Fabric Swatch Cards &amp; Hangers',
+    '/products/fabric-hangers': 'Custom Fabric Hanger Headers &amp; Showroom Sample Hangers',
+    '/products/ring-swatch-sets': 'Custom Ring Swatch Sets &amp; Portable Fabric Feeler Rings',
+    '/products/sample-cards': 'Custom Fabric Sample Cards &amp; Textile Storyboard Folders',
+    '/manufacturing-process': 'How We Coordinate Custom Sample Production',
+    '/portfolio': 'Product Format Showcase &amp; Presentation Styles',
+    '/pricing': 'Custom Quotation &amp; Specification Guide',
+    '/about': 'OEM Fabric Sampling &amp; Presentation Solutions',
+    '/export-markets': 'Coordinated OEM Fabric Sampling for Domestic &amp; Export Markets',
+    '/blog': 'Textile Sampling &amp; Presentation Guides',
+    '/contact': 'Discuss Your Custom Sampling Project',
+    '/privacy': 'Privacy Policy',
+    '/terms': 'Terms of Service',
+  };
+
+  for (const [routePath, expectedH1] of Object.entries(expectedRouteH1s)) {
+    const htmlFile =
+      routePath === '/'
+        ? path.join(distDir, 'index.html')
+        : path.join(distDir, routePath.replace(/^\//, ''), 'index.html');
+    const html = fs.readFileSync(htmlFile, 'utf8');
+    assert(
+      html.includes(`${expectedH1}`),
+      `Prerendered HTML for ${routePath} contains route-specific H1 "${expectedH1}"`
+    );
+    assert(
+      html.includes('href="/products"') &&
+        html.includes('href="/products/wallpaper-catalogs"') &&
+        html.includes('href="/contact"'),
+      `Prerendered HTML for ${routePath} contains crawlable internal <a href> navigation links`
+    );
+  }
+
+  const crawlableNavComponents = [
+    ['components/Header.tsx', 'href={VIEW_TO_PATH['],
+    ['components/Footer.tsx', 'href={VIEW_TO_PATH['],
+    ['components/FeaturedProducts.tsx', 'href="/products"'],
+    ['components/ProductsOverview.tsx', 'href={VIEW_TO_PATH[p.id]}'],
+    ['components/ProductWallpaperCatalog.tsx', 'href="/products"'],
+    ['components/ProductUpholstery.tsx', 'href="/products"'],
+    ['components/ProductCurtain.tsx', 'href="/products"'],
+    ['components/ProductWaterfall.tsx', 'href="/products"'],
+    ['components/ProductHanger.tsx', 'href="/products"'],
+    ['components/ProductRingSwatch.tsx', 'href="/products"'],
+    ['components/ProductSampleCards.tsx', 'href="/products"'],
+    ['components/ValueProps.tsx', 'href="/about"'],
+    ['components/ProcessTimeline.tsx', 'href="/manufacturing-process"'],
+    ['components/ExportMarkets.tsx', 'href="/export-markets"'],
+    ['components/Gallery.tsx', 'href="/portfolio"'],
+    ['components/LegalPage.tsx', 'href="/"'],
+    ['components/NotFound.tsx', 'href="/products"'],
+  ];
+  for (const [compFile, expectedHrefPattern] of crawlableNavComponents) {
+    const compSrc = readUtf8(compFile);
+    assert(
+      compSrc.includes(expectedHrefPattern),
+      `${compFile} renders real crawlable <a href> links (${expectedHrefPattern})`
+    );
+  }
+
+  const redirects = vercelCfg.redirects || [];
+  const legacyRedirectPairs = [
+    ['/products/wallpaper-catalog-manufacturing', 'https://www.samplinghub.world/products/wallpaper-catalogs'],
+    ['/products/curtain-fabric-albums', 'https://www.samplinghub.world/products/curtain-fabric-books'],
+    ['/products/waterfall-swatch-cards', 'https://www.samplinghub.world/products/waterfall-cards'],
+    ['/products/fabric-hanger-swatches', 'https://www.samplinghub.world/products/fabric-hangers'],
+  ];
+  for (const [srcSlug, destUrl] of legacyRedirectPairs) {
+    const foundRedirect = redirects.find(
+      (r) => r.source === srcSlug && r.destination === destUrl && r.statusCode === 301
+    );
+    assert(
+      Boolean(foundRedirect),
+      `vercel.json configures HTTP 301 redirect from legacy slug ${srcSlug} to ${destUrl}`
+    );
+  }
+
+  const duplicateVercelRedirect = redirects.find(
+    (r) =>
+      Array.isArray(r.has) &&
+      r.has.some((h) => h.type === 'host' && h.value === 'swatch-craft-india.vercel.app') &&
+      r.destination === 'https://www.samplinghub.world/:path*' &&
+      r.statusCode === 301
+  );
+  assert(
+    Boolean(duplicateVercelRedirect),
+    'vercel.json configures HTTP 301 host redirect from swatch-craft-india.vercel.app to https://www.samplinghub.world/:path*'
+  );
+
   console.log(`\n=== SUMMARY: ${passed} PASSED, ${failed} FAILED ===`);
   if (failed > 0) {
     process.exit(1);

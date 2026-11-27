@@ -9,15 +9,20 @@ const LegalPage: React.FC<LegalPageProps> = ({ type, onBack }) => {
   return (
     <div className="pt-32 pb-24 bg-white min-h-screen">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <button
-          onClick={onBack}
-          className="mb-8 flex items-center text-navy font-bold hover:text-gold transition-colors"
+        <a
+          href="/"
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            onBack();
+          }}
+          className="mb-8 inline-flex items-center text-navy font-bold hover:text-gold transition-colors"
         >
           <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
           Back to Home
-        </button>
+        </a>
 
         {type === 'privacy' ? (
           <div className="prose prose-slate max-w-none">

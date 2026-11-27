@@ -1,5 +1,5 @@
 import React from 'react';
-import { ViewState } from '../App.tsx';
+import { ViewState, VIEW_TO_PATH, handleSpaLinkClick } from '../App.tsx';
 import { ProductMediaCarousel } from './ProductMediaCarousel.tsx';
 import { PRODUCT_MEDIA_GALLERIES } from '../config/mediaAssets.ts';
 
@@ -46,9 +46,9 @@ const ProductCurtain: React.FC<Props> = ({ onNavigate, onQuoteClick }) => {
       {/* Breadcrumb */}
       <div className="bg-softgray border-b border-gray-200 py-3 px-4">
         <div className="max-w-7xl mx-auto flex items-center space-x-2 text-xs font-semibold text-charcoal/70">
-          <button onClick={() => onNavigate('home')} className="hover:text-navy">Home</button>
+          <a href="/" onClick={(e) => handleSpaLinkClick(e, 'home', onNavigate)} className="hover:text-navy">Home</a>
           <span>/</span>
-          <button onClick={() => onNavigate('products-overview')} className="hover:text-navy">Products</button>
+          <a href="/products" onClick={(e) => handleSpaLinkClick(e, 'products-overview', onNavigate)} className="hover:text-navy">Products</a>
           <span>/</span>
           <span className="text-navy font-bold">Curtain &amp; Drapery Sample Albums</span>
         </div>
@@ -179,12 +179,13 @@ const ProductCurtain: React.FC<Props> = ({ onNavigate, onQuoteClick }) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center mb-8">
             <h2 className="text-2xl font-extrabold text-navy">Related Presentation Formats</h2>
-            <button
-              onClick={() => onNavigate('products-overview')}
+            <a
+              href="/products"
+              onClick={(e) => handleSpaLinkClick(e, 'products-overview', onNavigate)}
               className="text-xs font-bold text-navy hover:text-gold uppercase tracking-wider"
             >
               View All Formats →
-            </button>
+            </a>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
             {[
@@ -197,12 +198,13 @@ const ProductCurtain: React.FC<Props> = ({ onNavigate, onQuoteClick }) => {
                   <h3 className="text-lg font-bold text-navy mb-2">{rel.name}</h3>
                   <p className="text-xs text-charcoal/75 mb-4">{rel.desc}</p>
                 </div>
-                <button
-                  onClick={() => onNavigate(rel.view)}
+                <a
+                  href={VIEW_TO_PATH[rel.view]}
+                  onClick={(e) => handleSpaLinkClick(e, rel.view, onNavigate)}
                   className="text-xs font-bold text-gold hover:text-navy uppercase tracking-wider text-left"
                 >
                   Explore Format →
-                </button>
+                </a>
               </div>
             ))}
           </div>

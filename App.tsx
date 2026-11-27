@@ -89,14 +89,57 @@ export const VIEW_TO_PATH: Record<ViewState, string> = {
   'not-found': '/404',
 };
 
+export const LEGACY_PATH_REDIRECTS: Record<string, { view: ViewState; canonicalPath: string }> = {
+  '/gallery': { view: 'portfolio', canonicalPath: '/portfolio' },
+  '/products/wallpaper-catalog-manufacturing': {
+    view: 'product-wallpaper',
+    canonicalPath: '/products/wallpaper-catalogs',
+  },
+  '/products/curtain-fabric-albums': {
+    view: 'product-curtain',
+    canonicalPath: '/products/curtain-fabric-books',
+  },
+  '/products/waterfall-swatch-cards': {
+    view: 'product-waterfall',
+    canonicalPath: '/products/waterfall-cards',
+  },
+  '/products/fabric-hanger-swatches': {
+    view: 'product-hanger',
+    canonicalPath: '/products/fabric-hangers',
+  },
+};
+
+export function handleSpaLinkClick(
+  e: React.MouseEvent<HTMLAnchorElement>,
+  view: ViewState,
+  onNavigate: (view: ViewState) => void
+): void {
+  if (
+    e.defaultPrevented ||
+    e.metaKey ||
+    e.ctrlKey ||
+    e.shiftKey ||
+    e.altKey ||
+    e.button !== 0
+  ) {
+    return;
+  }
+  e.preventDefault();
+  onNavigate(view);
+}
+
 const PATH_TO_VIEW: Record<string, ViewState> = {
   '/': 'home',
   '/products': 'products-overview',
   '/products/wallpaper-catalogs': 'product-wallpaper',
+  '/products/wallpaper-catalog-manufacturing': 'product-wallpaper',
   '/products/upholstery-swatch-books': 'product-upholstery',
   '/products/curtain-fabric-books': 'product-curtain',
+  '/products/curtain-fabric-albums': 'product-curtain',
   '/products/waterfall-cards': 'product-waterfall',
+  '/products/waterfall-swatch-cards': 'product-waterfall',
   '/products/fabric-hangers': 'product-hanger',
+  '/products/fabric-hanger-swatches': 'product-hanger',
   '/products/ring-swatch-sets': 'product-ring-swatch',
   '/products/sample-cards': 'product-sample-cards',
   '/manufacturing-process': 'manufacturing',
@@ -163,8 +206,9 @@ const App: React.FC = () => {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
-    if (cleanPath === '/gallery') {
-      window.history.replaceState({ view: 'portfolio' }, '', '/portfolio');
+    const legacyTarget = LEGACY_PATH_REDIRECTS[cleanPath];
+    if (legacyTarget) {
+      window.history.replaceState({ view: legacyTarget.view }, '', legacyTarget.canonicalPath);
     }
     const seoPath =
       currentView === 'not-found'
@@ -324,18 +368,20 @@ const App: React.FC = () => {
                 The URL you visited does not match an active page on SamplingHub. Explore our custom OEM fabric sampling formats or contact our coordination team for a project quotation.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <button
-                  onClick={() => navigateToView('home')}
+                <a
+                  href="/"
+                  onClick={(e) => handleSpaLinkClick(e, 'home', navigateToView)}
                   className="bg-navy text-white px-6 py-3 rounded-lg font-bold text-sm hover:bg-navy/90 transition-all"
                 >
                   Return to Homepage
-                </button>
-                <button
-                  onClick={() => navigateToView('products-overview')}
+                </a>
+                <a
+                  href="/products"
+                  onClick={(e) => handleSpaLinkClick(e, 'products-overview', navigateToView)}
                   className="bg-gold text-white px-6 py-3 rounded-lg font-bold text-sm hover:bg-gold/90 transition-all"
                 >
                   Browse Product Formats
-                </button>
+                </a>
               </div>
             </div>
           </div>

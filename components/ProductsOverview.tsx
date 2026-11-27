@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ViewState } from '../App.tsx';
+import { ViewState, VIEW_TO_PATH, handleSpaLinkClick } from '../App.tsx';
 import { STUDIO_MEDIA, createStudioPlaceholderSvg, MediaItem, responsiveSrcSet } from '../config/mediaAssets.ts';
 
 interface Props {
@@ -247,11 +247,14 @@ const ProductsOverview: React.FC<Props> = ({ onNavigate, onQuoteClick, onSampleP
                   </div>
 
                   <div className="p-6">
-                    <h3
-                      onClick={() => onNavigate(p.id)}
-                      className="text-xl font-bold text-navy mb-2 cursor-pointer group-hover:text-gold transition-colors"
-                    >
-                      {p.name}
+                    <h3 className="text-xl font-bold text-navy mb-2">
+                      <a
+                        href={VIEW_TO_PATH[p.id]}
+                        onClick={(e) => handleSpaLinkClick(e, p.id, onNavigate)}
+                        className="hover:text-gold transition-colors"
+                      >
+                        {p.name}
+                      </a>
                     </h3>
                     <p className="text-xs text-charcoal/75 mb-5 leading-relaxed">{p.desc}</p>
 
@@ -278,12 +281,13 @@ const ProductsOverview: React.FC<Props> = ({ onNavigate, onQuoteClick, onSampleP
                 </div>
 
                 <div className="px-6 pb-6 pt-2 flex gap-3">
-                  <button
-                    onClick={() => onNavigate(p.id)}
-                    className="flex-1 py-3 bg-navy hover:bg-navy/90 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors"
+                  <a
+                    href={VIEW_TO_PATH[p.id]}
+                    onClick={(e) => handleSpaLinkClick(e, p.id, onNavigate)}
+                    className="flex-1 py-3 bg-navy hover:bg-navy/90 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors text-center"
                   >
                     View Specs
-                  </button>
+                  </a>
                   <button
                     onClick={onQuoteClick}
                     className="px-4 py-3 bg-gold hover:bg-gold/90 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors"
@@ -328,12 +332,13 @@ const ProductsOverview: React.FC<Props> = ({ onNavigate, onQuoteClick, onSampleP
                     <td className="p-4 font-semibold text-navy">{p.formatArchitecture}</td>
                     <td className="p-4 font-semibold text-teal">{p.customizationScope}</td>
                     <td className="p-4">
-                      <button
-                        onClick={() => onNavigate(p.id)}
+                      <a
+                        href={VIEW_TO_PATH[p.id]}
+                        onClick={(e) => handleSpaLinkClick(e, p.id, onNavigate)}
                         className="text-navy hover:text-gold font-bold text-xs uppercase tracking-wider"
                       >
                         Specs →
-                      </button>
+                      </a>
                     </td>
                   </tr>
                 ))}

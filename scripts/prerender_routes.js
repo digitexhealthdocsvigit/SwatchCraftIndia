@@ -286,6 +286,106 @@ export const ROUTE_SEO_CONFIG = {
   },
 };
 
+export const ROUTE_H1_MAP = {
+  '/': 'Custom Fabric Sample Books, Waterfall Hangers & Textile Presentation Systems',
+  '/products': 'Custom Swatch Books, Waterfall Hangers & Presentation Formats',
+  '/products/wallpaper-catalogs': 'Custom Wallpaper Sample Books & Wallcovering Catalogs',
+  '/products/upholstery-swatch-books': 'Custom Hardbound Upholstery Fabric Swatch Books',
+  '/products/curtain-fabric-books': 'Custom Curtain & Drapery Fabric Sample Albums',
+  '/products/waterfall-cards': 'Custom Waterfall Fabric Swatch Cards & Hangers',
+  '/products/fabric-hangers': 'Custom Fabric Hanger Headers & Showroom Sample Hangers',
+  '/products/ring-swatch-sets': 'Custom Ring Swatch Sets & Portable Fabric Feeler Rings',
+  '/products/sample-cards': 'Custom Fabric Sample Cards & Textile Storyboard Folders',
+  '/manufacturing-process': 'How We Coordinate Custom Sample Production',
+  '/portfolio': 'Product Format Showcase & Presentation Styles',
+  '/pricing': 'Custom Quotation & Specification Guide',
+  '/about': 'OEM Fabric Sampling & Presentation Solutions',
+  '/export-markets': 'Coordinated OEM Fabric Sampling for Domestic & Export Markets',
+  '/blog': 'Textile Sampling & Presentation Guides',
+  '/contact': 'Discuss Your Custom Sampling Project',
+  '/privacy': 'Privacy Policy',
+  '/terms': 'Terms of Service',
+  '/admin': 'Admin Dashboard',
+  '/admin/login': 'Admin Sign In',
+  '/404': 'The Requested Page Could Not Be Found',
+};
+
+function buildNoscriptBlock(config) {
+  const h1Text = ROUTE_H1_MAP[config.path] || config.title;
+  if (config.robots === 'noindex, nofollow') {
+    return `    <noscript>
+      <main style="max-width: 1120px; margin: 0 auto; padding: 2.5rem 1.25rem; font-family: Inter, system-ui, sans-serif; color: #1A1A1A; line-height: 1.65;">
+        <h1>${escapeHtml(h1Text)}</h1>
+        <p>${escapeHtml(config.description)}</p>
+        <p><a href="/">Return to SamplingHub Homepage</a> | <a href="/products">Browse Product Formats</a></p>
+      </main>
+    </noscript>`;
+  }
+
+  return `    <noscript>
+      <main style="max-width: 1120px; margin: 0 auto; padding: 2.5rem 1.25rem; font-family: Inter, system-ui, sans-serif; color: #1A1A1A; line-height: 1.65;">
+        <header style="border-bottom: 1px solid #E5E7EB; padding-bottom: 1.5rem; margin-bottom: 2rem;">
+          <p style="font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #6E5533; margin: 0 0 0.5rem;">
+            SamplingHub • Digitex Studio • Thane-Bhiwandi, Maharashtra, India • Established 2011
+          </p>
+          <h1 style="font-size: 2.25rem; font-weight: 800; color: #0F172A; margin: 0 0 0.75rem;">
+            ${escapeHtml(h1Text)}
+          </h1>
+          <p style="font-size: 1.05rem; color: #374151; margin: 0 0 0.75rem;">
+            ${escapeHtml(config.description)}
+          </p>
+          <p style="font-size: 0.95rem; color: #374151; margin: 0;">
+            ${escapeHtml(APPROVED_BUSINESS_POSITIONING)}
+          </p>
+        </header>
+
+        <nav aria-label="SamplingHub Primary Navigation" style="margin-bottom: 2rem;">
+          <h2 style="font-size: 1.25rem; font-weight: 700; color: #0F172A; margin: 0 0 0.75rem;">
+            Core OEM Fabric &amp; Wallcovering Presentation Formats
+          </h2>
+          <ul style="padding-left: 1.25rem; margin: 0 0 1.5rem;">
+            <li><a href="/">SamplingHub Homepage</a></li>
+            <li><a href="/products">All 7 OEM Fabric Sampling Formats Overview</a></li>
+            <li><a href="/products/wallpaper-catalogs">Custom Wallpaper Sample Books &amp; Wallcovering Catalogs</a></li>
+            <li><a href="/products/upholstery-swatch-books">Custom Hardbound Upholstery Fabric Swatch Books</a></li>
+            <li><a href="/products/curtain-fabric-books">Custom Curtain &amp; Drapery Fabric Sample Albums</a></li>
+            <li><a href="/products/waterfall-cards">Waterfall Fabric Swatch Hangers &amp; Stepped Sample Cards</a></li>
+            <li><a href="/products/fabric-hangers">Custom Fabric Hanger Headers &amp; Showroom Sample Hangers</a></li>
+            <li><a href="/products/ring-swatch-sets">Custom Ring Swatch Sets &amp; Portable Fabric Feeler Rings</a></li>
+            <li><a href="/products/sample-cards">Custom Fabric Sample Cards &amp; Textile Storyboard Folders</a></li>
+          </ul>
+          <h2 style="font-size: 1.25rem; font-weight: 700; color: #0F172A; margin: 0 0 0.75rem;">
+            Company, Process &amp; B2B Buyer Resources
+          </h2>
+          <ul style="padding-left: 1.25rem; margin: 0;">
+            <li><a href="/manufacturing-process">5-Stage OEM Production Coordination &amp; Centralised Quality Inspection</a></li>
+            <li><a href="/portfolio">Portfolio &amp; Product Format Showcase</a></li>
+            <li><a href="/pricing">Custom Quotation &amp; Technical Specification Guide</a></li>
+            <li><a href="/about">About SamplingHub (Digitex Studio) — Established 2011</a></li>
+            <li><a href="/export-markets">Domestic &amp; International B2B Export Coordination</a></li>
+            <li><a href="/blog">Textile Sampling &amp; Presentation Guides (B2B Resource Hub)</a></li>
+            <li><a href="/contact">Contact &amp; Technical RFQ Submission Desk</a></li>
+            <li><a href="/privacy">Privacy Policy</a></li>
+            <li><a href="/terms">Terms of Service</a></li>
+          </ul>
+        </nav>
+
+        <section aria-label="Managed OEM Coordination & Contact" style="border-top: 1px solid #E5E7EB; padding-top: 1.5rem;">
+          <h2 style="font-size: 1.25rem; font-weight: 700; color: #0F172A; margin: 0 0 0.5rem;">
+            Request a Custom B2B Quotation
+          </h2>
+          <p style="margin: 0 0 0.5rem;">
+            <strong>Registered Office:</strong> 402, 4th Floor, Swojas House, Near Rambaug Lane No. 4, Kalyan Road, Bhiwandi - 421302, Dist. Thane, Maharashtra, India
+          </p>
+          <p style="margin: 0;">
+            <strong>Phone / WhatsApp:</strong> <a href="tel:+919004962871">+91 9004962871</a> |
+            <strong>Email:</strong> <a href="mailto:digitex.studio@gmail.com">digitex.studio@gmail.com</a>
+          </p>
+        </section>
+      </main>
+    </noscript>`;
+}
+
 export const NOT_FOUND_SEO_CONFIG = {
   path: '/404',
   title: 'Page Not Found (404) | SamplingHub',
@@ -484,6 +584,8 @@ function injectSeoIntoHtml(baseHtml, config) {
     const scriptBlock = `  <script type="application/ld+json">\n${JSON.stringify(structuredData, null, 2)}\n  </script>\n`;
     html = html.replace('</head>', `${scriptBlock}</head>`);
   }
+
+  html = html.replace(/<noscript>[\s\S]*?<\/noscript>/i, buildNoscriptBlock(config));
 
   return html;
 }
