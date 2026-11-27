@@ -378,12 +378,13 @@ function runSuite() {
 
   const redirects = vercelCfg.redirects || [];
   const legacyRedirectPairs = [
-    ['/products/wallpaper-catalog-manufacturing', 'https://www.samplinghub.world/products/wallpaper-catalogs'],
-    ['/products/curtain-fabric-albums', 'https://www.samplinghub.world/products/curtain-fabric-books'],
-    ['/products/waterfall-swatch-cards', 'https://www.samplinghub.world/products/waterfall-cards'],
-    ['/products/fabric-hanger-swatches', 'https://www.samplinghub.world/products/fabric-hangers'],
+    ['/products/wallpaper-catalog-manufacturing', 'https://www.samplinghub.world/products/wallpaper-catalogs', '/products/wallpaper-catalogs'],
+    ['/products/curtain-fabric-albums', 'https://www.samplinghub.world/products/curtain-fabric-books', '/products/curtain-fabric-books'],
+    ['/products/waterfall-swatch-cards', 'https://www.samplinghub.world/products/waterfall-cards', '/products/waterfall-cards'],
+    ['/products/fabric-hanger-swatches', 'https://www.samplinghub.world/products/fabric-hangers', '/products/fabric-hangers'],
   ];
-  for (const [srcSlug, destUrl] of legacyRedirectPairs) {
+  const seoMetaSource = readUtf8('utils/seoMetadata.ts');
+  for (const [srcSlug, destUrl, canonicalPath] of legacyRedirectPairs) {
     const foundRedirect = redirects.find(
       (r) => r.source === srcSlug && r.destination === destUrl && r.statusCode === 301
     );
@@ -391,7 +392,45 @@ function runSuite() {
       Boolean(foundRedirect),
       `vercel.json configures HTTP 301 redirect from legacy slug ${srcSlug} to ${destUrl}`
     );
+    assert(
+      appSource.includes(`'${srcSlug}'`) && appSource.includes(`canonicalPath: '${canonicalPath}'`),
+      `App.tsx normalizes legacy GSC slug ${srcSlug} to ${canonicalPath}`
+    );
+    assert(
+      seoMetaSource.includes(`'${srcSlug}': '${canonicalPath}'`),
+      `utils/seoMetadata.ts maps legacy GSC slug ${srcSlug} to ${canonicalPath}`
+    );
   }
+
+  // Prompt 60: Verify all 18 canonical sitemap paths are linked via <a href> in prerendered dist/index.html
+  // and that all 18 routes have globally unique <title>, <meta name="description">, and <h1>
+  const homeDistHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+  const seenTitles = new Set();
+  const seenDescriptions = new Set();
+  const seenH1s = new Set();
+
+  for (const routePath of Object.keys(expectedRouteH1s)) {
+    assert(
+      homeDistHtml.includes(`href="${routePath}"`),
+      `Prerendered site graph (dist/index.html) links to canonical route ${routePath} via <a href="${routePath}">`
+    );
+    const htmlFile =
+      routePath === '/'
+        ? path.join(distDir, 'index.html')
+        : path.join(distDir, routePath.replace(/^\//, ''), 'index.html');
+    const html = fs.readFileSync(htmlFile, 'utf8');
+    const titleMatch = html.match(/<title>([\s\S]*?)<\/title>/i);
+    const descMatch = html.match(/<meta\s+name="description"\s+content="([^"]+)"/i);
+    const h1Match = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+    if (titleMatch) seenTitles.add(titleMatch[1].trim());
+    if (descMatch) seenDescriptions.add(descMatch[1].trim());
+    if (h1Match) seenH1s.add(h1Match[1].trim());
+  }
+
+  assert(
+    seenTitles.size === 18 && seenDescriptions.size === 18 && seenH1s.size === 18,
+    `All 18 canonical routes in dist/ have 18 unique <title> (${seenTitles.size}), 18 unique meta descriptions (${seenDescriptions.size}), and 18 unique <h1> (${seenH1s.size})`
+  );
 
   const duplicateVercelRedirect = redirects.find(
     (r) =>
