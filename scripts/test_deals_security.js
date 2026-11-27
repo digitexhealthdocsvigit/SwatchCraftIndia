@@ -49,6 +49,7 @@ import {
   processPendingErasures,
   isErasureLocked,
   __resetErasureLocksForTests,
+  MAX_CLEANUP_EXECUTION_MS,
 } from '../api/_lib/deals-cleanup.ts';
 import {
   appendDealEvent,
@@ -2546,7 +2547,394 @@ async function run() {
   assert(getCleanupClampedRes.status === 200, 'GET cleanup returns 200');
   assert(getCleanupClampedRes.json?.limit === 100, 'GET cleanup reports effective clamped limit of 100');
 
-  console.log(`\n--- PROMPT 54 TEST RESULTS: ${passed} PASSED, ${failed} FAILED ---`);
+  // =========================================================================
+  // F.7: PROMPT 56 — PROMPT 55 RESIDUAL P1 & P2 SECURITY REMEDIATION TESTS
+  // =========================================================================
+  console.log('\nSection F.7: Prompt 56 — Prompt 55 P1 & P2 Remediation Verification');
+
+  // F.7.1 P1-1: Ambiguous JSON 404 (generic statusCode:404 / "Not Found") MUST fail closed
+  const origFetchP56A = global.fetch;
+  try {
+    process.env.SUPABASE_URL = 'https://mock.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'mock-service-role-key-12345678901234567890123456789012';
+
+    const runAmbiguous404Check = async (rfqRef, bodyObj) => {
+      let dbRowsDeleted = false;
+      global.fetch = async (url, options = {}) => {
+        const urlStr = String(url);
+        const method = options.method || 'GET';
+        if (urlStr.includes('/rest/v1/rfqs?reference_id=')) {
+          return { ok: true, status: 200, json: async () => [{ id: `uuid-${rfqRef}` }] };
+        }
+        if (urlStr.includes('/rest/v1/rfq_attachments?rfq_id=')) {
+          if (method === 'DELETE') {
+            dbRowsDeleted = true;
+            return { ok: true, status: 200, json: async () => [] };
+          }
+          return {
+            ok: true,
+            status: 200,
+            json: async () => [{ id: `att-${rfqRef}`, storage_path: `attachments/${rfqRef}.bin` }],
+          };
+        }
+        if (urlStr.includes('/storage/v1/object/rfq-attachments')) {
+          return {
+            ok: false,
+            status: 404,
+            headers: { get: (k) => (k.toLowerCase() === 'content-type' ? 'application/json' : null) },
+            text: async () => JSON.stringify(bodyObj),
+          };
+        }
+        return { ok: true, status: 200, json: async () => [] };
+      };
+      const res = await eraseRFQAttachments(rfqRef);
+      return { res, dbRowsDeleted };
+    };
+
+    const proxyGeneric404 = await runAmbiguous404Check('RFQ-P56-GENERIC-404', {
+      statusCode: 404,
+      error: 'Not Found',
+    });
+    assert(
+      proxyGeneric404.res.failures.length > 0,
+      'P1-1: Generic {"statusCode":404,"error":"Not Found"} fails closed as failure'
+    );
+    assert(
+      !proxyGeneric404.dbRowsDeleted,
+      'P1-1: Generic {"statusCode":404,"error":"Not Found"} does NOT delete rfq_attachments rows'
+    );
+
+    const proxyMsg404 = await runAmbiguous404Check('RFQ-P56-MSG-404', {
+      statusCode: '404',
+      message: 'not found',
+    });
+    assert(
+      proxyMsg404.res.failures.length > 0,
+      'P1-1: Generic {"statusCode":"404","message":"not found"} fails closed as failure'
+    );
+    assert(
+      !proxyMsg404.dbRowsDeleted,
+      'P1-1: Generic {"statusCode":"404","message":"not found"} does NOT delete rfq_attachments rows'
+    );
+
+    const bucket404 = await runAmbiguous404Check('RFQ-P56-BUCKET-404', {
+      statusCode: 404,
+      error: 'Bucket not found',
+      message: 'Bucket not found',
+    });
+    assert(
+      bucket404.res.failures.length > 0 && !bucket404.dbRowsDeleted,
+      'P1-1: Wrong-bucket 404 fails closed and preserves rfq_attachments rows'
+    );
+
+    const noSuchKey404 = await runAmbiguous404Check('RFQ-P56-NOSUCHKEY', {
+      statusCode: '404',
+      error: 'NoSuchKey',
+      message: 'The specified key does not exist.',
+    });
+    assert(
+      noSuchKey404.res.failures.length === 0 && noSuchKey404.dbRowsDeleted,
+      'P1-1: Explicit "NoSuchKey" 404 confirms object absence and deletes rfq_attachments row'
+    );
+  } finally {
+    global.fetch = origFetchP56A;
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  }
+
+  // F.7.2 P1-2: Mid-Deletion Lease Renewal Inside Multi-Attachment Storage Deletion Loop
+  const origFetchP56B = global.fetch;
+  try {
+    process.env.SUPABASE_URL = 'https://mock.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'mock-service-role-key-12345678901234567890123456789012';
+
+    const callTrace = [];
+    const multiAtts = [
+      { id: 'att-m-1', storage_path: 'attachments/m-1.jpg' },
+      { id: 'att-m-2', storage_path: 'attachments/m-2.mp4' },
+      { id: 'att-m-3', storage_path: 'attachments/m-3.png' },
+    ];
+
+    global.fetch = async (url, options = {}) => {
+      const urlStr = String(url);
+      const method = options.method || 'GET';
+      const body = options.body ? JSON.parse(options.body) : null;
+
+      if (urlStr.includes('/rest/v1/rfqs') && method === 'PATCH') {
+        if (urlStr.includes('cleanup_claimed_at=gt.')) {
+          callTrace.push('renew');
+        } else if (urlStr.includes('or=(cleanup_claimed_at.is.null')) {
+          callTrace.push('claim');
+        } else if (body?.erasure_status === 'complete') {
+          callTrace.push('complete');
+        } else if (body?.cleanup_owner === null) {
+          callTrace.push('release');
+        }
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [
+            {
+              id: 'uuid-multi-att',
+              reference_id: 'RFQ-P56-MULTI',
+              is_erased: true,
+              erasure_status: body?.erasure_status || 'pending_cleanup',
+              erasure_reason: 'RIGHT_TO_ERASURE',
+              cleanup_owner: body?.cleanup_owner ?? 'worker-p56-multi',
+              cleanup_claimed_at: body?.cleanup_claimed_at ?? new Date().toISOString(),
+              rfq_attachments: [],
+            },
+          ],
+        };
+      }
+      if (urlStr.includes('/rest/v1/rfqs') && method === 'GET') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [
+            {
+              id: 'uuid-multi-att',
+              reference_id: 'RFQ-P56-MULTI',
+              is_erased: true,
+              erasure_status: 'pending_cleanup',
+              erasure_reason: 'RIGHT_TO_ERASURE',
+              rfq_attachments: [],
+            },
+          ],
+        };
+      }
+      if (urlStr.includes('/rest/v1/rfq_attachments?rfq_id=')) {
+        if (method === 'DELETE') {
+          callTrace.push(`db-del:${urlStr}`);
+          return { ok: true, status: 200, json: async () => [] };
+        }
+        return { ok: true, status: 200, json: async () => multiAtts };
+      }
+      if (urlStr.includes('/storage/v1/object/rfq-attachments') && method === 'DELETE') {
+        callTrace.push(`storage-del:${body?.prefixes?.[0]}`);
+        return { ok: true, status: 200, json: async () => ({ message: 'Deleted' }) };
+      }
+      if (urlStr.includes('/rest/v1/deal_events')) {
+        if (method === 'POST') {
+          return {
+            ok: true,
+            status: 201,
+            json: async () => [{ id: 'ev-p56-audit', rfq_reference: 'RFQ-P56-MULTI', type: 'deal.erasure_logged', created_at: new Date().toISOString() }],
+          };
+        }
+        return { ok: true, status: 200, json: async () => [] };
+      }
+      return { ok: true, status: 200, json: async () => [] };
+    };
+
+    const multiOutcome = await retryPendingErasure('RFQ-P56-MULTI', TEST_ADMIN_EMAIL, 'worker-p56-multi');
+    assert(multiOutcome.success === true, 'P1-2: Multi-attachment retry completes successfully');
+    assert(multiOutcome.storageObjectsRemoved === 3, 'P1-2: All 3 storage objects removed');
+    assert(multiOutcome.attachmentsRemoved === 3, 'P1-2: All 3 attachment metadata rows removed');
+
+    // Verify renewal occurred immediately before EACH of the 3 Storage DELETE calls
+    const storageIndices = callTrace
+      .map((entry, idx) => (entry.startsWith('storage-del:') ? idx : -1))
+      .filter((idx) => idx !== -1);
+    assert(storageIndices.length === 3, 'P1-2: Exactly 3 per-attachment Storage DELETE calls issued');
+    assert(
+      storageIndices.every((idx) => idx > 0 && callTrace[idx - 1] === 'renew'),
+      'P1-2: Lease renewal executed inside the loop immediately before every Storage DELETE'
+    );
+
+    // Mid-loop lease expiry/supersession stops remaining deletions immediately
+    const midFailTrace = [];
+    let renewCallCount = 0;
+    global.fetch = async (url, options = {}) => {
+      const urlStr = String(url);
+      const method = options.method || 'GET';
+      const body = options.body ? JSON.parse(options.body) : null;
+
+      if (urlStr.includes('/rest/v1/rfqs') && method === 'PATCH') {
+        if (urlStr.includes('cleanup_claimed_at=gt.')) {
+          renewCallCount += 1;
+          midFailTrace.push(`renew-${renewCallCount}`);
+          // Succeed outer checkpoint (1) and attachment #1 (2); lose lease on attachment #2 (3)
+          if (renewCallCount >= 3) {
+            return { ok: true, status: 200, json: async () => [] };
+          }
+        }
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [
+            {
+              id: 'uuid-mid-loss',
+              reference_id: 'RFQ-P56-MIDLOSS',
+              is_erased: true,
+              erasure_status: 'pending_cleanup',
+              erasure_reason: 'RIGHT_TO_ERASURE',
+              cleanup_owner: 'worker-p56-mid',
+              cleanup_claimed_at: new Date().toISOString(),
+              rfq_attachments: [],
+            },
+          ],
+        };
+      }
+      if (urlStr.includes('/rest/v1/rfqs') && method === 'GET') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [
+            {
+              id: 'uuid-mid-loss',
+              reference_id: 'RFQ-P56-MIDLOSS',
+              is_erased: true,
+              erasure_status: 'pending_cleanup',
+              erasure_reason: 'RIGHT_TO_ERASURE',
+              rfq_attachments: [],
+            },
+          ],
+        };
+      }
+      if (urlStr.includes('/rest/v1/rfq_attachments?rfq_id=')) {
+        if (method === 'DELETE') {
+          midFailTrace.push(`db-del:${urlStr}`);
+          return { ok: true, status: 200, json: async () => [] };
+        }
+        return { ok: true, status: 200, json: async () => multiAtts };
+      }
+      if (urlStr.includes('/storage/v1/object/rfq-attachments') && method === 'DELETE') {
+        midFailTrace.push(`storage-del:${body?.prefixes?.[0]}`);
+        return { ok: true, status: 200, json: async () => ({ message: 'Deleted' }) };
+      }
+      return { ok: true, status: 200, json: async () => [] };
+    };
+
+    const midLossOutcome = await retryPendingErasure('RFQ-P56-MIDLOSS', TEST_ADMIN_EMAIL, 'worker-p56-mid');
+    assert(midLossOutcome.success === false, 'P1-2: Mid-loop lease loss aborts cleanup cleanly');
+    assert(midLossOutcome.status === 'pending_cleanup', 'P1-2: Status remains pending_cleanup on mid-loop lease loss');
+    const midStorageDeletes = midFailTrace.filter((e) => e.startsWith('storage-del:'));
+    assert(
+      midStorageDeletes.length === 1 && midStorageDeletes[0] === 'storage-del:attachments/m-1.jpg',
+      'P1-2: Stops after attachment #1 and refuses to delete attachments #2 and #3 once lease is lost'
+    );
+
+    // F.7.4 P2-3: Transient renewal error releases claim cleanly instead of leaving dangling lock
+    let transientReleaseCalled = false;
+    let renewalErrorHit = false;
+    global.fetch = async (url, options = {}) => {
+      const urlStr = String(url);
+      const method = options.method || 'GET';
+      const body = options.body ? JSON.parse(options.body) : null;
+
+      if (urlStr.includes('/rest/v1/rfqs') && method === 'GET') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [
+            {
+              id: 'uuid-transient',
+              reference_id: 'RFQ-P56-TRANSIENT',
+              is_erased: true,
+              erasure_status: 'pending_cleanup',
+              erasure_reason: 'RIGHT_TO_ERASURE',
+              rfq_attachments: [],
+            },
+          ],
+        };
+      }
+      if (urlStr.includes('/rest/v1/rfqs') && method === 'PATCH') {
+        if (urlStr.includes('cleanup_claimed_at=gt.')) {
+          renewalErrorHit = true;
+          return { ok: false, status: 503, text: async () => 'Transient upstream timeout' };
+        }
+        if (body && body.cleanup_owner === null && body.cleanup_claimed_at === null) {
+          transientReleaseCalled = true;
+          return { ok: true, status: 200, json: async () => [{ reference_id: 'RFQ-P56-TRANSIENT' }] };
+        }
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [
+            {
+              id: 'uuid-transient',
+              reference_id: 'RFQ-P56-TRANSIENT',
+              is_erased: true,
+              erasure_status: 'pending_cleanup',
+              erasure_reason: 'RIGHT_TO_ERASURE',
+              cleanup_owner: 'worker-p56-transient',
+              cleanup_claimed_at: new Date().toISOString(),
+              rfq_attachments: [],
+            },
+          ],
+        };
+      }
+      return { ok: true, status: 200, json: async () => [] };
+    };
+
+    const transientOutcome = await retryPendingErasure('RFQ-P56-TRANSIENT', TEST_ADMIN_EMAIL, 'worker-p56-transient');
+    assert(transientOutcome.success === false, 'P2-3: Transient renewal 503 fails safely');
+    assert(
+      renewalErrorHit && transientOutcome.errors?.some((e) => e.includes('Lease heartbeat renewal failed')),
+      'P2-3: Transient renewal 503 actually reached checkAndRenewLease catch block'
+    );
+    assert(
+      transientReleaseCalled,
+      'P2-3: Transient lease renewal error triggers owner-fenced releaseRFQClaim instead of leaving claim dangling'
+    );
+  } finally {
+    global.fetch = origFetchP56B;
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  }
+
+  // F.7.3 P2-1 & P2-2: Server-Side maxExecutionMs Clamp & Accurate Remaining Backlog Count
+  resetStore();
+  resetDealEventsForTests();
+  __resetErasureLocksForTests();
+
+  const p56BatchRfqs = [];
+  for (let i = 1; i <= 4; i++) {
+    const r = addRFQ({
+      fullName: `Backlog Buyer ${i}`,
+      companyName: `Backlog Co ${i}`,
+      email: `backlog${i}@example.com`,
+      productType: 'Sample Books',
+      quantity: '50 Units',
+    });
+    await persistRFQErasure(r.id, 'DATA_RETENTION_EXPIRED');
+    p56BatchRfqs.push(r.id);
+  }
+
+  // Caller supplies unbounded 1-hour maxExecutionMs (3,600,000 ms) via POST API
+  const clampedPostRes = await invoke(cleanupHandler, {
+    method: 'POST',
+    url: '/api/admin/events/cleanup',
+    headers: { ...authHeaders, origin: 'https://www.samplinghub.world' },
+    body: { batchSize: 2, maxExecutionMs: 3600000 },
+  });
+  assert(clampedPostRes.status === 200, 'P2-1/P2-2: POST cleanup with oversized maxExecutionMs succeeds');
+  assert(
+    clampedPostRes.json?.maxExecutionMs === MAX_CLEANUP_EXECUTION_MS,
+    `P2-1: POST cleanup clamps maxExecutionMs server-side to ${MAX_CLEANUP_EXECUTION_MS}ms`
+  );
+  assert(clampedPostRes.json?.processed === 2, 'P2-2: Processed 2 of 4 pending RFQs in batch 1');
+  assert(clampedPostRes.json?.succeeded === 2, 'P2-2: Succeeded 2 of 4 pending RFQs in batch 1');
+  assert(
+    clampedPostRes.json?.remaining === 2,
+    'P2-2: Accurately reports remaining=2 eligible records still pending'
+  );
+
+  // Direct service call also enforces server-side maxExecutionMs clamp and finishes remaining 2
+  const secondPassRes = await processPendingErasures({
+    batchSize: 10,
+    maxExecutionMs: 99999999,
+    operatorEmail: TEST_ADMIN_EMAIL,
+  });
+  assert(
+    secondPassRes.maxExecutionMs === MAX_CLEANUP_EXECUTION_MS,
+    'P2-1: processPendingErasures clamps oversized maxExecutionMs directly'
+  );
+  assert(secondPassRes.processed === 2 && secondPassRes.succeeded === 2, 'P2-2: Second pass clears final 2 RFQs');
+  assert(secondPassRes.remaining === 0, 'P2-2: Accurately reports remaining=0 once backlog is drained');
+
+  console.log(`\n--- PROMPT 56 TEST RESULTS: ${passed} PASSED, ${failed} FAILED ---`);
   if (failed > 0) process.exit(1);
 }
 

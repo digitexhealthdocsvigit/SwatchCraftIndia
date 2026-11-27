@@ -55,13 +55,19 @@ export interface SingleErasureRetryResult {
   errors?: string[];
 }
 
+export const MAX_CLEANUP_EXECUTION_MS = 25000;
+export const DEFAULT_CLEANUP_EXECUTION_MS = 25000;
+
 export interface PendingErasureProcessResult {
   totalPending: number;
   batchSize: number;
+  maxExecutionMs: number;
   processed: number;
   succeeded: number;
   failed: number;
   skipped: number;
+  remaining: number;
+  budgetExhausted: boolean;
   results: SingleErasureRetryResult[];
 }
 
@@ -131,13 +137,60 @@ export async function getPendingErasureRFQs(limit: number = 50): Promise<Pending
 }
 
 /**
+ * Counts total RFQs currently remaining in 'pending_cleanup' status.
+ * Uses exact PostgREST Content-Range count when Supabase is configured,
+ * falling back cleanly if count header is unavailable.
+ */
+export async function countPendingErasureRFQs(fallbackCount?: number): Promise<number> {
+  if (isSupabaseConfigured()) {
+    const url = process.env.SUPABASE_URL;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+    try {
+      const res = await fetch(
+        `${url}/rest/v1/rfqs?is_erased=eq.true&erasure_status=eq.pending_cleanup&select=reference_id`,
+        {
+          method: 'GET',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            'Content-Type': 'application/json',
+            Prefer: 'count=exact',
+            Range: '0-0',
+          },
+        }
+      );
+      if (res.ok) {
+        const contentRange = res.headers?.get ? res.headers.get('content-range') : null;
+        if (contentRange) {
+          const match = contentRange.match(/\/(\d+)$/);
+          if (match) {
+            return parseInt(match[1], 10);
+          }
+        }
+        const rows = await res.json().catch(() => null);
+        if (Array.isArray(rows)) {
+          return fallbackCount !== undefined ? Math.max(rows.length, fallbackCount) : rows.length;
+        }
+      }
+    } catch {
+      // Fall through to fallback count
+    }
+    return fallbackCount ?? 0;
+  }
+
+  return getAllRFQs().filter((r) => r.isErased && r.erasureStatus === 'pending_cleanup').length;
+}
+
+/**
  * Retries all incomplete erasure steps for a single RFQ.
- * Thread-safe with in-process mutex, distributed database lease, heartbeat renewals, and stale-worker fencing.
+ * Thread-safe with in-process mutex, distributed database lease, per-attachment
+ * mid-deletion heartbeat renewals, transient-error claim release, and stale-worker fencing.
  */
 export async function retryPendingErasure(
   rfqReference: string,
   operatorEmail: string = 'admin:recovery',
-  workerId?: string
+  workerId?: string,
+  deadlineMs?: number
 ): Promise<SingleErasureRetryResult> {
   const effectiveWorkerId =
     workerId ||
@@ -181,7 +234,9 @@ export async function retryPendingErasure(
       };
     }
 
-    // Helper to perform heartbeat lease renewal and fence against superseded workers
+    // Helper to perform heartbeat lease renewal and fence against superseded workers.
+    // On transient network/5xx renewal errors, releases our owner-fenced claim cleanly
+    // instead of leaving the RFQ locked until TTL expiry (Prompt 55 P2-3).
     const failures: string[] = [];
     const checkAndRenewLease = async (stage: string): Promise<boolean> => {
       try {
@@ -193,9 +248,17 @@ export async function retryPendingErasure(
         return true;
       } catch (renewErr: any) {
         failures.push(`Lease heartbeat renewal failed before ${stage}: ${renewErr?.message || renewErr}`);
+        try {
+          await releaseRFQClaim(rfqReference, effectiveWorkerId);
+        } catch {
+          // Best-effort owner-fenced release on transient renewal failure
+        }
         return false;
       }
     };
+
+    const isDeadlineExceeded = (): boolean =>
+      deadlineMs !== undefined && Date.now() >= deadlineMs;
 
     // 3. Reason code discovery:
     // Check RFQ's preserved erasureReason first, then check existing audit event
@@ -247,31 +310,45 @@ export async function retryPendingErasure(
     }
 
     // Step A: Re-verify primary RFQ anonymisation with verified reasonCode
-    try {
-      const rfqErased = await persistRFQErasure(rfqReference, reasonCode);
-      if (!rfqErased) failures.push('Primary RFQ anonymisation returned empty result');
-    } catch (err: any) {
-      failures.push(`Primary RFQ anonymisation error: ${err?.message || err}`);
+    if (isDeadlineExceeded()) {
+      failures.push('Execution deadline reached before primary RFQ anonymisation');
+    } else {
+      try {
+        const rfqErased = await persistRFQErasure(rfqReference, reasonCode);
+        if (!rfqErased) failures.push('Primary RFQ anonymisation returned empty result');
+      } catch (err: any) {
+        failures.push(`Primary RFQ anonymisation error: ${err?.message || err}`);
+      }
     }
 
     // Heartbeat renewal before destructive Step B (attachment cleanup)
     if (failures.length === 0) {
-      const leaseOk = await checkAndRenewLease('attachment cleanup');
-      if (!leaseOk) {
-        return {
-          rfqReference,
-          success: false,
-          status: 'pending_cleanup',
-          errors: failures,
-        };
+      if (isDeadlineExceeded()) {
+        failures.push('Execution deadline reached before attachment cleanup');
+      } else {
+        const leaseOk = await checkAndRenewLease('attachment cleanup');
+        if (!leaseOk) {
+          return {
+            rfqReference,
+            success: false,
+            status: 'pending_cleanup',
+            errors: failures,
+          };
+        }
       }
     }
 
-    // Step B: Purge storage objects & drop database attachment rows
+    // Step B: Purge storage objects & drop database attachment rows with per-attachment
+    // mid-deletion lease renewal (Prompt 55 P1-2) and wall-clock deadline enforcement
     let attCleanup = { removedCount: 0, storageObjectsRemoved: 0, failures: [] as string[] };
     if (failures.length === 0) {
       try {
-        attCleanup = await eraseRFQAttachments(rfqReference);
+        attCleanup = await eraseRFQAttachments(rfqReference, {
+          onBeforeAttachmentDelete: async (_storagePath, index, total) => {
+            return await checkAndRenewLease(`attachment storage deletion (${index + 1}/${total})`);
+          },
+          deadlineMs,
+        });
         if (attCleanup.failures.length > 0) {
           failures.push(...attCleanup.failures);
         }
@@ -282,14 +359,18 @@ export async function retryPendingErasure(
 
     // Heartbeat renewal before Step C & D (event redaction and audit)
     if (failures.length === 0) {
-      const leaseOk = await checkAndRenewLease('event redaction and audit');
-      if (!leaseOk) {
-        return {
-          rfqReference,
-          success: false,
-          status: 'pending_cleanup',
-          errors: failures,
-        };
+      if (isDeadlineExceeded()) {
+        failures.push('Execution deadline reached before event redaction and audit');
+      } else {
+        const leaseOk = await checkAndRenewLease('event redaction and audit');
+        if (!leaseOk) {
+          return {
+            rfqReference,
+            success: false,
+            status: 'pending_cleanup',
+            errors: failures,
+          };
+        }
       }
     }
 
@@ -360,7 +441,8 @@ export async function retryPendingErasure(
 
 /**
  * Discovers and processes pending cleanup items up to the bounded batch size,
- * bounded by a wall-clock execution deadline.
+ * bounded by a server-clamped wall-clock execution deadline, and returns the
+ * exact remaining eligible backlog count.
  */
 export async function processPendingErasures(
   options: {
@@ -390,29 +472,52 @@ export async function processPendingErasures(
   }
 
   const batchSize = Math.max(1, Math.min(options.batchSize || 10, 25));
-  const maxExecutionMs = options.maxExecutionMs ?? 25000;
+  const maxExecutionMs = Math.min(
+    options.maxExecutionMs ?? DEFAULT_CLEANUP_EXECUTION_MS,
+    MAX_CLEANUP_EXECUTION_MS
+  );
   const operatorEmail = options.operatorEmail || 'admin:recovery';
   const startTime = Date.now();
+  const deadlineMs = startTime + maxExecutionMs;
 
   const pendingList = await getPendingErasureRFQs(batchSize);
   const results: SingleErasureRetryResult[] = [];
+  let budgetExhausted = false;
 
   for (const item of pendingList) {
-    if (Date.now() - startTime >= maxExecutionMs) {
+    if (Date.now() >= deadlineMs) {
       // Wall-clock budget exhausted: stop starting new items to avoid serverless timeout
+      budgetExhausted = true;
       break;
     }
-    const outcome = await retryPendingErasure(item.rfqReference, operatorEmail, options.workerId);
+    const outcome = await retryPendingErasure(
+      item.rfqReference,
+      operatorEmail,
+      options.workerId,
+      deadlineMs
+    );
     results.push(outcome);
+    if (Date.now() >= deadlineMs && results.length < pendingList.length) {
+      budgetExhausted = true;
+      break;
+    }
   }
+
+  const succeeded = results.filter((r) => r.success).length;
+  const failed = results.filter((r) => !r.success && !r.skipped).length;
+  const skipped = results.filter((r) => r.skipped).length;
+  const remaining = await countPendingErasureRFQs(Math.max(0, pendingList.length - succeeded));
 
   return {
     totalPending: pendingList.length,
     batchSize,
+    maxExecutionMs,
     processed: results.length,
-    succeeded: results.filter((r) => r.success).length,
-    failed: results.filter((r) => !r.success && !r.skipped).length,
-    skipped: results.filter((r) => r.skipped).length,
+    succeeded,
+    failed,
+    skipped,
+    remaining,
+    budgetExhausted,
     results,
   };
 }

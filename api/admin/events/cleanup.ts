@@ -1,6 +1,10 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { applyCors, getSessionFromRequest, isTrustedOrigin } from '../../_lib/auth.js';
-import { getPendingErasureRFQs, processPendingErasures } from '../../_lib/deals-cleanup.js';
+import {
+  getPendingErasureRFQs,
+  processPendingErasures,
+  MAX_CLEANUP_EXECUTION_MS,
+} from '../../_lib/deals-cleanup.js';
 
 interface RequestWithBody extends IncomingMessage {
   body?: any;
@@ -153,7 +157,7 @@ export default async function handler(req: RequestWithBody, res: ServerResponse)
         );
         return;
       }
-      maxExecutionMs = payload.maxExecutionMs;
+      maxExecutionMs = Math.min(payload.maxExecutionMs, MAX_CLEANUP_EXECUTION_MS);
     }
 
     try {

@@ -702,6 +702,20 @@ export interface AttachmentCleanupResult {
   failures: string[];
 }
 
+export interface EraseAttachmentsOptions {
+  /**
+   * Optional per-attachment heartbeat callback invoked before deleting each
+   * attachment's Storage object / metadata. Returning false aborts remaining
+   * deletions immediately (stale-worker fence).
+   */
+  onBeforeAttachmentDelete?: (storagePath: string, index: number, total: number) => Promise<boolean>;
+  /**
+   * Optional wall-clock deadline (epoch ms). If reached inside the attachment
+   * deletion loop, stops starting further deletions and records a failure.
+   */
+  deadlineMs?: number;
+}
+
 let _testAttachmentFailureHook: (() => string | null) | null = null;
 export function __setTestAttachmentFailureHook(hook: (() => string | null) | null): void {
   _testAttachmentFailureHook = hook;
@@ -710,9 +724,13 @@ export function __setTestAttachmentFailureHook(hook: (() => string | null) | nul
 /**
  * Erases all attachments associated with an RFQ from memory store,
  * temporary persistence file, relational rfq_attachments table, and Supabase Storage.
- * Safe to retry; idempotent; safe against missing objects.
+ * Safe to retry; idempotent; safe against missing objects; supports per-attachment
+ * lease renewal heartbeats and wall-clock deadline enforcement.
  */
-export async function eraseRFQAttachments(rfqId: string): Promise<AttachmentCleanupResult> {
+export async function eraseRFQAttachments(
+  rfqId: string,
+  options?: EraseAttachmentsOptions
+): Promise<AttachmentCleanupResult> {
   const result: AttachmentCleanupResult = {
     removedCount: 0,
     storageObjectsRemoved: 0,
@@ -728,11 +746,37 @@ export async function eraseRFQAttachments(rfqId: string): Promise<AttachmentClea
   }
 
   loadFromFile();
-  const initialLen = attachmentStore.length;
   const toDelete = attachmentStore.filter((a) => a.rfqId === rfqId);
-  attachmentStore = attachmentStore.filter((a) => a.rfqId !== rfqId);
-  result.removedCount += toDelete.length;
-  if (attachmentStore.length !== initialLen) {
+  if (toDelete.length > 0 && !isSupabaseConfigured()) {
+    const removedIds = new Set<string>();
+    for (let i = 0; i < toDelete.length; i++) {
+      const att = toDelete[i];
+      if (options?.deadlineMs !== undefined && Date.now() >= options.deadlineMs) {
+        result.failures.push('Execution deadline reached during attachment cleanup');
+        break;
+      }
+      if (options?.onBeforeAttachmentDelete) {
+        const leaseOk = await options.onBeforeAttachmentDelete(
+          att.storagePath || att.id,
+          i,
+          toDelete.length
+        );
+        if (!leaseOk) {
+          result.failures.push('Lease renewal failed or superseded during attachment cleanup');
+          break;
+        }
+      }
+      removedIds.add(att.id);
+      result.removedCount += 1;
+    }
+    if (removedIds.size > 0) {
+      attachmentStore = attachmentStore.filter((a) => !removedIds.has(a.id));
+      saveAttachmentsToFile();
+    }
+  } else if (toDelete.length > 0) {
+    // Also clean any local mirror entries when Supabase is configured
+    attachmentStore = attachmentStore.filter((a) => a.rfqId !== rfqId);
+    result.removedCount += toDelete.length;
     saveAttachmentsToFile();
   }
 
@@ -765,114 +809,133 @@ export async function eraseRFQAttachments(rfqId: string): Promise<AttachmentClea
         return result;
       }
 
-      const attRows = await attRes.json();
-      const storagePaths = (attRows || [])
-        .map((r: any) => r.storage_path)
-        .filter(Boolean);
+      const attRows: Array<{ id?: string; storage_path?: string }> = (await attRes.json()) || [];
 
-      let storageDeleteSuccessful = false;
-      if (storagePaths.length > 0 && serviceKey) {
-        try {
-          const storageRes = await fetch(
-            `${url}/storage/v1/object/rfq-attachments`,
-            {
-              method: 'DELETE',
-              headers: {
-                apikey: serviceKey,
-                Authorization: `Bearer ${serviceKey}`,
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({ prefixes: storagePaths }),
-            }
+      for (let i = 0; i < attRows.length; i++) {
+        const attRow = attRows[i];
+        const storagePath = attRow.storage_path || '';
+
+        if (options?.deadlineMs !== undefined && Date.now() >= options.deadlineMs) {
+          result.failures.push('Execution deadline reached during attachment cleanup');
+          break;
+        }
+
+        if (options?.onBeforeAttachmentDelete) {
+          const leaseOk = await options.onBeforeAttachmentDelete(
+            storagePath || String(attRow.id || i),
+            i,
+            attRows.length
           );
-          if (storageRes.ok) {
-            result.storageObjectsRemoved += storagePaths.length;
-            storageDeleteSuccessful = true;
-          } else if (storageRes.status === 404) {
-            const rawBody = await storageRes.text().catch(() => '');
-            const contentType = (storageRes.headers?.get ? storageRes.headers.get('content-type') || '' : '').toLowerCase();
-            const trimmed = rawBody.trim();
-            
-            // EXHAUSTIVE STRICT CLASSIFICATION:
-            // 1. Empty body -> fail
-            // 2. HTML / proxy error -> fail
-            // 3. Non-JSON / invalid JSON -> fail
-            // 4. JSON null, primitive, or array -> fail
-            // 5. Valid JSON object -> succeed ONLY if message or error equals 'Object not found' or 'NoSuchKey'
-            if (!trimmed) {
-              result.failures.push('Storage deletion returned empty HTTP 404 body');
-            } else if (contentType.includes('text/html') || trimmed.startsWith('<')) {
-              result.failures.push(
-                `Storage deletion returned HTML HTTP 404 (infrastructure/proxy error): ${rawBody.slice(0, 120)}`
-              );
-            } else {
-              let parsed: any;
-              let parseError = false;
-              try {
-                parsed = JSON.parse(rawBody);
-              } catch {
-                parseError = true;
-              }
+          if (!leaseOk) {
+            result.failures.push('Lease renewal failed or superseded during attachment cleanup');
+            break;
+          }
+        }
 
-              if (parseError) {
+        let storageDeleteSuccessful = false;
+        if (storagePath && serviceKey) {
+          try {
+            const storageRes = await fetch(
+              `${url}/storage/v1/object/rfq-attachments`,
+              {
+                method: 'DELETE',
+                headers: {
+                  apikey: serviceKey,
+                  Authorization: `Bearer ${serviceKey}`,
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ prefixes: [storagePath] }),
+              }
+            );
+            if (storageRes.ok) {
+              result.storageObjectsRemoved += 1;
+              storageDeleteSuccessful = true;
+            } else if (storageRes.status === 404) {
+              const rawBody = await storageRes.text().catch(() => '');
+              const contentType = (storageRes.headers?.get ? storageRes.headers.get('content-type') || '' : '').toLowerCase();
+              const trimmed = rawBody.trim();
+
+              // EXHAUSTIVE STRICT CLASSIFICATION (Prompt 55 P1-1):
+              // 1. Empty body -> fail
+              // 2. HTML / proxy error -> fail
+              // 3. Non-JSON / invalid JSON -> fail
+              // 4. JSON null, primitive, or array -> fail
+              // 5. Valid JSON object -> succeed ONLY if message or error explicitly equals
+              //    'Object not found' or 'NoSuchKey' (case-insensitive). Generic {"statusCode":404,"error":"Not Found"}
+              //    proxy/route 404s MUST fail closed and preserve metadata rows.
+              if (!trimmed) {
+                result.failures.push('Storage deletion returned empty HTTP 404 body');
+              } else if (contentType.includes('text/html') || trimmed.startsWith('<')) {
                 result.failures.push(
-                  `Storage deletion returned non-JSON HTTP 404 (infrastructure/proxy error): ${rawBody.slice(0, 120)}`
-                );
-              } else if (parsed === null) {
-                result.failures.push('Storage deletion returned JSON null HTTP 404 body');
-              } else if (typeof parsed !== 'object' || Array.isArray(parsed)) {
-                result.failures.push(
-                  `Storage deletion returned primitive/array JSON HTTP 404 body (${typeof parsed}): ${rawBody.slice(0, 120)}`
+                  `Storage deletion returned HTML HTTP 404 (infrastructure/proxy error): ${rawBody.slice(0, 120)}`
                 );
               } else {
-                const msg = String(parsed.message || '').trim();
-                const err = String(parsed.error || '').trim();
-                const isGenuineAbsent =
-                  msg === 'Object not found' ||
-                  msg === 'NoSuchKey' ||
-                  err === 'Object not found' ||
-                  err === 'NoSuchKey' ||
-                  msg.toLowerCase() === 'object not found' ||
-                  msg.toLowerCase() === 'nosuchkey' ||
-                  err.toLowerCase() === 'object not found' ||
-                  err.toLowerCase() === 'nosuchkey' ||
-                  (String(parsed.statusCode) === '404' && (msg.toLowerCase() === 'not found' || err.toLowerCase() === 'not found'));
+                let parsed: any;
+                let parseError = false;
+                try {
+                  parsed = JSON.parse(rawBody);
+                } catch {
+                  parseError = true;
+                }
 
-                if (isGenuineAbsent) {
-                  storageDeleteSuccessful = true;
-                } else {
+                if (parseError) {
                   result.failures.push(
-                    `Storage deletion returned unrecognised JSON 404 payload: ${JSON.stringify(parsed)}`
+                    `Storage deletion returned non-JSON HTTP 404 (infrastructure/proxy error): ${rawBody.slice(0, 120)}`
                   );
+                } else if (parsed === null) {
+                  result.failures.push('Storage deletion returned JSON null HTTP 404 body');
+                } else if (typeof parsed !== 'object' || Array.isArray(parsed)) {
+                  result.failures.push(
+                    `Storage deletion returned primitive/array JSON HTTP 404 body (${typeof parsed}): ${rawBody.slice(0, 120)}`
+                  );
+                } else {
+                  const msgLower = String(parsed.message || '').trim().toLowerCase();
+                  const errLower = String(parsed.error || '').trim().toLowerCase();
+                  const isGenuineAbsent =
+                    msgLower === 'object not found' ||
+                    msgLower === 'nosuchkey' ||
+                    errLower === 'object not found' ||
+                    errLower === 'nosuchkey';
+
+                  if (isGenuineAbsent) {
+                    storageDeleteSuccessful = true;
+                  } else {
+                    result.failures.push(
+                      `Storage deletion returned unrecognised JSON 404 payload: ${JSON.stringify(parsed)}`
+                    );
+                  }
                 }
               }
+            } else {
+              result.failures.push(`Storage deletion returned HTTP ${storageRes.status}`);
             }
-          } else {
-            result.failures.push(`Storage deletion returned HTTP ${storageRes.status}`);
+          } catch (storageErr: any) {
+            result.failures.push(`Storage deletion failed: ${storageErr?.message || storageErr}`);
           }
-        } catch (storageErr: any) {
-          result.failures.push(`Storage deletion failed: ${storageErr?.message || storageErr}`);
-        }
-      } else if (storagePaths.length > 0 && !serviceKey) {
-        result.failures.push('Missing SUPABASE_SERVICE_ROLE_KEY for Storage deletion');
-      } else if (storagePaths.length === 0) {
-        storageDeleteSuccessful = true;
-      }
-
-      // CRITICAL: Only delete database attachment rows IF storage deletion was successful.
-      // If storage deletion failed, preserve rows so that retries can discover and re-delete files.
-      if (storageDeleteSuccessful && (attRows || []).length > 0) {
-        const delRes = await fetch(
-          `${url}/rest/v1/rfq_attachments?rfq_id=eq.${encodeURIComponent(dbRfqId)}`,
-          {
-            method: 'DELETE',
-            headers: getSupabaseHeaders(),
-          }
-        );
-        if (delRes.ok) {
-          result.removedCount += (attRows || []).length;
+        } else if (storagePath && !serviceKey) {
+          result.failures.push('Missing SUPABASE_SERVICE_ROLE_KEY for Storage deletion');
         } else {
-          result.failures.push(`Attachment record deletion returned HTTP ${delRes.status}`);
+          storageDeleteSuccessful = true;
+        }
+
+        // CRITICAL: Only delete this attachment's database row IF storage deletion succeeded
+        // or confirmed exact object absence. Otherwise preserve the row for retry.
+        if (storageDeleteSuccessful) {
+          const rowFilter = attRow.id
+            ? `rfq_id=eq.${encodeURIComponent(dbRfqId)}&id=eq.${encodeURIComponent(attRow.id)}`
+            : `rfq_id=eq.${encodeURIComponent(dbRfqId)}`;
+          const delRes = await fetch(
+            `${url}/rest/v1/rfq_attachments?${rowFilter}`,
+            {
+              method: 'DELETE',
+              headers: getSupabaseHeaders(),
+            }
+          );
+          if (delRes.ok) {
+            result.removedCount += 1;
+          } else {
+            result.failures.push(`Attachment record deletion returned HTTP ${delRes.status}`);
+          }
         }
       }
     } catch (err: any) {
