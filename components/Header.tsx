@@ -145,6 +145,13 @@ const Header: React.FC<HeaderProps> = ({ onNavigate, currentView, onQuoteClick, 
               Pricing Guide
             </a>
             <a
+              href={VIEW_TO_PATH['fabric-calculator']}
+              onClick={(e) => handleAnchorNav(e, 'fabric-calculator')}
+              className={`text-xs font-bold uppercase tracking-wider transition-colors ${currentView === 'fabric-calculator' ? 'text-gold' : 'text-charcoal hover:text-gold'}`}
+            >
+              Calculator
+            </a>
+            <a
               href={VIEW_TO_PATH['blog']}
               onClick={(e) => handleAnchorNav(e, 'blog')}
               className={`text-xs font-bold uppercase tracking-wider transition-colors ${currentView === 'blog' || currentView === 'blog-post' ? 'text-gold' : 'text-charcoal hover:text-gold'}`}
@@ -224,6 +231,7 @@ const Header: React.FC<HeaderProps> = ({ onNavigate, currentView, onQuoteClick, 
           <a href={VIEW_TO_PATH['export']} onClick={(e) => handleAnchorNav(e, 'export')} className="block w-full text-left px-3 py-2 text-sm font-bold text-navy hover:bg-softgray rounded-lg">Export Markets</a>
           <a href={VIEW_TO_PATH['portfolio']} onClick={(e) => handleAnchorNav(e, 'portfolio')} className="block w-full text-left px-3 py-2 text-sm font-bold text-navy hover:bg-softgray rounded-lg">Portfolio</a>
           <a href={VIEW_TO_PATH['pricing']} onClick={(e) => handleAnchorNav(e, 'pricing')} className="block w-full text-left px-3 py-2 text-sm font-bold text-navy hover:bg-softgray rounded-lg">Quotation Guide</a>
+          <a href={VIEW_TO_PATH['fabric-calculator']} onClick={(e) => handleAnchorNav(e, 'fabric-calculator')} className="block w-full text-left px-3 py-2 text-sm font-bold text-navy hover:bg-softgray rounded-lg">Fabric Calculator</a>
           <a href={VIEW_TO_PATH['blog']} onClick={(e) => handleAnchorNav(e, 'blog')} className="block w-full text-left px-3 py-2 text-sm font-bold text-navy hover:bg-softgray rounded-lg">Blog &amp; Resources</a>
           <a href={VIEW_TO_PATH['contact-page']} onClick={(e) => handleAnchorNav(e, 'contact-page')} className="block w-full text-left px-3 py-2 text-sm font-bold text-navy hover:bg-softgray rounded-lg">Contact</a>
 

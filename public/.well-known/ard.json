@@ -37,6 +37,18 @@
       ]
     },
     {
+      "identifier": "urn:air:samplinghub:tool:fabric-consumption-calculator",
+      "displayName": "Fabric Consumption & Cutting Layout Calculator",
+      "type": "text/html",
+      "url": "https://www.samplinghub.world/tools/fabric-consumption-calculator",
+      "description": "Free interactive textile manufacturing calculator for fabric sample books and swatch cards, computing vertical vs. horizontal cutting layouts, roll utilization, wastage, and linear-metre purchase quantities.",
+      "representativeQueries": [
+        "Fabric consumption calculator for sample books",
+        "Fabric swatch cutting layout calculator",
+        "Calculate linear metres for upholstery and curtain swatch books"
+      ]
+    },
+    {
       "identifier": "urn:air:samplinghub:contact:rfq",
       "displayName": "SamplingHub RFQ & Contact Desk",
       "type": "text/html",

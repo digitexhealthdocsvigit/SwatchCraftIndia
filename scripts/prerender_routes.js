@@ -264,6 +264,18 @@ export const ROUTE_SEO_CONFIG = {
     schemaType: 'legal',
     breadcrumbName: 'Terms of Service',
   },
+  '/tools/fabric-consumption-calculator': {
+    path: '/tools/fabric-consumption-calculator',
+    title: 'Fabric Consumption Calculator for Sample Books & Swatch Cutting Layout | SamplingHub',
+    description:
+      'Free fabric consumption calculator and interactive 2D cutting layout planner for fabric sample books, swatch cards, upholstery swatch books, and curtain fabric sample collections.',
+    canonical: `${PREFERRED_ORIGIN}/tools/fabric-consumption-calculator`,
+    robots: 'index, follow',
+    ogType: 'website',
+    ogImage: `${PREFERRED_ORIGIN}/images/upholstery-swatch-book.jpg`,
+    schemaType: 'tool',
+    breadcrumbName: 'Fabric Consumption Calculator',
+  },
   '/admin': {
     path: '/admin',
     title: 'Admin Dashboard | SamplingHub',
@@ -305,6 +317,7 @@ export const ROUTE_H1_MAP = {
   '/contact': 'Discuss Your Custom Sampling Project',
   '/privacy': 'Privacy Policy',
   '/terms': 'Terms of Service',
+  '/tools/fabric-consumption-calculator': 'Fabric Consumption Calculator for Sample Books',
   '/admin': 'Admin Dashboard',
   '/admin/login': 'Admin Sign In',
   '/404': 'The Requested Page Could Not Be Found',
@@ -361,6 +374,7 @@ function buildNoscriptBlock(config) {
             <li><a href="/manufacturing-process">5-Stage OEM Production Coordination &amp; Centralised Quality Inspection</a></li>
             <li><a href="/portfolio">Portfolio &amp; Product Format Showcase</a></li>
             <li><a href="/pricing">Custom Quotation &amp; Technical Specification Guide</a></li>
+            <li><a href="/tools/fabric-consumption-calculator">Fabric Consumption Calculator for Sample Books</a></li>
             <li><a href="/about">About SamplingHub (Digitex Studio) — Established 2011</a></li>
             <li><a href="/export-markets">Domestic &amp; International B2B Export Coordination</a></li>
             <li><a href="/blog">Textile Sampling &amp; Presentation Guides (B2B Resource Hub)</a></li>
@@ -500,6 +514,22 @@ export function buildStructuredDataGraph(config) {
       brand: {
         '@type': 'Brand',
         name: 'SamplingHub (Digitex Studio)',
+      },
+    });
+  }
+
+  if (config.schemaType === 'tool') {
+    graph.push({
+      '@type': 'WebApplication',
+      '@id': `${config.canonical}#webapp`,
+      name: 'Fabric Consumption & Cutting Layout Calculator',
+      description: config.description,
+      url: config.canonical,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Any',
+      isAccessibleForFree: true,
+      provider: {
+        '@id': `${PREFERRED_ORIGIN}/#organization`,
       },
     });
   }

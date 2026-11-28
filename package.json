@@ -8,7 +8,7 @@
     "build": "vite build && node scripts/prerender_routes.js",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "node scripts/test_server_security_acceptance.js && node scripts/test_deals_slice.js && node --experimental-loader ./scripts/_ts_loader.mjs scripts/test_deals_handlers.js && node --experimental-loader ./scripts/_ts_loader.mjs scripts/test_deals_remediation.js && node --experimental-loader ./scripts/_ts_loader.mjs scripts/test_deals_security.js"
+    "test": "node scripts/test_server_security_acceptance.js && node scripts/test_deals_slice.js && node --experimental-loader ./scripts/_ts_loader.mjs scripts/test_deals_handlers.js && node --experimental-loader ./scripts/_ts_loader.mjs scripts/test_deals_remediation.js && node --experimental-loader ./scripts/_ts_loader.mjs scripts/test_deals_security.js && node --experimental-loader ./scripts/_ts_loader.mjs scripts/test_fabric_calculator.js"
   },
   "dependencies": {
     "clsx": "2.1.1",

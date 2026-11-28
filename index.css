@@ -20,3 +20,32 @@ body {
   scroll-behavior: smooth;
 }
 
+@media print {
+  header,
+  footer,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .calculator-print-root {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .calculator-print-root svg {
+    max-width: 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}
+

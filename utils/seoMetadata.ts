@@ -6,7 +6,7 @@ export interface RouteSeoConfig {
   robots: 'index, follow' | 'noindex, nofollow';
   ogType: 'website' | 'product' | 'article';
   ogImage: string;
-  schemaType: 'home' | 'collection' | 'product' | 'page' | 'blog' | 'contact' | 'legal' | 'none';
+  schemaType: 'home' | 'collection' | 'product' | 'page' | 'blog' | 'contact' | 'legal' | 'tool' | 'none';
   breadcrumbName?: string;
   productMeta?: {
     name: string;
@@ -273,6 +273,18 @@ export const ROUTE_SEO_CONFIG: Record<string, RouteSeoConfig> = {
     schemaType: 'legal',
     breadcrumbName: 'Terms of Service',
   },
+  '/tools/fabric-consumption-calculator': {
+    path: '/tools/fabric-consumption-calculator',
+    title: 'Fabric Consumption Calculator for Sample Books & Swatch Cutting Layout | SamplingHub',
+    description:
+      'Free fabric consumption calculator and interactive 2D cutting layout planner for fabric sample books, swatch cards, upholstery swatch books, and curtain fabric sample collections.',
+    canonical: `${PREFERRED_ORIGIN}/tools/fabric-consumption-calculator`,
+    robots: 'index, follow',
+    ogType: 'website',
+    ogImage: `${PREFERRED_ORIGIN}/images/upholstery-swatch-book.jpg`,
+    schemaType: 'tool',
+    breadcrumbName: 'Fabric Consumption Calculator',
+  },
   '/admin': {
     path: '/admin',
     title: 'Admin Dashboard | SamplingHub',
@@ -326,6 +338,7 @@ export const SITEMAP_PUBLIC_PATHS: string[] = [
   '/contact',
   '/privacy',
   '/terms',
+  '/tools/fabric-consumption-calculator',
 ];
 
 export function normalizeRoutePath(pathname: string): string {

@@ -65,6 +65,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, onDownloadClick }) => {
               <li><a href={VIEW_TO_PATH['export']} onClick={(e) => handleSpaLinkClick(e, 'export', onNavigate)} className="hover:text-white transition-colors text-left">Export Markets &amp; Logistics</a></li>
               <li><a href={VIEW_TO_PATH['portfolio']} onClick={(e) => handleSpaLinkClick(e, 'portfolio', onNavigate)} className="hover:text-white transition-colors text-left">Portfolio &amp; Format Showcase</a></li>
               <li><a href={VIEW_TO_PATH['pricing']} onClick={(e) => handleSpaLinkClick(e, 'pricing', onNavigate)} className="hover:text-white transition-colors text-left">Quotation &amp; Specification Guide</a></li>
+              <li><a href={VIEW_TO_PATH['fabric-calculator']} onClick={(e) => handleSpaLinkClick(e, 'fabric-calculator', onNavigate)} className="hover:text-white transition-colors text-left">Fabric Consumption Calculator</a></li>
               <li><a href={VIEW_TO_PATH['blog']} onClick={(e) => handleSpaLinkClick(e, 'blog', onNavigate)} className="hover:text-white transition-colors text-left">Industry Guides &amp; Blog</a></li>
               <li><a href={VIEW_TO_PATH['contact-page']} onClick={(e) => handleSpaLinkClick(e, 'contact-page', onNavigate)} className="hover:text-white transition-colors text-left">Contact &amp; RFQ</a></li>
             </ul>

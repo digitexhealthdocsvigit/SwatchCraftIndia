@@ -26,6 +26,7 @@
 
 - [All Product Formats Overview](https://www.samplinghub.world/products): Comprehensive comparison of all 7 core fabric sampling architectures.
 - [Quotation & Specification Guide](https://www.samplinghub.world/pricing): Structural pricing factors, batch scoping considerations, and quotation request parameters.
+- [Fabric Consumption & Cutting Layout Calculator](https://www.samplinghub.world/tools/fabric-consumption-calculator): Free interactive textile manufacturing tool for fabric sample books and swatch cards, calculating usable roll width, vertical vs. horizontal cutting layouts, wastage, and recommended linear-metre purchase quantities with a live proportional 2D SVG diagram.
 - [Production & Coordination Process](https://www.samplinghub.world/manufacturing-process): 5-stage coordination workflow from inquiry review, prototype planning, partner coordination, centralized QC to dispatch.
 - [Portfolio & Format Showcase](https://www.samplinghub.world/portfolio): High-resolution visual showcase of completed presentation styles and binding details.
 - [Export Markets & Logistics](https://www.samplinghub.world/export-markets): Export documentation, packaging standards, and domestic/international freight coordination.

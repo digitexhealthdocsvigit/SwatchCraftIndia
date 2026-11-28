@@ -37,11 +37,11 @@ function readUtf8(relPath) {
 function runSuite() {
   console.log('=== SAMPLINGHUB PROMPT 19: CONTENT ACCURACY & TECHNICAL SEO VERIFICATION ===\n');
 
-  // Check 3: Sitemap & 18 Public Routes
-  console.log('1. Checking Sitemap & 18 Public Indexable Routes...');
+  // Check 3: Sitemap & 19 Public Routes
+  console.log('1. Checking Sitemap & 19 Public Indexable Routes...');
   const sitemapXml = readUtf8('public/sitemap.xml');
   const locMatches = [...sitemapXml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert(locMatches.length === 18, `sitemap.xml contains exactly 18 public URLs (found ${locMatches.length})`);
+  assert(locMatches.length === 19, `sitemap.xml contains exactly 19 public URLs (found ${locMatches.length})`);
   assert(
     locMatches.includes('https://www.samplinghub.world/privacy') &&
       locMatches.includes('https://www.samplinghub.world/terms'),
@@ -163,6 +163,8 @@ function runSuite() {
     'components/WhatsAppFloatingCTA.tsx',
     'components/GoogleBusinessProfile.tsx',
     'components/OutreachTemplates.tsx',
+    'components/FabricConsumptionCalculatorPage.tsx',
+    'components/FabricCuttingDiagram.tsx',
   ];
 
   const combinedSource = publicSourceFiles.map((f) => readUtf8(f)).join('\n');
@@ -279,6 +281,8 @@ function runSuite() {
     'components/BlogPost.tsx',
     'components/VideoPhotoRFQ.tsx',
     'components/LeadCaptureModal.tsx',
+    'components/FabricConsumptionCalculatorPage.tsx',
+    'components/FabricCuttingDiagram.tsx',
   ];
   for (const relFile of publicContrastFiles) {
     const src = readUtf8(relFile);
@@ -329,6 +333,7 @@ function runSuite() {
     '/contact': 'Discuss Your Custom Sampling Project',
     '/privacy': 'Privacy Policy',
     '/terms': 'Terms of Service',
+    '/tools/fabric-consumption-calculator': 'Fabric Consumption Calculator for Sample Books',
   };
 
   for (const [routePath, expectedH1] of Object.entries(expectedRouteH1s)) {
@@ -428,8 +433,8 @@ function runSuite() {
   }
 
   assert(
-    seenTitles.size === 18 && seenDescriptions.size === 18 && seenH1s.size === 18,
-    `All 18 canonical routes in dist/ have 18 unique <title> (${seenTitles.size}), 18 unique meta descriptions (${seenDescriptions.size}), and 18 unique <h1> (${seenH1s.size})`
+    seenTitles.size === 19 && seenDescriptions.size === 19 && seenH1s.size === 19,
+    `All 19 canonical routes in dist/ have 19 unique <title> (${seenTitles.size}), 19 unique meta descriptions (${seenDescriptions.size}), and 19 unique <h1> (${seenH1s.size})`
   );
 
   const duplicateVercelRedirect = redirects.find(

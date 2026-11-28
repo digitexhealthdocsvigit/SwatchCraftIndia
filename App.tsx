@@ -19,6 +19,9 @@ import type { BlogPostData } from './components/BlogPost.tsx';
 const LegalPage = lazy(() => import('./components/LegalPage.tsx'));
 const BlogHub = lazy(() => import('./components/BlogHub.tsx'));
 const BlogPost = lazy(() => import('./components/BlogPost.tsx'));
+const FabricConsumptionCalculatorPage = lazy(
+  () => import('./components/FabricConsumptionCalculatorPage.tsx')
+);
 
 import ProductsOverview from './components/ProductsOverview.tsx';
 import ProductWallpaperCatalog from './components/ProductWallpaperCatalog.tsx';
@@ -60,6 +63,7 @@ export type ViewState =
   | 'contact-page'
   | 'privacy'
   | 'terms'
+  | 'fabric-calculator'
   | 'admin'
   | 'admin-login'
   | 'not-found';
@@ -84,6 +88,7 @@ export const VIEW_TO_PATH: Record<ViewState, string> = {
   'contact-page': '/contact',
   privacy: '/privacy',
   terms: '/terms',
+  'fabric-calculator': '/tools/fabric-consumption-calculator',
   admin: '/admin',
   'admin-login': '/admin/login',
   'not-found': '/404',
@@ -152,6 +157,7 @@ const PATH_TO_VIEW: Record<string, ViewState> = {
   '/contact': 'contact-page',
   '/privacy': 'privacy',
   '/terms': 'terms',
+  '/tools/fabric-consumption-calculator': 'fabric-calculator',
   '/admin': 'admin',
   '/admin/login': 'admin-login',
 };
@@ -348,6 +354,13 @@ const App: React.FC = () => {
         return <LegalPage type="privacy" onBack={() => navigateToView('home')} />;
       case 'terms':
         return <LegalPage type="terms" onBack={() => navigateToView('home')} />;
+      case 'fabric-calculator':
+        return (
+          <FabricConsumptionCalculatorPage
+            onNavigate={navigateToView}
+            onQuoteClick={() => openModal('quote')}
+          />
+        );
       case 'contact-page':
         return (
           <div className="pt-24 min-h-screen bg-softgray">
