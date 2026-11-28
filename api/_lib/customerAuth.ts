@@ -1,9 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { applyCors, isTrustedOrigin, isProductionRuntime } from '../_lib/auth.js';
+import { applyCors, isTrustedOrigin, isProductionRuntime } from './auth.js';
 import {
   CUSTOMER_SESSION_COOKIE,
   isSupabaseCustomerAuthConfigured,
-} from '../_lib/calculatorAccess.js';
+} from './calculatorAccess.js';
 
 interface RequestWithBody extends IncomingMessage {
   body?: any;
@@ -95,7 +95,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
  * zero Supabase keys or access tokens are ever exposed to browser JavaScript.
  * Admin authentication (samplinghub_admin_token) remains completely separate.
  */
-export default async function handler(req: RequestWithBody, res: ServerResponse) {
+export async function handleCustomerAuth(req: RequestWithBody, res: ServerResponse) {
   applyCors(req, res, 'POST, OPTIONS', 'Content-Type');
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('Cache-Control', 'no-store');

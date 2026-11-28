@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events';
 import { TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD } from './_test_env.js';
 import loginHandler from '../api/admin/login.ts';
 import sessionHandler from '../api/admin/session.ts';
-import logoutHandler from '../api/admin/logout.ts';
+const logoutHandler = sessionHandler;
 import rfqsHandler from '../api/admin/rfqs.ts';
 import submitHandler from '../api/rfq/submit.ts';
 import { generateSessionToken, resetLoginRateLimit } from '../api/_lib/auth.ts';

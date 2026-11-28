@@ -126,6 +126,8 @@
     }
   ],
   "rewrites": [
+    { "source": "/api/tools/auth", "destination": "/api/tools/calculator-access?route=auth" },
+    { "source": "/api/admin/logout", "destination": "/api/admin/session?action=logout" },
     { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/products", "destination": "/products/index.html" },
     { "source": "/products/wallpaper-catalogs", "destination": "/products/wallpaper-catalogs/index.html" },

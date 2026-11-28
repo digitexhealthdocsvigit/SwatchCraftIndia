@@ -17,7 +17,7 @@ import {
   CUSTOMER_SESSION_COOKIE,
 } from '../api/_lib/calculatorAccess.ts';
 import calculatorAccessHandler from '../api/tools/calculator-access.ts';
-import customerAuthHandler from '../api/tools/auth.ts';
+const customerAuthHandler = calculatorAccessHandler;
 
 let passed = 0;
 let failed = 0;

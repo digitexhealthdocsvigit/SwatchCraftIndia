@@ -6,9 +6,19 @@ import {
   verifySupabaseCustomerToken,
   isSupabaseCustomerAuthConfigured,
 } from '../_lib/calculatorAccess.js';
+import { handleCustomerAuth } from '../_lib/customerAuth.js';
+
+interface RequestWithBody extends IncomingMessage {
+  body?: any;
+}
+
+function isCustomerAuthRoute(url?: string): boolean {
+  if (!url) return false;
+  return url.includes('/api/tools/auth') || /[?&]route=auth(?:&|$)/.test(url);
+}
 
 /**
- * Authoritative Server-Side Access Gate for /tools/fabric-consumption-calculator.
+ * Authoritative Server-Side Access Gate & Customer Auth Router for /tools/fabric-consumption-calculator.
  *
  * GET  /api/tools/calculator-access
  *   Returns the server-clock access decision (open vs auth_required) and verified
@@ -17,8 +27,16 @@ import {
  * POST /api/tools/calculator-access
  *   Enforces server-side authorization before protected calculator actions (returns
  *   HTTP 401 when the 30-day launch window has elapsed and the caller is unauthenticated).
+ *
+ * POST /api/tools/auth (rewritten to /api/tools/calculator-access?route=auth)
+ *   Public customer registration, login, and logout via Supabase GoTrue server-side.
  */
-export default async function handler(req: IncomingMessage, res: ServerResponse) {
+export default async function handler(req: RequestWithBody, res: ServerResponse) {
+  if (isCustomerAuthRoute(req.url)) {
+    await handleCustomerAuth(req, res);
+    return;
+  }
+
   applyCors(req, res, 'GET, POST, OPTIONS', 'Content-Type');
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('Cache-Control', 'no-store');
