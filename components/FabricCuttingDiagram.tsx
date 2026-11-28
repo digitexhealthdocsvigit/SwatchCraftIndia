@@ -87,7 +87,7 @@ const SingleCuttingSvg: React.FC<SingleDiagramProps> = ({
       <div className="px-4 py-3 bg-softgray border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
-            <h4 className="text-sm font-bold text-navy">{result.orientationLabel}</h4>
+            <h3 className="text-sm font-bold text-navy">{result.orientationLabel}</h3>
             {isRecommended && (
               <span className="bg-teal text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
                 Lower Consumption

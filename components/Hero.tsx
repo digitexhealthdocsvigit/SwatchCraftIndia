@@ -16,7 +16,7 @@ const Hero: React.FC<HeroProps> = ({ onQuoteClick, onSampleClick, onDownloadClic
         <div className="grid lg:grid-cols-12 gap-12 items-center">
           {/* Left Column: Core B2B Value Proposition */}
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center space-x-2 bg-navy/5 border border-navy/15 px-3.5 py-1.5 rounded-full mb-6">
+            <div className="inline-flex items-center space-x-2 bg-navy/5 border border-navy/15 px-3.5 py-1.5 rounded-full mb-6 min-h-[2.75rem] sm:min-h-0">
               <span className="flex h-2 w-2 rounded-full bg-gold"></span>
               <span className="text-navy text-xs font-bold uppercase tracking-wider">
                 Thane-Bhiwandi, India • OEM Fabric Sampling Solutions • Est. 2011

@@ -43,7 +43,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, onDownloadClick }) => {
 
           {/* Column 2: Product Lines */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-widest text-gold-light mb-5">Product Formats</h4>
+            <h3 className="text-xs font-bold uppercase tracking-widest text-gold-light mb-5">Product Formats</h3>
             <ul className="space-y-2.5 text-sm text-gray-300">
               <li><a href={VIEW_TO_PATH['products-overview']} onClick={(e) => handleSpaLinkClick(e, 'products-overview', onNavigate)} className="hover:text-white transition-colors text-left">All 7 Product Formats</a></li>
               <li><a href={VIEW_TO_PATH['product-wallpaper']} onClick={(e) => handleSpaLinkClick(e, 'product-wallpaper', onNavigate)} className="hover:text-white transition-colors text-left">Wallpaper Sample Books</a></li>
@@ -58,7 +58,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, onDownloadClick }) => {
 
           {/* Column 3: Company & Capabilities */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-widest text-gold-light mb-5">Company &amp; Operations</h4>
+            <h3 className="text-xs font-bold uppercase tracking-widest text-gold-light mb-5">Company &amp; Operations</h3>
             <ul className="space-y-2.5 text-sm text-gray-300">
               <li><a href={VIEW_TO_PATH['about']} onClick={(e) => handleSpaLinkClick(e, 'about', onNavigate)} className="hover:text-white transition-colors text-left">About SamplingHub</a></li>
               <li><a href={VIEW_TO_PATH['manufacturing']} onClick={(e) => handleSpaLinkClick(e, 'manufacturing', onNavigate)} className="hover:text-white transition-colors text-left">Production Process</a></li>
@@ -73,7 +73,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, onDownloadClick }) => {
 
           {/* Column 4: Export & Buyer Resources */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-widest text-gold-light mb-5">Buyer Resources</h4>
+            <h3 className="text-xs font-bold uppercase tracking-widest text-gold-light mb-5">Buyer Resources</h3>
             <p className="text-gray-300 text-xs leading-relaxed mb-4">
               Download our B2B Technical Specification Guide covering board options, binding hardware, swatch layouts, and quotation parameters.
             </p>

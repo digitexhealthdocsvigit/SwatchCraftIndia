@@ -457,10 +457,11 @@ const FabricConsumptionCalculatorPage: React.FC<FabricConsumptionCalculatorPageP
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-charcoal mb-1">
+                    <label htmlFor="calc-roll-width" className="block text-xs font-semibold text-charcoal mb-1">
                       Nominal Roll Width ({input.rollWidthUnit})
                     </label>
                     <input
+                      id="calc-roll-width"
                       type="number"
                       min="1"
                       step="any"
@@ -471,10 +472,11 @@ const FabricConsumptionCalculatorPage: React.FC<FabricConsumptionCalculatorPageP
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-charcoal mb-1">
+                    <label htmlFor="calc-usable-width" className="block text-xs font-semibold text-charcoal mb-1">
                       Usable Width Override ({input.rollWidthUnit})
                     </label>
                     <input
+                      id="calc-usable-width"
                       type="number"
                       min="0"
                       step="any"
@@ -491,10 +493,11 @@ const FabricConsumptionCalculatorPage: React.FC<FabricConsumptionCalculatorPageP
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-charcoal mb-1">
+                    <label htmlFor="calc-left-selvedge" className="block text-xs font-semibold text-charcoal mb-1">
                       Left Selvedge (mm)
                     </label>
                     <input
+                      id="calc-left-selvedge"
                       type="number"
                       min="0"
                       step="1"
@@ -505,10 +508,11 @@ const FabricConsumptionCalculatorPage: React.FC<FabricConsumptionCalculatorPageP
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-charcoal mb-1">
+                    <label htmlFor="calc-right-selvedge" className="block text-xs font-semibold text-charcoal mb-1">
                       Right Selvedge (mm)
                     </label>
                     <input
+                      id="calc-right-selvedge"
                       type="number"
                       min="0"
                       step="1"
@@ -519,10 +523,11 @@ const FabricConsumptionCalculatorPage: React.FC<FabricConsumptionCalculatorPageP
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-charcoal mb-1">
+                    <label htmlFor="calc-edge-waste" className="block text-xs font-semibold text-charcoal mb-1">
                       Additional Edge Waste (mm)
                     </label>
                     <input
+                      id="calc-edge-waste"
                       type="number"
                       min="0"
                       step="1"
@@ -535,10 +540,11 @@ const FabricConsumptionCalculatorPage: React.FC<FabricConsumptionCalculatorPageP
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-charcoal mb-1">
+                    <label htmlFor="calc-cutting-gap" className="block text-xs font-semibold text-charcoal mb-1">
                       Cutting Gap / Kerf (mm)
                     </label>
                     <input
+                      id="calc-cutting-gap"
                       type="number"
                       min="0"
                       step="0.5"
@@ -602,10 +608,11 @@ const FabricConsumptionCalculatorPage: React.FC<FabricConsumptionCalculatorPageP
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-charcoal mb-1">
+                    <label htmlFor="calc-swatch-width" className="block text-xs font-semibold text-charcoal mb-1">
                       Swatch Width ({input.swatchUnit})
                     </label>
                     <input
+                      id="calc-swatch-width"
                       type="number"
                       min="1"
                       step="any"
@@ -616,10 +623,11 @@ const FabricConsumptionCalculatorPage: React.FC<FabricConsumptionCalculatorPageP
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-charcoal mb-1">
+                    <label htmlFor="calc-swatch-height" className="block text-xs font-semibold text-charcoal mb-1">
                       Swatch Height ({input.swatchUnit})
                     </label>
                     <input
+                      id="calc-swatch-height"
                       type="number"
                       min="1"
                       step="any"
@@ -630,10 +638,11 @@ const FabricConsumptionCalculatorPage: React.FC<FabricConsumptionCalculatorPageP
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-charcoal mb-1">
+                    <label htmlFor="calc-cutting-allowance" className="block text-xs font-semibold text-charcoal mb-1">
                       Cutting Allowance (mm/axis)
                     </label>
                     <input
+                      id="calc-cutting-allowance"
                       type="number"
                       min="0"
                       step="1"
@@ -646,10 +655,11 @@ const FabricConsumptionCalculatorPage: React.FC<FabricConsumptionCalculatorPageP
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-charcoal mb-1">
+                    <label htmlFor="calc-finishing-allowance" className="block text-xs font-semibold text-charcoal mb-1">
                       Finishing / Turn-In (mm/axis)
                     </label>
                     <input
+                      id="calc-finishing-allowance"
                       type="number"
                       min="0"
                       step="1"
@@ -683,10 +693,11 @@ const FabricConsumptionCalculatorPage: React.FC<FabricConsumptionCalculatorPageP
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-charcoal mb-1">
+                    <label htmlFor="calc-books" className="block text-xs font-semibold text-charcoal mb-1">
                       Book Quantity
                     </label>
                     <input
+                      id="calc-books"
                       type="number"
                       min="1"
                       step="1"
@@ -697,10 +708,11 @@ const FabricConsumptionCalculatorPage: React.FC<FabricConsumptionCalculatorPageP
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-charcoal mb-1">
+                    <label htmlFor="calc-designs" className="block text-xs font-semibold text-charcoal mb-1">
                       Number of Designs / Colours
                     </label>
                     <input
+                      id="calc-designs"
                       type="number"
                       min="1"
                       step="1"
@@ -711,10 +723,11 @@ const FabricConsumptionCalculatorPage: React.FC<FabricConsumptionCalculatorPageP
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-charcoal mb-1">
+                    <label htmlFor="calc-swatches-per-book" className="block text-xs font-semibold text-charcoal mb-1">
                       Swatches / Design / Book
                     </label>
                     <input
+                      id="calc-swatches-per-book"
                       type="number"
                       min="1"
                       step="1"
@@ -727,10 +740,11 @@ const FabricConsumptionCalculatorPage: React.FC<FabricConsumptionCalculatorPageP
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-charcoal mb-1">
+                    <label htmlFor="calc-overrun" className="block text-xs font-semibold text-charcoal mb-1">
                       Production Overrun (%)
                     </label>
                     <input
+                      id="calc-overrun"
                       type="number"
                       min="0"
                       max="200"
@@ -744,10 +758,11 @@ const FabricConsumptionCalculatorPage: React.FC<FabricConsumptionCalculatorPageP
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-charcoal mb-1">
+                    <label htmlFor="calc-defect" className="block text-xs font-semibold text-charcoal mb-1">
                       Fabric Defect Allowance (%)
                     </label>
                     <input
+                      id="calc-defect"
                       type="number"
                       min="0"
                       max="100"
@@ -761,10 +776,11 @@ const FabricConsumptionCalculatorPage: React.FC<FabricConsumptionCalculatorPageP
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-charcoal mb-1">
+                    <label htmlFor="calc-rounding" className="block text-xs font-semibold text-charcoal mb-1">
                       Purchase Rounding (m)
                     </label>
                     <select
+                      id="calc-rounding"
                       value={input.purchaseRoundingIncrementM}
                       onChange={(e) =>
                         updateField('purchaseRoundingIncrementM', parseNum(e.target.value, 0))
@@ -779,10 +795,11 @@ const FabricConsumptionCalculatorPage: React.FC<FabricConsumptionCalculatorPageP
                   </div>
 
                   <div className="col-span-2">
-                    <label className="block text-xs font-semibold text-charcoal mb-1">
+                    <label htmlFor="calc-fabric-price" className="block text-xs font-semibold text-charcoal mb-1">
                       Optional Fabric Price per Linear Metre (Estimate)
                     </label>
                     <input
+                      id="calc-fabric-price"
                       type="number"
                       min="0"
                       step="any"
